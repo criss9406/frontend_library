@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Versiones - Cotizaciones</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- ========== HEADER ========== -->
+    <header class="header" id="header">
+        <div class="header-left">
+            <button class="sidebar-toggle" id="sidebarToggle" title="Menú">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="logo">
+                <i class="fas fa-file-invoice-dollar"></i>
+                <span class="logo-text">QuoteVersion</span>
+            </div>
+        </div>
+        <div class="header-center">
+            <nav class="main-tabs" id="mainTabs">
+                <button class="tab-btn active" data-tab="dashboard">
+                    <i class="fas fa-chart-pie"></i> <span>Dashboard</span>
+                </button>
+                <button class="tab-btn" data-tab="cotizaciones">
+                    <i class="fas fa-list-ul"></i> <span>Cotizaciones</span>
+                </button>
+            </nav>
+        </div>
+        <div class="header-right">
+            <div class="global-search" id="globalSearchBox">
+                <i class="fas fa-search"></i>
+                <input type="text" id="globalSearch" placeholder="Buscar cotización...">
+            </div>
+            <button class="theme-toggle" id="themeToggle" title="Cambiar tema">
+                <i class="fas fa-moon" id="themeIcon"></i>
+            </button>
+            <button class="notif-btn" title="Notificaciones">
+                <i class="fas fa-bell"></i> <span class="notif-badge">3</span>
+            </button>
+            <div class="user-menu">
+                <img src="https://ui-avatars.com/api/?name=Admin&background=4F46E5&color=fff&size=36&bold=true" alt="Avatar" class="avatar">
+                <span class="user-name">Admin</span> <i class="fas fa-chevron-down"></i>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========== CONTENEDOR PRINCIPAL ========== -->
+    <main class="main-content">
+        <!-- Tab Dashboard -->
+        <section class="tab-content active" id="tab-dashboard">
+            <div class="dashboard-filters">
+                <div class="filter-group"><label><i class="fas fa-calendar-alt"></i> Período</label><select id="filterPeriodo" class="filter-select"><option value="2026">Año 2026</option><option value="2025">Año 2025</option><option value="2024">Año 2024</option></select></div>
+                <div class="filter-group"><label><i class="fas fa-calendar-week"></i> Mes</label><select id="filterMes" class="filter-select"><option value="todos">Todos</option><option value="0">Enero</option><option value="1">Febrero</option><option value="2">Marzo</option><option value="3">Abril</option><option value="4">Mayo</option><option value="5">Junio</option><option value="6">Julio</option><option value="7">Agosto</option><option value="8">Septiembre</option><option value="9">Octubre</option><option value="10">Noviembre</option><option value="11">Diciembre</option></select></div>
+                <div class="filter-group"><label><i class="fas fa-tag"></i> Estado</label><select id="filterEstadoDash" class="filter-select"><option value="todos">Todos</option><option value="borrador">Borrador</option><option value="enviada">Enviada</option><option value="aprobada">Aprobada</option><option value="rechazada">Rechazada</option><option value="vencida">Vencida</option></select></div>
+                <div class="filter-group"><label><i class="fas fa-building"></i> Cliente</label><select id="filterClienteDash" class="filter-select"><option value="todos">Todos</option></select></div>
+                <button class="btn btn-outline" id="resetDashboardFilters"><i class="fas fa-undo"></i> Limpiar</button>
+            </div>
+            <div class="metrics-cards" id="metricsCards">
+                <div class="metric-card"><div class="metric-icon bg-blue"><i class="fas fa-file-alt"></i></div><div class="metric-info"><span class="metric-label">Total Cotizaciones</span><span class="metric-value" id="metricTotal">0</span><span class="metric-change positive"><i class="fas fa-arrow-up"></i> 12%</span></div></div>
+                <div class="metric-card"><div class="metric-icon bg-green"><i class="fas fa-dollar-sign"></i></div><div class="metric-info"><span class="metric-label">Monto Total</span><span class="metric-value" id="metricMonto">$0</span><span class="metric-change positive"><i class="fas fa-arrow-up"></i> 8.5%</span></div></div>
+                <div class="metric-card"><div class="metric-icon bg-purple"><i class="fas fa-code-branch"></i></div><div class="metric-info"><span class="metric-label">Versiones Activas</span><span class="metric-value" id="metricVersiones">0</span></div></div>
+                <div class="metric-card"><div class="metric-icon bg-orange"><i class="fas fa-check-circle"></i></div><div class="metric-info"><span class="metric-label">Tasa Aprobación</span><span class="metric-value" id="metricTasa">0%</span></div></div>
+            </div>
+            <div class="charts-grid">
+                <div class="chart-card chart-card-large"><div class="chart-header"><h3><i class="fas fa-chart-bar"></i> Cotizaciones por Mes</h3></div><div class="chart-body"><canvas id="chartBarras"></canvas></div></div>
+                <div class="chart-card"><div class="chart-header"><h3><i class="fas fa-chart-pie"></i> Distribución por Estado</h3></div><div class="chart-body chart-body-pie"><canvas id="chartPastel"></canvas></div></div>
+                <div class="chart-card chart-card-large"><div class="chart-header"><h3><i class="fas fa-chart-line"></i> Evolución de Montos</h3></div><div class="chart-body"><canvas id="chartLineas"></canvas></div></div>
+            </div>
+            <div class="card" style="margin-top:1.5rem"><div class="card-header"><h3><i class="fas fa-clock"></i> Últimas Cotizaciones</h3><button class="btn btn-sm btn-primary" id="goToCotizaciones">Ver todas <i class="fas fa-arrow-right"></i></button></div><div class="table-container"><table class="table"><thead><tr><th>ID</th><th>Cliente</th><th>Descripción</th><th>Versión</th><th>Monto</th><th>Estado</th><th>Fecha</th></tr></thead><tbody id="ultimasCotizacionesBody"></tbody></table></div></div>
+        </section>
+
+        <!-- Tab Cotizaciones -->
+        <section class="tab-content" id="tab-cotizaciones">
+            <div class="toolbar">
+                <div class="toolbar-left"><h2 class="section-title"><i class="fas fa-list-ul"></i> Listado de Cotizaciones</h2><span class="badge badge-primary" id="cotizacionesCount">0 registros</span></div>
+                <div class="toolbar-right"><button class="btn btn-primary" id="btnNuevaCotizacion"><i class="fas fa-plus"></i> Nueva Cotización</button><button class="btn btn-outline" id="btnExportarTodo"><i class="fas fa-download"></i> Exportar</button></div>
+            </div>
+            <div class="cotizaciones-filters">
+                <div class="filter-row">
+                    <div class="filter-group"><label>Estado</label><select id="filterEstadoCot" class="filter-select"><option value="todos">Todos</option><option value="borrador">Borrador</option><option value="enviada">Enviada</option><option value="aprobada">Aprobada</option><option value="rechazada">Rechazada</option><option value="vencida">Vencida</option></select></div>
+                    <div class="filter-group"><label>Cliente</label><select id="filterClienteCot" class="filter-select"><option value="todos">Todos</option></select></div>
+                    <div class="filter-group"><label>Responsable</label><select id="filterResponsable" class="filter-select"><option value="todos">Todos</option></select></div>
+                    <div class="filter-group"><label>Desde</label><input type="date" id="filterFechaDesde" class="filter-input"></div>
+                    <div class="filter-group"><label>Hasta</label><input type="date" id="filterFechaHasta" class="filter-input"></div>
+                    <button class="btn btn-outline btn-sm" id="resetCotFilters"><i class="fas fa-undo"></i> Limpiar</button>
+                </div>
+            </div>
+            <div class="card">
+                <div class="table-container"><table class="table table-cotizaciones"><thead><tr><th>ID</th><th>Cliente</th><th>Descripción</th><th>Versión</th><th>Monto</th><th>Responsable</th><th>Estado</th><th>Fecha</th><th>Acciones</th></tr></thead><tbody id="cotizacionesTableBody"></tbody></table></div>
+                <div class="pagination" id="paginationCotizaciones"><button class="page-btn" id="prevPage" disabled><i class="fas fa-chevron-left"></i></button><div class="page-numbers" id="pageNumbers"></div><button class="page-btn" id="nextPage"><i class="fas fa-chevron-right"></i></button><span class="page-info" id="pageInfo"></span></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ========== MODAL SIMPLE (edición rápida) ========== -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-header"><h3 id="modalTitle"><i class="fas fa-plus-circle"></i> Nueva Cotización</h3><button class="modal-close" id="modalClose"><i class="fas fa-times"></i></button></div>
+            <div class="modal-body">
+                <form id="cotizacionForm">
+                    <input type="hidden" id="formId">
+                    <div class="form-row">
+                        <div class="form-group"><label for="formCliente">Cliente *</label><select id="formCliente" required class="form-input"><option value="">Seleccionar...</option></select></div>
+                        <div class="form-group"><label for="formResponsable">Responsable *</label><select id="formResponsable" required class="form-input"><option value="">Seleccionar...</option></select></div>
+                    </div>
+                    <div class="form-group"><label for="formDescripcion">Descripción *</label><textarea id="formDescripcion" rows="2" class="form-input" required></textarea></div>
+                    <div class="form-row form-row-3">
+                        <div class="form-group"><label for="formVersionNum">Versión N° *</label><input type="number" id="formVersionNum" class="form-input" value="1" min="1" required></div>
+                        <div class="form-group"><label for="formVersionTexto">Descripción versión *</label><input type="text" id="formVersionTexto" class="form-input" placeholder="Ej: solo HH" required></div>
+                        <div class="form-group"><label for="formMonto">Monto ($)</label><input type="number" id="formMonto" class="form-input" value="0" step="0.01" readonly></div>
+                    </div>
+                    <div class="form-row form-row-3">
+                        <div class="form-group"><label for="formEstado">Estado</label><select id="formEstado" class="form-input"><option value="borrador">Borrador</option><option value="enviada">Enviada</option><option value="aprobada">Aprobada</option><option value="rechazada">Rechazada</option><option value="vencida">Vencida</option></select></div>
+                        <div class="form-group"><label for="formFecha">Fecha</label><input type="date" id="formFecha" class="form-input"></div>
+                        <div class="form-group"><label for="formNotas">Notas</label><input type="text" id="formNotas" class="form-input" placeholder="Opcional"></div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="btnAbrirEditorDetalle"><i class="fas fa-file-signature"></i> Editor Detallado</button>
+                <button class="btn btn-outline" id="modalCancelar">Cancelar</button>
+                <button class="btn btn-primary" id="modalGuardar"><i class="fas fa-save"></i> Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== MODAL EDITOR DETALLADO (pantalla completa) ========== -->
+    <div class="modal-overlay modal-overlay-full" id="modalDetalleOverlay">
+        <div class="modal-detalle" id="modalDetalle">
+            <!-- Cabecera fija con datos generales -->
+            <div class="detalle-header">
+                <div class="detalle-header-top">
+                    <h2 id="detalleModalTitle"><i class="fas fa-file-invoice"></i> Editor de Cotización Detallada</h2>
+                    <div class="detalle-header-actions">
+                        <span class="precio-cliente-badge" id="detallePrecioCliente">$0</span>
+                        <button class="btn btn-sm btn-outline" id="btnVistaPrevia"><i class="fas fa-eye"></i> Vista Previa</button>
+                        <button class="btn btn-sm btn-primary" id="btnGuardarDetalle"><i class="fas fa-save"></i> Guardar</button>
+                        <button class="modal-close" id="modalDetalleClose"><i class="fas fa-times"></i></button>
+                    </div>
+                </div>
+                <!-- Campos generales en fila -->
+                <div class="detalle-header-campos">
+                    <input type="hidden" id="detalleFormId">
+                    <div class="detalle-campo"><label>Cliente</label><select id="detalleCliente" class="form-input-sm"><option value="">Seleccionar</option></select></div>
+                    <div class="detalle-campo"><label>Responsable</label><select id="detalleResponsable" class="form-input-sm"><option value="">Seleccionar</option></select></div>
+                    <div class="detalle-campo campo-desc"><label>Descripción</label><input type="text" id="detalleDescripcion" class="form-input-sm" placeholder="Descripción de la cotización"></div>
+                    <div class="detalle-campo campo-chico"><label>Versión N°</label><input type="number" id="detalleVersionNum" class="form-input-sm" value="1" min="1"></div>
+                    <div class="detalle-campo campo-medio"><label>Desc. versión</label><input type="text" id="detalleVersionTexto" class="form-input-sm" placeholder="Ej: solo HH"></div>
+                    <div class="detalle-campo campo-chico"><label>Estado</label><select id="detalleEstado" class="form-input-sm"><option value="borrador">Borrador</option><option value="enviada">Enviada</option><option value="aprobada">Aprobada</option><option value="rechazada">Rechazada</option><option value="vencida">Vencida</option></select></div>
+                    <div class="detalle-campo campo-chico"><label>Fecha</label><input type="date" id="detalleFecha" class="form-input-sm"></div>
+                    <div class="detalle-campo campo-margen"><label>Margen %</label><input type="number" id="detalleMargen" class="form-input-sm" value="20" min="0" max="100" step="0.1"></div>
+                </div>
+                <!-- Tabs internas -->
+                <div class="detalle-tabs">
+                    <button class="detalle-tab active" data-detalle-tab="costos"><i class="fas fa-calculator"></i> Costos</button>
+                    <button class="detalle-tab" data-detalle-tab="texto"><i class="fas fa-align-left"></i> Texto Presupuesto</button>
+                </div>
+            </div>
+
+            <!-- Cuerpo del modal detalle -->
+            <div class="detalle-body">
+                <!-- Tab Costos -->
+                <div class="detalle-tab-content active" id="detalleTabCostos">
+                    <div class="costos-container">
+                        <!-- Tabla Insumos -->
+                        <div class="tabla-costos-card">
+                            <div class="tabla-costos-header">
+                                <h3><i class="fas fa-boxes"></i> Insumos</h3>
+                                <button class="btn btn-sm btn-outline agregar-fila-btn" data-tabla="insumos"><i class="fas fa-plus"></i> Agregar</button>
+                            </div>
+                            <table class="tabla-costos" id="tablaInsumos">
+                                <thead><tr><th>Descripción</th><th>Costo Unit.</th><th>Cantidad</th><th>Recargo %</th><th>Total</th><th></th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                            <div class="subtotal-fila"><span>Subtotal Insumos:</span> <strong id="subtotalInsumos">$0</strong></div>
+                        </div>
+                        <!-- Tabla Personal -->
+                        <div class="tabla-costos-card">
+                            <div class="tabla-costos-header">
+                                <h3><i class="fas fa-hard-hat"></i> Personal (HH)</h3>
+                                <button class="btn btn-sm btn-outline agregar-fila-btn" data-tabla="personal"><i class="fas fa-plus"></i> Agregar</button>
+                            </div>
+                            <table class="tabla-costos" id="tablaPersonal">
+                                <thead><tr><th>Descripción</th><th>Costo HH</th><th>Cant. HH</th><th>Total</th><th></th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                            <div class="subtotal-fila"><span>Subtotal Personal:</span> <strong id="subtotalPersonal">$0</strong></div>
+                        </div>
+                        <!-- Tabla Otros -->
+                        <div class="tabla-costos-card">
+                            <div class="tabla-costos-header">
+                                <h3><i class="fas fa-ellipsis-h"></i> Otros</h3>
+                                <button class="btn btn-sm btn-outline agregar-fila-btn" data-tabla="otros"><i class="fas fa-plus"></i> Agregar</button>
+                            </div>
+                            <table class="tabla-costos" id="tablaOtros">
+                                <thead><tr><th>Descripción</th><th>Costo Unit.</th><th>Cantidad</th><th>Recargo %</th><th>Total</th><th></th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                            <div class="subtotal-fila"><span>Subtotal Otros:</span> <strong id="subtotalOtros">$0</strong></div>
+                        </div>
+                        <!-- Resumen de costos -->
+                        <div class="resumen-costos">
+                            <div class="resumen-item"><span>Total Costos:</span> <strong id="totalCostos">$0</strong></div>
+                            <div class="resumen-item"><span>Margen:</span> <strong id="resumenMargen">20%</strong></div>
+                            <div class="resumen-item resumen-precio-cliente"><span>PRECIO CLIENTE:</span> <strong id="resumenPrecioCliente">$0</strong></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab Texto Presupuesto -->
+                <div class="detalle-tab-content" id="detalleTabTexto">
+                    <div class="texto-presupuesto-container">
+                        <div class="form-group"><label>1. ANTECEDENTES</label><textarea id="textoAntecedentes" class="form-input" rows="3" placeholder="Describa los antecedentes del proyecto..."></textarea></div>
+                        <div class="form-group"><label>2. OBJETIVO</label><textarea id="textoObjetivo" class="form-input" rows="3" placeholder="Describa el objetivo del presupuesto..."></textarea></div>
+                        <div class="form-group"><label>3. PLAN DE ACTIVIDADES</label><textarea id="textoPlanActividades" class="form-input" rows="4" placeholder="Liste las actividades a realizar..."></textarea></div>
+                        <div class="form-group"><label>4. ENTREGABLES</label><textarea id="textoEntregables" class="form-input" rows="2" placeholder="Describa los entregables..."></textarea></div>
+                        <div class="form-group"><label>5. PLAZO DE EJECUCIÓN</label><textarea id="textoPlazo" class="form-input" rows="2" placeholder="Indique el plazo de ejecución..."></textarea></div>
+                        <div class="form-group"><label>6. FORMA DE PAGO Y VIGENCIA</label><textarea id="textoFormaPago" class="form-input" rows="2" placeholder="Describa condiciones de pago y vigencia..."></textarea></div>
+                        <div class="form-group"><label>7. CONDICIONES Y APORTES DEL CLIENTE</label><textarea id="textoCondiciones" class="form-input" rows="2" placeholder="Detalle condiciones requeridas..."></textarea></div>
+                        <div class="form-group"><label>8. EXCLUSIONES</label><textarea id="textoExclusiones" class="form-input" rows="3" placeholder="Liste las exclusiones del alcance..."></textarea></div>
+                        <div class="form-group"><label>9. ACEPTACIÓN DEL PRESUPUESTO</label><textarea id="textoAceptacion" class="form-input" rows="2" placeholder="Texto final con instrucciones de aceptación..."></textarea></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== MODAL VISTA PREVIA (formato carta) ========== -->
+    <div class="modal-overlay" id="modalVistaPreviaOverlay">
+        <div class="modal-vista-previa">
+            <div class="vista-previa-header">
+                <h3><i class="fas fa-file-pdf"></i> Vista Previa del Presupuesto</h3>
+                <div class="vista-previa-actions">
+                    <button class="btn btn-sm btn-outline" id="btnCerrarVistaPrevia"><i class="fas fa-times"></i> Cerrar</button>
+                </div>
+            </div>
+            <div class="vista-previa-body">
+                <div class="hoja-carta" id="hojaCarta">
+                    <!-- Se llena dinámicamente con JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Scripts -->
+    <script src="js/mock-data.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

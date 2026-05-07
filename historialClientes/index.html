@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VetClinic Gestión</title>
+
+    <!-- Font Awesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- ===========================
+    HEADER
+    =========================== -->
+    <header class="app-header" role="banner">
+        <div class="app-header__logo">
+            <i class="fa-solid fa-paw"></i>
+            <span>VetClinic</span>
+        </div>
+        <div class="app-header__actions">
+            <button class="theme-toggle" id="themeToggle" aria-label="Cambiar tema" title="Cambiar tema claro/oscuro">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- ===========================
+    MAIN
+    =========================== -->
+    <main class="main-content" id="mainContent" role="main">
+        <!-- Contenido dinámico renderizado por JS -->
+    </main>
+
+    <!-- ===========================
+    TOAST CONTAINER
+    =========================== -->
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+    <!-- ===========================
+    MODAL OVERLAY (reutilizable)
+    =========================== -->
+    <div id="modalOverlay" class="modal-overlay" style="display:none;" aria-hidden="true"></div>
+
+    <!-- ===========================
+    SCRIPTS
+    =========================== -->
+    <script src="data/mock-data.js"></script>
+    <script src="js/services/clientService.js"></script>
+    <script src="js/routes/clientRoutes.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

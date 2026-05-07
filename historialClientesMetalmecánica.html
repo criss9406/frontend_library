@@ -1,0 +1,2333 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taller Metalúrgico - Gestión de Clientes</title>
+
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js">
+    </script>
+
+    <style>
+        /* ========== CSS CUSTOM PROPERTIES (THEMING) ========== */
+        :root {
+            /* Tema Claro (Industrial - Acero/Azul) */
+            --bg-primary: #f3f4f6;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #e5e7eb;
+            --bg-elevated: #f9fafb;
+            --text-primary: #111827;
+            --text-secondary: #4b5563;
+            --text-muted: #6b7280;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --accent-light: #dbeafe;
+            --accent-soft: #eff6ff;
+            --border: #d1d5db;
+            --border-light: #e5e7eb;
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07), 0 2px 4px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1), 0 4px 6px rgba(0, 0, 0, 0.05);
+            --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.1), 0 10px 10px rgba(0, 0, 0, 0.04);
+            --success: #059669;
+            --success-bg: #d1fae5;
+            --warning: #d97706;
+            --warning-bg: #fef3c7;
+            --danger: #dc2626;
+            --danger-bg: #fee2e2;
+            --info: #0891b2;
+            --info-bg: #cffafe;
+            --card-bg: #ffffff;
+            --input-bg: #ffffff;
+            --input-border: #d1d5db;
+            --input-focus: #2563eb;
+            --badge-bg: #e5e7eb;
+            --badge-text: #374151;
+            --table-header-bg: #f9fafb;
+            --table-stripe: #f9fafb;
+            --table-hover: #f3f4f6;
+            --scrollbar-thumb: #c1c7cd;
+            --scrollbar-track: #e8eaed;
+            --overlay: rgba(0, 0, 0, 0.5);
+            --toast-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            --chart-grid: #e5e7eb;
+            --chart-text: #6b7280;
+        }
+
+        /* Tema Oscuro (Taller nocturno - Carbón/Ámbar) */
+        [data-theme="dark"] {
+            --bg-primary: #1a1d23;
+            --bg-secondary: #21252b;
+            --bg-tertiary: #282c34;
+            --bg-elevated: #2c313a;
+            --text-primary: #e8ecf1;
+            --text-secondary: #b0b8c4;
+            --text-muted: #7d8794;
+            --accent: #f59e0b;
+            --accent-hover: #d97706;
+            --accent-light: #3d2e0a;
+            --accent-soft: #2a2412;
+            --border: #3a3f4b;
+            --border-light: #2d323b;
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.5), 0 4px 6px rgba(0, 0, 0, 0.3);
+            --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.5), 0 10px 10px rgba(0, 0, 0, 0.3);
+            --success: #10b981;
+            --success-bg: #064e3b;
+            --warning: #f59e0b;
+            --warning-bg: #4a3408;
+            --danger: #ef4444;
+            --danger-bg: #450a0a;
+            --info: #06b6d4;
+            --info-bg: #083344;
+            --card-bg: #21252b;
+            --input-bg: #282c34;
+            --input-border: #3a3f4b;
+            --input-focus: #f59e0b;
+            --badge-bg: #3a3f4b;
+            --badge-text: #d1d5db;
+            --table-header-bg: #282c34;
+            --table-stripe: #252930;
+            --table-hover: #2c313a;
+            --scrollbar-thumb: #4a505c;
+            --scrollbar-track: #2c313a;
+            --overlay: rgba(0, 0, 0, 0.7);
+            --toast-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            --chart-grid: #3a3f4b;
+            --chart-text: #b0b8c4;
+        }
+
+        /* ========== SCROLLBAR ESTILIZADO ========== */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--scrollbar-track);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--scrollbar-thumb);
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        /* ========== RESET & BASE ========== */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            font-size: 16px;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* ========== HEADER ========== */
+        .app-header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .header-brand .icon {
+            font-size: 1.8rem;
+            color: var(--accent);
+        }
+        .header-brand h1 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+        }
+        .header-brand .subtitle {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border);
+            border-radius: 2rem;
+            padding: 0.4rem 0.8rem;
+            cursor: pointer;
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            white-space: nowrap;
+        }
+        .theme-toggle:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--accent-soft);
+        }
+        .theme-toggle .fa-sun {
+            display: inline;
+        }
+        .theme-toggle .fa-moon {
+            display: none;
+        }
+        [data-theme="dark"] .theme-toggle .fa-sun {
+            display: none;
+        }
+        [data-theme="dark"] .theme-toggle .fa-moon {
+            display: inline;
+            color: #f59e0b;
+        }
+
+        /* ========== MAIN LAYOUT ========== */
+        .app-main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1.5rem;
+            animation: fadeInUp 0.35s ease;
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ========== TABS NAVIGATION ========== */
+        .tabs-nav {
+            display: flex;
+            gap: 0.25rem;
+            background: var(--bg-tertiary);
+            border-radius: 0.75rem;
+            padding: 0.3rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            box-shadow: var(--shadow-sm);
+        }
+        .tab-btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 0.7rem 1.2rem;
+            border: none;
+            background: transparent;
+            border-radius: 0.6rem;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+        }
+        .tab-btn:hover {
+            color: var(--text-primary);
+            background: var(--bg-elevated);
+        }
+        .tab-btn.active {
+            background: var(--bg-secondary);
+            color: var(--accent);
+            box-shadow: var(--shadow);
+            font-weight: 700;
+        }
+        .tab-btn .badge-count {
+            background: var(--accent);
+            color: #fff;
+            font-size: 0.7rem;
+            padding: 0.15rem 0.5rem;
+            border-radius: 1rem;
+            font-weight: 700;
+            min-width: 1.5rem;
+            text-align: center;
+        }
+        .tab-btn:not(.active) .badge-count {
+            background: var(--badge-bg);
+            color: var(--badge-text);
+        }
+
+        /* ========== CARDS ========== */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            margin-bottom: 1.5rem;
+        }
+        .card:hover {
+            box-shadow: var(--shadow-md);
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-light);
+        }
+        .card-header h2 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .card-header h2 i {
+            color: var(--accent);
+        }
+
+        /* ========== FORM ELEMENTS ========== */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.35rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+        .form-input {
+            width: 100%;
+            padding: 0.7rem 1rem;
+            border: 2px solid var(--input-border);
+            border-radius: 0.6rem;
+            font-size: 0.95rem;
+            background: var(--input-bg);
+            color: var(--text-primary);
+            transition: all 0.25s ease;
+            font-family: inherit;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 3px var(--accent-light);
+        }
+        .form-input:invalid:not(:placeholder-shown) {
+            border-color: var(--danger);
+        }
+        .form-input:valid:not(:placeholder-shown) {
+            border-color: var(--success);
+        }
+        select.form-input {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M6 8L1 3h10z' fill='%236b7280'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 2.2rem;
+        }
+        textarea.form-input {
+            resize: vertical;
+            min-height: 80px;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        /* ========== BUTTONS ========== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.65rem 1.3rem;
+            border: 2px solid transparent;
+            border-radius: 0.6rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            white-space: nowrap;
+            font-family: inherit;
+            letter-spacing: 0.01em;
+        }
+        .btn:active {
+            transform: scale(0.97);
+        }
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            border-color: var(--accent-hover);
+            box-shadow: var(--shadow-md);
+        }
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border-color: var(--border);
+        }
+        .btn-secondary:hover {
+            background: var(--bg-elevated);
+            border-color: var(--text-muted);
+        }
+        .btn-success {
+            background: var(--success);
+            color: #fff;
+            border-color: var(--success);
+        }
+        .btn-success:hover {
+            opacity: 0.9;
+            box-shadow: var(--shadow-md);
+        }
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
+            border-color: var(--danger);
+        }
+        .btn-danger:hover {
+            opacity: 0.9;
+        }
+        .btn-sm {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.78rem;
+            border-radius: 0.45rem;
+        }
+        .btn-icon {
+            width: 2.2rem;
+            height: 2.2rem;
+            padding: 0;
+            border-radius: 50%;
+            font-size: 0.9rem;
+        }
+        .btn-ghost {
+            background: transparent;
+            border-color: transparent;
+            color: var(--text-secondary);
+        }
+        .btn-ghost:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        /* ========== BADGES ========== */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.2rem 0.65rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+        .badge-success {
+            background: var(--success-bg);
+            color: var(--success);
+        }
+        .badge-warning {
+            background: var(--warning-bg);
+            color: var(--warning);
+        }
+        .badge-danger {
+            background: var(--danger-bg);
+            color: var(--danger);
+        }
+        .badge-info {
+            background: var(--info-bg);
+            color: var(--info);
+        }
+        .badge-neutral {
+            background: var(--badge-bg);
+            color: var(--badge-text);
+        }
+
+        /* ========== SEARCH SECTION (RUT) ========== */
+        .rut-search-container {
+            max-width: 550px;
+            margin: 2rem auto;
+            text-align: center;
+        }
+        .rut-search-container .big-icon {
+            font-size: 4rem;
+            color: var(--accent);
+            margin-bottom: 1rem;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 0.8;
+            }
+            50% {
+                transform: scale(1.08);
+                opacity: 1;
+            }
+        }
+        .rut-search-container h2 {
+            margin-bottom: 1.5rem;
+            font-size: 1.4rem;
+            color: var(--text-primary);
+        }
+        .rut-input-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .rut-input-group .form-input {
+            flex: 1;
+            font-size: 1.1rem;
+            text-align: center;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+        }
+        .not-found-msg {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: var(--warning-bg);
+            border-radius: 0.6rem;
+            color: var(--warning);
+            font-weight: 500;
+            display: none;
+        }
+        .not-found-msg.visible {
+            display: block;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        /* ========== CLIENT DATA DISPLAY ========== */
+        .client-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+        }
+        .info-item {
+            background: var(--bg-elevated);
+            padding: 1rem;
+            border-radius: 0.6rem;
+            border: 1px solid var(--border-light);
+        }
+        .info-item .label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        .info-item .value {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-top: 0.2rem;
+        }
+        .animal-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            background: var(--accent-soft);
+            color: var(--accent);
+            padding: 0.3rem 0.7rem;
+            border-radius: 1.5rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin: 0.2rem;
+            border: 1px solid var(--accent-light);
+        }
+
+        /* ========== TABLE ========== */
+        .table-container {
+            overflow-x: auto;
+            border-radius: 0.8rem;
+            border: 1px solid var(--border);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        thead th {
+            background: var(--table-header-bg);
+            padding: 0.85rem 1rem;
+            text-align: left;
+            font-weight: 700;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-secondary);
+            border-bottom: 2px solid var(--border);
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+            transition: color 0.2s;
+        }
+        thead th:hover {
+            color: var(--accent);
+        }
+        thead th .sort-icon {
+            margin-left: 0.3rem;
+            font-size: 0.7rem;
+            opacity: 0.5;
+        }
+        thead th.sorted .sort-icon {
+            opacity: 1;
+            color: var(--accent);
+        }
+        tbody td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border-light);
+            vertical-align: middle;
+        }
+        tbody tr {
+            transition: background 0.2s ease;
+        }
+        tbody tr:nth-child(even) {
+            background: var(--table-stripe);
+        }
+        tbody tr:hover {
+            background: var(--table-hover);
+            cursor: pointer;
+        }
+        .treatment-row {
+            transition: all 0.2s ease;
+        }
+        .treatment-row:active {
+            transform: scale(0.995);
+        }
+
+        /* ========== PAGINATION ========== */
+        .pagination {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+        .pagination button {
+            width: 2.3rem;
+            height: 2.3rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border);
+            background: var(--bg-secondary);
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-primary);
+            transition: all 0.2s;
+            font-size: 0.85rem;
+        }
+        .pagination button:hover {
+            background: var(--accent-soft);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        .pagination button.active {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+            font-weight: 700;
+        }
+        .pagination button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+        .pagination .page-info {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin: 0 0.5rem;
+        }
+
+        /* ========== TOOLBAR ========== */
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .toolbar .search-input {
+            flex: 1;
+            min-width: 200px;
+            position: relative;
+        }
+        .toolbar .search-input i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        .toolbar .search-input input {
+            padding-left: 2.3rem;
+        }
+
+        /* ========== MODAL ========== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--overlay);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            animation: fadeIn 0.2s ease;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        .modal-dialog {
+            background: var(--bg-secondary);
+            border-radius: 1rem;
+            box-shadow: var(--shadow-xl);
+            width: 100%;
+            max-width: 650px;
+            max-height: 85vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+        @keyframes slideUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        .modal-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            background: var(--bg-secondary);
+            border-radius: 1rem 1rem 0 0;
+            z-index: 1;
+        }
+        .modal-header h3 {
+            font-size: 1.15rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .modal-close {
+            width: 2.3rem;
+            height: 2.3rem;
+            border-radius: 50%;
+            border: none;
+            background: var(--bg-tertiary);
+            cursor: pointer;
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-close:hover {
+            background: var(--danger-bg);
+            color: var(--danger);
+        }
+        .modal-body {
+            padding: 1.5rem;
+        }
+        .modal-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+            position: sticky;
+            bottom: 0;
+            background: var(--bg-secondary);
+            border-radius: 0 0 1rem 1rem;
+        }
+
+        /* ========== TOAST NOTIFICATIONS ========== */
+        .toast-container {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            pointer-events: none;
+        }
+        .toast {
+            pointer-events: auto;
+            padding: 0.85rem 1.2rem;
+            border-radius: 0.7rem;
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.85rem;
+            box-shadow: var(--toast-shadow);
+            animation: toastIn 0.4s ease, toastOut 0.3s ease 2.7s forwards;
+            max-width: 380px;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        .toast-success {
+            background: var(--success);
+        }
+        .toast-error {
+            background: var(--danger);
+        }
+        .toast-warning {
+            background: var(--warning);
+            color: #1a1d23;
+        }
+        .toast-info {
+            background: var(--info);
+        }
+        @keyframes toastIn {
+            from {
+                transform: translateX(120%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        @keyframes toastOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(120%);
+                opacity: 0;
+            }
+        }
+
+        /* ========== CHART CONTAINER ========== */
+        .chart-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 100%;
+            height: 300px;
+            margin: 1rem 0;
+        }
+        .chart-wrapper canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        /* ========== PRINT PREVIEW ========== */
+        .print-preview {
+            background: #fff;
+            color: #111;
+            padding: 2rem;
+            border: 2px dashed #ccc;
+            border-radius: 0.5rem;
+            font-family: 'Georgia', serif;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        .print-preview h3 {
+            text-align: center;
+            border-bottom: 2px solid #333;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .print-preview .field {
+            margin: 0.5rem 0;
+            font-size: 0.95rem;
+        }
+        .print-preview .field strong {
+            display: inline-block;
+            width: 140px;
+        }
+
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 768px) {
+            .app-header {
+                padding: 0.6rem 1rem;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .header-brand h1 {
+                font-size: 1.1rem;
+            }
+            .tabs-nav {
+                flex-direction: column;
+                gap: 0.2rem;
+            }
+            .tab-btn {
+                justify-content: flex-start;
+                padding: 0.6rem 1rem;
+            }
+            .rut-input-group {
+                flex-direction: column;
+            }
+            .card {
+                padding: 1rem;
+            }
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .modal-dialog {
+                max-width: 95vw;
+                max-height: 90vh;
+                border-radius: 0.8rem;
+            }
+            .pagination button {
+                width: 2rem;
+                height: 2rem;
+                font-size: 0.75rem;
+            }
+            .chart-wrapper {
+                height: 220px;
+            }
+            .client-info-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        @media (max-width: 480px) {
+            .client-info-grid {
+                grid-template-columns: 1fr;
+            }
+            .btn {
+                font-size: 0.8rem;
+                padding: 0.5rem 0.9rem;
+            }
+            table {
+                font-size: 0.75rem;
+            }
+            thead th,
+            tbody td {
+                padding: 0.5rem 0.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="app-header">
+        <div class="header-brand">
+            <i class="fa-solid fa-industry icon"></i>
+            <div>
+                <h1>Taller Metalúrgico</h1>
+                <div class="subtitle">Gestión de Clientes &amp; Tratamientos</div>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button class="theme-toggle" id="themeToggle" aria-label="Cambiar tema">
+                <i class="fa-solid fa-sun"></i>
+                <i class="fa-solid fa-moon"></i>
+                <span id="themeLabel">Claro</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="app-main" id="appMain">
+        <!-- Contenido dinámico renderizado por JS -->
+    </main>
+
+    <!-- ==================== TOAST CONTAINER ==================== -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ==================== MODAL OVERLAY (genérico) ==================== -->
+    <div class="modal-overlay" id="modalOverlay" style="display:none;">
+        <div class="modal-dialog" id="modalDialog">
+            <div class="modal-header">
+                <h3 id="modalTitle"><i class="fa-solid fa-info-circle"></i> <span></span></h3>
+                <button class="modal-close" id="modalClose" aria-label="Cerrar">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+            <div class="modal-footer" id="modalFooter"></div>
+        </div>
+    </div>
+
+    <!-- ==================== SCRIPTS ==================== -->
+    <script>
+        // ========== MOCK DATA LAYER ==========
+        const MockData = (() => {
+            const clients = [{
+                id: 'c001',
+                rut: '12.345.678-9',
+                nombre: 'Juan Pérez González',
+                direccion: 'Av. Los Metales 1234, Santiago',
+                telefono: '+56 9 1234 5678',
+                email: 'juan.perez@email.com',
+                rubro: 'Ganadería Bovina',
+                fechaRegistro: '2024-01-15',
+                animales: [
+                    { id: 'a1', tipo: 'Bovino', nombre: 'Toro #1 - "Negrito"', tag: 'BOV-001' },
+                    { id: 'a2', tipo: 'Equino', nombre: 'Caballo #2 - "Relámpago"', tag: 'EQU-005' },
+                    { id: 'a3', tipo: 'Bovino', nombre: 'Vaca #3 - "Blanquita"', tag: 'BOV-002' },
+                ]
+            }, {
+                id: 'c002',
+                rut: '98.765.432-1',
+                nombre: 'María Elena Soto Rivas',
+                direccion: 'Camino Rural Km 8, Rancagua',
+                telefono: '+56 9 8765 4321',
+                email: 'maria.soto@email.com',
+                rubro: 'Agricultura y Ganadería',
+                fechaRegistro: '2024-03-22',
+                animales: [
+                    { id: 'a4', tipo: 'Ovino', nombre: 'Oveja #1 - "Lunita"', tag: 'OVI-003' },
+                    { id: 'a5', tipo: 'Porcino', nombre: 'Cerdo #2 - "Chancho"', tag: 'POR-001' },
+                ]
+            }, {
+                id: 'c003',
+                rut: '11.222.333-4',
+                nombre: 'Pedro Andrés Muñoz',
+                direccion: 'Pasaje Los Yunque 45, Concepción',
+                telefono: '+56 9 1111 2222',
+                email: 'pedro.munoz@email.com',
+                rubro: 'Fundo Agropecuario',
+                fechaRegistro: '2024-06-10',
+                animales: [
+                    { id: 'a6', tipo: 'Equino', nombre: 'Yegua #1 - "Estrella"', tag: 'EQU-010' },
+                    { id: 'a7', tipo: 'Bovino', nombre: 'Ternero #4 - "Manchas"', tag: 'BOV-003' },
+                    { id: 'a8', tipo: 'Avícola', nombre: 'Gallinero A - 50 aves', tag: 'AVI-001' },
+                ]
+            }];
+
+            const tratamientos = [
+                { id: 't1', clienteId: 'c001', animalId: 'a1', fecha: '2025-01-10', tipo: 'Fabricación',
+                    resena: 'Comedero reforzado para bovino', profesional: 'Carlos Herrera',
+                    detalles: 'Fabricación de comedero de acero galvanizado de 2x1m con refuerzos laterales. Pintura anticorrosiva aplicada.',
+                    estado: 'completado', costo: 185000 },
+                { id: 't2', clienteId: 'c001', animalId: 'a2', fecha: '2025-02-18', tipo: 'Herradura',
+                    resena: 'Juego de herraduras a medida', profesional: 'Luis Vergara',
+                    detalles: 'Forja de 4 herraduras de acero templado. Ajuste y colocación en el equino. Revisión post-colocación satisfactoria.',
+                    estado: 'completado', costo: 95000 },
+                { id: 't3', clienteId: 'c001', animalId: 'a1', fecha: '2025-04-05', tipo: 'Reparación',
+                    resena: 'Reparación de comedero dañado', profesional: 'Carlos Herrera',
+                    detalles: 'Soldadura de refuerzo en comedero que presentaba fisura en la base. Se reforzó con ángulo de acero.',
+                    estado: 'completado', costo: 55000 },
+                { id: 't4', clienteId: 'c001', animalId: 'a3', fecha: '2025-05-20', tipo: 'Instalación',
+                    resena: 'Instalación de bebedero automático', profesional: 'Ana Martínez',
+                    detalles: 'Instalación completa de sistema de bebedero con flotador para bovino. Conexión a red de agua existente.',
+                    estado: 'en-proceso', costo: 210000 },
+                { id: 't5', clienteId: 'c002', animalId: 'a4', fecha: '2025-03-12', tipo: 'Mantención',
+                    resena: 'Mantención de corral modular ovino', profesional: 'Carlos Herrera',
+                    detalles: 'Revisión y ajuste de paneles de corral. Lubricación de bisagras y reemplazo de 2 pernos oxidados.',
+                    estado: 'completado', costo: 45000 },
+                { id: 't6', clienteId: 'c002', animalId: 'a5', fecha: '2025-04-28', tipo: 'Fabricación',
+                    resena: 'Portón reforzado para chiquero', profesional: 'Luis Vergara',
+                    detalles: 'Fabricación de portón de 1.5x1m con malla de acero soldada. Marco de perfil cuadrado 40x40mm.',
+                    estado: 'completado', costo: 135000 },
+                { id: 't7', clienteId: 'c002', animalId: 'a4', fecha: '2025-06-15', tipo: 'Soldadura',
+                    resena: 'Refuerzo estructural en techo de establo', profesional: 'Ana Martínez',
+                    detalles: 'Soldadura de vigas adicionales en estructura de techo. Se detectaron puntos de fatiga en soldaduras antiguas.',
+                    estado: 'en-proceso', costo: 320000 },
+                { id: 't8', clienteId: 'c003', animalId: 'a6', fecha: '2025-02-08', tipo: 'Herradura',
+                    resena: 'Herraduras ortopédicas equinas', profesional: 'Luis Vergara',
+                    detalles: 'Diseño y forja de herraduras con corrección de aplomo. Material: acero al cromo-vanadio.',
+                    estado: 'completado', costo: 120000 },
+                { id: 't9', clienteId: 'c003', animalId: 'a7', fecha: '2025-05-02', tipo: 'Fabricación',
+                    resena: 'Bebedero de hormigón armado', profesional: 'Carlos Herrera',
+                    detalles: 'Construcción in situ de bebedero de 3m de largo. Estructura de acero con revestimiento de hormigón.',
+                    estado: 'completado', costo: 450000 },
+                { id: 't10', clienteId: 'c003', animalId: 'a8', fecha: '2025-07-01', tipo: 'Instalación',
+                    resena: 'Sistema de comederos colgantes avícolas', profesional: 'Ana Martínez',
+                    detalles: 'Instalación de 10 comederos colgantes en galpón avícola. Incluye riel de deslizamiento y poleas.',
+                    estado: 'pendiente', costo: 175000 },
+                { id: 't11', clienteId: 'c003', animalId: 'a6', fecha: '2025-07-20', tipo: 'Pintura',
+                    resena: 'Pintura anticorrosiva de establo', profesional: 'Carlos Herrera',
+                    detalles: 'Aplicación de pintura epóxica en estructura metálica del establo. Preparación de superficie con arenado.',
+                    estado: 'pendiente', costo: 280000 },
+                { id: 't12', clienteId: 'c001', animalId: 'a2', fecha: '2025-08-05', tipo: 'Mantención',
+                    resena: 'Revisión general de herrajes', profesional: 'Luis Vergara',
+                    detalles: 'Mantención preventiva de todos los herrajes del equino. Cambio de clavos y ajuste.',
+                    estado: 'pendiente', costo: 38000 },
+            ];
+
+            return {
+                getClients: () => [...clients],
+                getClientByRut: (rut) => clients.find(c => c.rut === rut) || null,
+                getTreatmentsByClientId: (clientId) =>
+                    tratamientos.filter(t => t.clienteId === clientId),
+                getTreatmentById: (id) => tratamientos.find(t => t.id === id) || null,
+                addClient: (clientData) => {
+                    const newClient = { id: 'c' + Date.now(), ...clientData, fechaRegistro: new Date()
+                            .toISOString().split('T')[0] };
+                    clients.push(newClient);
+                    return newClient;
+                },
+                addTreatment: (tData) => {
+                    const newT = { id: 't' + Date.now(), ...tData };
+                    tratamientos.push(newT);
+                    return newT;
+                },
+                updateClient: (id, updates) => {
+                    const idx = clients.findIndex(c => c.id === id);
+                    if (idx >= 0) { clients[idx] = { ...clients[idx], ...updates };
+                        return clients[idx]; }
+                    return null;
+                },
+                updateTreatment: (id, updates) => {
+                    const idx = tratamientos.findIndex(t => t.id === id);
+                    if (idx >= 0) { tratamientos[idx] = { ...tratamientos[idx], ...updates };
+                        return tratamientos[idx]; }
+                    return null;
+                },
+                deleteTreatment: (id) => {
+                    const idx = tratamientos.findIndex(t => t.id === id);
+                    if (idx >= 0) { tratamientos.splice(idx, 1); return true; }
+                    return false;
+                },
+            };
+        })();
+
+        // ========== CENTRALIZED STATE ==========
+        const State = {
+            data: {
+                theme: localStorage.getItem('app-theme') || 'light',
+                currentTab: 'search', // 'search' | 'client-data' | 'treatments'
+                currentClient: null,
+                clients: MockData.getClients(),
+                treatments: [],
+                animalFilter: 'all',
+                treatmentSearchQuery: '',
+                treatmentSortField: 'fecha',
+                treatmentSortDir: 'desc',
+                treatmentPage: 1,
+                treatmentsPerPage: 5,
+                modalOpen: false,
+                modalType: null, // 'treatment-view' | 'treatment-edit' | 'treatment-new' | 'client-edit' | 'print-preview'
+                modalData: null,
+                editingTreatmentId: null,
+                editingClientId: null,
+            },
+
+            get(key) { return this.data[key]; },
+            set(key, value) { this.data[key] = value; },
+            setMultiple(obj) { Object.assign(this.data, obj); },
+
+            resetToSearch() {
+                this.setMultiple({
+                    currentTab: 'search',
+                    currentClient: null,
+                    treatments: [],
+                    animalFilter: 'all',
+                    treatmentSearchQuery: '',
+                    treatmentSortField: 'fecha',
+                    treatmentSortDir: 'desc',
+                    treatmentPage: 1,
+                    modalOpen: false,
+                    modalType: null,
+                    modalData: null,
+                });
+            },
+
+            loadClient(rut) {
+                const client = MockData.getClientByRut(rut);
+                if (client) {
+                    this.setMultiple({
+                        currentClient: client,
+                        treatments: MockData.getTreatmentsByClientId(client.id),
+                        currentTab: 'client-data',
+                        animalFilter: 'all',
+                        treatmentSearchQuery: '',
+                        treatmentPage: 1,
+                    });
+                    return true;
+                }
+                return false;
+            },
+        };
+
+        // ========== UTILITY FUNCTIONS ==========
+        const Utils = {
+            formatRut(rut) {
+                let cleaned = rut.replace(/[^0-9kK]/g, '').toUpperCase();
+                if (cleaned.length < 2) return rut;
+                const dv = cleaned.slice(-1);
+                let cuerpo = cleaned.slice(0, -1);
+                cuerpo = cuerpo.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+                return cuerpo + '-' + dv;
+            },
+            parseRut(rut) {
+                return rut.replace(/[^0-9kK]/g, '').toUpperCase();
+            },
+            isValidRut(rut) {
+                const cleaned = Utils.parseRut(rut);
+                if (cleaned.length < 2) return false;
+                const dv = cleaned.slice(-1);
+                const cuerpo = cleaned.slice(0, -1);
+                if (!/^\d+$/.test(cuerpo)) return false;
+                let suma = 0;
+                let multiplo = 2;
+                for (let i = cuerpo.length - 1; i >= 0; i--) {
+                    suma += parseInt(cuerpo[i]) * multiplo;
+                    multiplo = multiplo < 7 ? multiplo + 1 : 2;
+                }
+                const dvEsperado = 11 - (suma % 11);
+                let dvCalc;
+                if (dvEsperado === 11) dvCalc = '0';
+                else if (dvEsperado === 10) dvCalc = 'K';
+                else dvCalc = dvEsperado.toString();
+                return dv === dvCalc;
+            },
+            formatDate(dateStr) {
+                if (!dateStr) return '—';
+                const [y, m, d] = dateStr.split('-');
+                return `${d}/${m}/${y}`;
+            },
+            formatCLP(amount) {
+                return '$' + new Intl.NumberFormat('es-CL').format(amount);
+            },
+            debounce(fn, delay = 300) {
+                let timer;
+                return function(...args) {
+                    clearTimeout(timer);
+                    timer = setTimeout(() => fn.apply(this, args), delay);
+                };
+            },
+            escapeHTML(str) {
+                const div = document.createElement('div');
+                div.textContent = str;
+                return div.innerHTML;
+            },
+        };
+
+        // ========== TOAST NOTIFICATIONS ==========
+        const Toast = {
+            show(message, type = 'info') {
+                const container = document.getElementById('toastContainer');
+                const toast = document.createElement('div');
+                toast.className = `toast toast-${type}`;
+                const icons = { success: 'fa-circle-check', error: 'fa-circle-xmark', warning: 'fa-triangle-exclamation',
+                    info: 'fa-circle-info' };
+                toast.innerHTML =
+                    `<i class="fa-solid ${icons[type] || icons.info}"></i> ${Utils.escapeHTML(message)}`;
+                container.appendChild(toast);
+                toast.addEventListener('animationend', (e) => {
+                    if (e.animationName === 'toastOut') toast.remove();
+                });
+            },
+            success(msg) { this.show(msg, 'success'); },
+            error(msg) { this.show(msg, 'error'); },
+            warning(msg) { this.show(msg, 'warning'); },
+            info(msg) { this.show(msg, 'info'); },
+        };
+
+        // ========== MODAL MANAGER ==========
+        const Modal = {
+            open(title, bodyHTML, footerHTML, iconClass = 'fa-info-circle') {
+                document.getElementById('modalTitle').innerHTML =
+                    `<i class="fa-solid ${iconClass}"></i> <span>${title}</span>`;
+                document.getElementById('modalBody').innerHTML = bodyHTML;
+                document.getElementById('modalFooter').innerHTML = footerHTML || '';
+                document.getElementById('modalOverlay').style.display = 'flex';
+                State.set('modalOpen', true);
+            },
+            close() {
+                document.getElementById('modalOverlay').style.display = 'none';
+                State.setMultiple({ modalOpen: false, modalType: null, modalData: null, editingTreatmentId: null,
+                    editingClientId: null });
+            },
+            buildFooter(buttons) {
+                return buttons.map(b =>
+                    `<button class="btn ${b.cls || 'btn-secondary'}" id="${b.id || ''}" data-action="${b.action || ''}">${b.icon ? '<i class="fa-solid ' + b.icon + '"></i> ' : ''}${b.label}</button>`
+                ).join('');
+            },
+        };
+
+        // ========== MAIN UI RENDERER ==========
+        const UI = {
+            render() {
+                const main = document.getElementById('appMain');
+                const tab = State.get('currentTab');
+                const client = State.get('currentClient');
+
+                let tabsHTML = '';
+                if (client && (tab === 'client-data' || tab === 'treatments')) {
+                    const countTreatments = State.get('treatments').length;
+                    tabsHTML = `
+                <nav class="tabs-nav">
+                  <button class="tab-btn ${tab === 'search' ? 'active' : ''}" data-tab="search">
+                    <i class="fa-solid fa-magnifying-glass"></i> Buscar Cliente
+                  </button>
+                  <button class="tab-btn ${tab === 'client-data' ? 'active' : ''}" data-tab="client-data">
+                    <i class="fa-solid fa-user"></i> Datos del Cliente
+                  </button>
+                  <button class="tab-btn ${tab === 'treatments' ? 'active' : ''}" data-tab="treatments">
+                    <i class="fa-solid fa-wrench"></i> Tratamientos
+                    <span class="badge-count">${countTreatments}</span>
+                  </button>
+                </nav>`;
+                }
+
+                let contentHTML = '';
+                if (tab === 'search' || !client) {
+                    contentHTML = UI.renderSearchSection();
+                } else if (tab === 'client-data') {
+                    contentHTML = UI.renderClientDataSection(client);
+                } else if (tab === 'treatments') {
+                    contentHTML = UI.renderTreatmentsSection();
+                }
+
+                main.innerHTML = tabsHTML + contentHTML;
+                UI.attachEventDelegation();
+                if (tab === 'client-data' && client) {
+                    setTimeout(() => UI.initChart(client), 200);
+                }
+            },
+
+            renderSearchSection() {
+                return `
+              <div class="rut-search-container card">
+                <i class="fa-solid fa-id-card big-icon"></i>
+                <h2>Ingrese el RUT del Cliente</h2>
+                <div class="rut-input-group">
+                  <input type="text" class="form-input" id="rutSearchInput"
+                         placeholder="Ej: 12.345.678-9" maxlength="13"
+                         autocomplete="off" inputmode="numeric">
+                  <button class="btn btn-primary" id="btnSearchRut">
+                    <i class="fa-solid fa-search"></i> Buscar
+                  </button>
+                </div>
+                <div class="not-found-msg" id="notFoundMsg">
+                  <i class="fa-solid fa-triangle-exclamation"></i>
+                  <span>No se encontró un cliente con ese RUT.</span>
+                  <button class="btn btn-success btn-sm" id="btnCreateNew" style="margin-left:0.75rem;">
+                    <i class="fa-solid fa-plus"></i> Crear nuevo cliente
+                  </button>
+                </div>
+                <p style="margin-top:1.5rem;color:var(--text-muted);font-size:0.8rem;">
+                  <i class="fa-solid fa-lightbulb"></i>
+                  RUTs de prueba: <strong>12.345.678-9</strong>, <strong>98.765.432-1</strong>, <strong>11.222.333-4</strong>
+                </p>
+              </div>`;
+            },
+
+            renderClientDataSection(client) {
+                const animales = client.animales || [];
+                const animalesTags = animales.map(a =>
+                    `<span class="animal-tag"><i class="fa-solid fa-paw"></i> ${Utils.escapeHTML(a.tipo)} - ${Utils.escapeHTML(a.nombre)} <small>(${Utils.escapeHTML(a.tag)})</small></span>`
+                ).join('');
+
+                const tratamientos = State.get('treatments');
+                const completados = tratamientos.filter(t => t.estado === 'completado').length;
+                const enProceso = tratamientos.filter(t => t.estado === 'en-proceso').length;
+                const pendientes = tratamientos.filter(t => t.estado === 'pendiente').length;
+
+                return `
+              <div class="card" id="clientDataCard">
+                <div class="card-header">
+                  <h2><i class="fa-solid fa-user-gear"></i> Datos del Cliente</h2>
+                  <button class="btn btn-secondary btn-sm" id="btnEditClient">
+                    <i class="fa-solid fa-pen-to-square"></i> Editar Datos
+                  </button>
+                </div>
+                <div class="client-info-grid">
+                  <div class="info-item"><div class="label">RUT</div><div class="value">${Utils.escapeHTML(client.rut)}</div></div>
+                  <div class="info-item"><div class="label">Nombre Completo</div><div class="value">${Utils.escapeHTML(client.nombre)}</div></div>
+                  <div class="info-item"><div class="label">Dirección</div><div class="value">${Utils.escapeHTML(client.direccion)}</div></div>
+                  <div class="info-item"><div class="label">Teléfono</div><div class="value">${Utils.escapeHTML(client.telefono)}</div></div>
+                  <div class="info-item"><div class="label">Email</div><div class="value">${Utils.escapeHTML(client.email)}</div></div>
+                  <div class="info-item"><div class="label">Rubro</div><div class="value">${Utils.escapeHTML(client.rubro)}</div></div>
+                  <div class="info-item"><div class="label">Fecha Registro</div><div class="value">${Utils.formatDate(client.fechaRegistro)}</div></div>
+                </div>
+                <div style="margin-top:1.25rem;">
+                  <div class="form-label">Animales Registrados</div>
+                  <div>${animalesTags || '<span style="color:var(--text-muted);">Sin animales registrados</span>'}</div>
+                </div>
+                <div style="margin-top:1.5rem; display:flex; gap:0.75rem; flex-wrap:wrap;">
+                  <span class="badge badge-success"><i class="fa-solid fa-check"></i> Completados: ${completados}</span>
+                  <span class="badge badge-warning"><i class="fa-solid fa-spinner"></i> En Proceso: ${enProceso}</span>
+                  <span class="badge badge-info"><i class="fa-solid fa-clock"></i> Pendientes: ${pendientes}</span>
+                </div>
+                <div class="chart-wrapper" id="chartContainer">
+                  <canvas id="treatmentsChart"></canvas>
+                </div>
+                <div style="text-align:right;margin-top:0.5rem;">
+                  <button class="btn btn-ghost btn-sm" id="btnPrintPreview">
+                    <i class="fa-solid fa-print"></i> Vista Previa Impresión
+                  </button>
+                </div>
+              </div>`;
+            },
+
+            renderTreatmentsSection() {
+                const client = State.get('currentClient');
+                const allTreatments = State.get('treatments');
+                const animalFilter = State.get('animalFilter');
+                const searchQuery = State.get('treatmentSearchQuery').toLowerCase();
+                const sortField = State.get('treatmentSortField');
+                const sortDir = State.get('treatmentSortDir');
+                const page = State.get('treatmentPage');
+                const perPage = State.get('treatmentsPerPage');
+
+                // Filter
+                let filtered = [...allTreatments];
+                if (animalFilter !== 'all') {
+                    filtered = filtered.filter(t => t.animalId === animalFilter);
+                }
+                if (searchQuery) {
+                    filtered = filtered.filter(t =>
+                        t.resena.toLowerCase().includes(searchQuery) ||
+                        t.tipo.toLowerCase().includes(searchQuery) ||
+                        t.profesional.toLowerCase().includes(searchQuery) ||
+                        t.detalles.toLowerCase().includes(searchQuery) ||
+                        Utils.formatDate(t.fecha).includes(searchQuery)
+                    );
+                }
+
+                // Sort
+                filtered.sort((a, b) => {
+                    let valA, valB;
+                    if (sortField === 'fecha') {
+                        valA = a.fecha;
+                        valB = b.fecha;
+                    } else if (sortField === 'costo') {
+                        valA = a.costo;
+                        valB = b.costo;
+                    } else if (sortField === 'tipo') {
+                        valA = a.tipo;
+                        valB = b.tipo;
+                    } else {
+                        valA = a[sortField] || '';
+                        valB = b[sortField] || '';
+                    }
+                    if (valA < valB) return sortDir === 'asc' ? -1 : 1;
+                    if (valA > valB) return sortDir === 'asc' ? 1 : -1;
+                    return 0;
+                });
+
+                const totalPages = Math.ceil(filtered.length / perPage) || 1;
+                const safePage = Math.min(page, totalPages);
+                if (safePage !== page) State.set('treatmentPage', safePage);
+                const startIdx = (safePage - 1) * perPage;
+                const pagedTreatments = filtered.slice(startIdx, startIdx + perPage);
+
+                // Animal filter options
+                const animales = client.animales || [];
+                const animalOptions = '<option value="all">Todos los animales</option>' +
+                    animales.map(a =>
+                        `<option value="${a.id}" ${animalFilter===a.id?'selected':''}>${Utils.escapeHTML(a.tipo)} - ${Utils.escapeHTML(a.nombre)}</option>`
+                    ).join('');
+
+                const estadoBadge = (estado) => {
+                    const map = {
+                        'completado': '<span class="badge badge-success">Completado</span>',
+                        'en-proceso': '<span class="badge badge-warning">En Proceso</span>',
+                        'pendiente': '<span class="badge badge-info">Pendiente</span>',
+                    };
+                    return map[estado] || `<span class="badge badge-neutral">${estado}</span>`;
+                };
+
+                const tipoIcon = (tipo) => {
+                    const map = {
+                        'Fabricación': 'fa-hammer',
+                        'Reparación': 'fa-screwdriver-wrench',
+                        'Instalación': 'fa-gears',
+                        'Mantención': 'fa-oil-can',
+                        'Soldadura': 'fa-fire',
+                        'Herradura': 'fa-horseshoe',
+                        'Pintura': 'fa-paint-roller',
+                    };
+                    return map[tipo] || 'fa-wrench';
+                };
+
+                const getAnimalInfo = (animalId) => {
+                    const a = animales.find(an => an.id === animalId);
+                    return a ? `${a.tipo} - ${a.nombre}` : 'Sin asignar';
+                };
+
+                const rowsHTML = pagedTreatments.map(t => `
+              <tr class="treatment-row" data-treatment-id="${t.id}" data-action="view-treatment">
+                <td><span class="badge badge-neutral">${Utils.formatDate(t.fecha)}</span></td>
+                <td><i class="fa-solid ${tipoIcon(t.tipo)}" style="color:var(--accent);margin-right:0.3rem;"></i>${Utils.escapeHTML(t.tipo)}</td>
+                <td>${Utils.escapeHTML(t.resena)}</td>
+                <td>${getAnimalInfo(t.animalId)}</td>
+                <td>${Utils.escapeHTML(t.profesional)}</td>
+                <td>${estadoBadge(t.estado)}</td>
+                <td style="font-weight:600;">${Utils.formatCLP(t.costo)}</td>
+                <td>
+                  <button class="btn btn-ghost btn-sm btn-icon" data-action="view-treatment" data-tid="${t.id}" title="Ver detalles">
+                    <i class="fa-solid fa-eye"></i>
+                  </button>
+                  <button class="btn btn-ghost btn-sm btn-icon" data-action="edit-treatment" data-tid="${t.id}" title="Editar">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                  </button>
+                  <button class="btn btn-ghost btn-sm btn-icon" data-action="delete-treatment" data-tid="${t.id}" title="Eliminar" style="color:var(--danger);">
+                    <i class="fa-solid fa-trash-can"></i>
+                  </button>
+                </td>
+              </tr>`).join('');
+
+                const sortIndicator = (field) => {
+                    if (sortField !== field) return '<i class="fa-solid fa-sort sort-icon"></i>';
+                    return `<i class="fa-solid fa-sort-${sortDir==='asc'?'up':'down'} sort-icon"></i>`;
+                };
+
+                const paginationHTML = UI.buildPagination(safePage, totalPages, filtered.length);
+
+                return `
+              <div class="card">
+                <div class="card-header">
+                  <h2><i class="fa-solid fa-wrench"></i> Tratamientos de ${Utils.escapeHTML(client.nombre)}</h2>
+                  <button class="btn btn-primary btn-sm" id="btnNewTreatment">
+                    <i class="fa-solid fa-plus"></i> Nuevo Tratamiento
+                  </button>
+                </div>
+                <div class="toolbar">
+                  <div class="search-input" style="position:relative;flex:1;min-width:200px;">
+                    <i class="fa-solid fa-search" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);"></i>
+                    <input type="text" class="form-input" id="treatmentSearch" placeholder="Buscar tratamiento..." value="${Utils.escapeHTML(State.get('treatmentSearchQuery'))}" style="padding-left:2.3rem;">
+                  </div>
+                  <select class="form-input" id="animalFilterSelect" style="max-width:250px;">
+                    ${animalOptions}
+                  </select>
+                </div>
+                <div class="table-container">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th class="${sortField==='fecha'?'sorted':''}" data-sort="fecha">Fecha ${sortIndicator('fecha')}</th>
+                        <th class="${sortField==='tipo'?'sorted':''}" data-sort="tipo">Tipo ${sortIndicator('tipo')}</th>
+                        <th>Reseña</th>
+                        <th>Animal</th>
+                        <th>Profesional</th>
+                        <th>Estado</th>
+                        <th class="${sortField==='costo'?'sorted':''}" data-sort="costo">Costo ${sortIndicator('costo')}</th>
+                        <th>Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${rowsHTML || '<tr><td colspan="8" style="text-align:center;padding:2rem;color:var(--text-muted);">No se encontraron tratamientos.</td></tr>'}
+                    </tbody>
+                  </table>
+                </div>
+                ${paginationHTML}
+                <p style="text-align:right;margin-top:0.5rem;font-weight:700;color:var(--accent);">
+                  Costo Total: ${Utils.formatCLP(filtered.reduce((sum,t)=>sum+(t.costo||0),0))}
+                </p>
+              </div>`;
+            },
+
+            buildPagination(currentPage, totalPages, totalItems) {
+                if (totalPages <= 1) return '';
+                let buttons = '';
+                buttons +=
+                    `<button ${currentPage===1?'disabled':''} data-page="${currentPage-1}"><i class="fa-solid fa-chevron-left"></i></button>`;
+                for (let i = 1; i <= totalPages; i++) {
+                    if (totalPages > 7 && i > 2 && i < totalPages - 1 && Math.abs(i - currentPage) > 1) {
+                        if (i === 3 || i === totalPages - 2) buttons +=
+                            '<span class="page-info">…</span>';
+                        continue;
+                    }
+                    buttons +=
+                        `<button class="${i===currentPage?'active':''}" data-page="${i}">${i}</button>`;
+                }
+                buttons +=
+                    `<button ${currentPage===totalPages?'disabled':''} data-page="${currentPage+1}"><i class="fa-solid fa-chevron-right"></i></button>`;
+                return `<div class="pagination">${buttons}<span class="page-info">${totalItems} resultados</span></div>`;
+            },
+
+            initChart(client) {
+                const canvas = document.getElementById('treatmentsChart');
+                if (!canvas) return;
+                const treatments = State.get('treatments');
+                const ctx = canvas.getContext('2d');
+
+                // Agrupar por tipo
+                const tipoCount = {};
+                treatments.forEach(t => {
+                    tipoCount[t.tipo] = (tipoCount[t.tipo] || 0) + 1;
+                });
+                const labels = Object.keys(tipoCount);
+                const data = Object.values(tipoCount);
+                const isDark = State.get('theme') === 'dark';
+                const gridColor = isDark ? '#3a3f4b' : '#e5e7eb';
+                const textColor = isDark ? '#b0b8c4' : '#6b7280';
+
+                if (canvas._chartInstance) canvas._chartInstance.destroy();
+
+                canvas._chartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Tratamientos por tipo',
+                            data: data,
+                            backgroundColor: isDark ?
+                                ['#f59e0b', '#fbbf24', '#fcd34d', '#e5a207', '#d97706',
+                                    '#b45309'
+                                ] :
+                                ['#2563eb', '#3b82f6', '#60a5fa', '#1d4ed8', '#1e40af',
+                                    '#93bbfd'
+                                ],
+                            borderRadius: 8,
+                            borderSkipped: false,
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                        },
+                        scales: {
+                            x: {
+                                grid: { color: gridColor },
+                                ticks: { color: textColor, font: { size: 11 } },
+                            },
+                            y: {
+                                grid: { color: gridColor },
+                                ticks: { color: textColor, stepSize: 1, font: { size: 11 } },
+                                beginAtZero: true,
+                            },
+                        },
+                    },
+                });
+            },
+
+            attachEventDelegation() {
+                // Se delegan eventos en el main y en elementos específicos
+                const main = document.getElementById('appMain');
+                // Remover listeners previos (se reasignan al renderizar)
+                // Usamos delegación real en main + document para modales
+            },
+
+            // ========== MODAL BUILDERS ==========
+            buildTreatmentViewModal(treatment, client) {
+                const animales = client.animales || [];
+                const animalInfo = animales.find(a => a.id === treatment.animalId);
+                const animalName = animalInfo ? `${animalInfo.tipo} - ${animalInfo.nombre}` : 'Sin asignar';
+                const estadoBadge = {
+                    'completado': '<span class="badge badge-success">Completado</span>',
+                    'en-proceso': '<span class="badge badge-warning">En Proceso</span>',
+                    'pendiente': '<span class="badge badge-info">Pendiente</span>',
+                } [treatment.estado] || treatment.estado;
+
+                const body = `
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                <div><strong>Fecha:</strong><br>${Utils.formatDate(treatment.fecha)}</div>
+                <div><strong>Tipo:</strong><br>${Utils.escapeHTML(treatment.tipo)}</div>
+                <div><strong>Animal:</strong><br>${Utils.escapeHTML(animalName)}</div>
+                <div><strong>Profesional:</strong><br>${Utils.escapeHTML(treatment.profesional)}</div>
+                <div><strong>Estado:</strong><br>${estadoBadge}</div>
+                <div><strong>Costo:</strong><br>${Utils.formatCLP(treatment.costo)}</div>
+              </div>
+              <div style="margin-top:1rem;"><strong>Reseña:</strong><p>${Utils.escapeHTML(treatment.resena)}</p></div>
+              <div style="margin-top:0.5rem;"><strong>Detalles completos:</strong><p style="white-space:pre-wrap;">${Utils.escapeHTML(treatment.detalles)}</p></div>
+            `;
+                const footer = Modal.buildFooter([
+                    { cls: 'btn-secondary', action: 'close-modal', label: 'Cerrar', icon: 'fa-xmark' },
+                    { cls: 'btn-primary', action: 'edit-treatment-from-view', label: 'Editar', icon: 'fa-pen-to-square',
+                        id: 'btnEditFromView' },
+                ]);
+                Modal.open('Detalles del Tratamiento', body, footer, 'fa-eye');
+                State.setMultiple({ modalType: 'treatment-view', modalData: treatment, editingTreatmentId: treatment
+                        .id });
+            },
+
+            buildTreatmentEditModal(treatment, client) {
+                const animales = client.animales || [];
+                const animalOptions = animales.map(a =>
+                    `<option value="${a.id}" ${treatment.animalId===a.id?'selected':''}>${Utils.escapeHTML(a.tipo)} - ${Utils.escapeHTML(a.nombre)}</option>`
+                ).join('');
+                const estadoOptions = ['completado', 'en-proceso', 'pendiente'].map(e =>
+                    `<option value="${e}" ${treatment.estado===e?'selected':''}>${e.charAt(0).toUpperCase()+e.slice(1).replace('-',' ')}</option>`
+                ).join('');
+                const tipoOptions = ['Fabricación', 'Reparación', 'Instalación', 'Mantención', 'Soldadura', 'Herradura',
+                    'Pintura'
+                ].map(tp =>
+                    `<option value="${tp}" ${treatment.tipo===tp?'selected':''}>${tp}</option>`
+                ).join('');
+
+                const body = `
+              <form id="treatmentEditForm">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Fecha</label>
+                    <input type="date" class="form-input" name="fecha" value="${treatment.fecha}" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Tipo</label>
+                    <select class="form-input" name="tipo" required>${tipoOptions}</select>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Animal</label>
+                    <select class="form-input" name="animalId" required>${animalOptions}</select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Profesional</label>
+                    <input type="text" class="form-input" name="profesional" value="${Utils.escapeHTML(treatment.profesional)}" required>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Estado</label>
+                    <select class="form-input" name="estado" required>${estadoOptions}</select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Costo ($)</label>
+                    <input type="number" class="form-input" name="costo" value="${treatment.costo}" min="0" step="100" required>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Reseña breve</label>
+                  <input type="text" class="form-input" name="resena" value="${Utils.escapeHTML(treatment.resena)}" required maxlength="120">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Detalles completos</label>
+                  <textarea class="form-input" name="detalles" rows="3">${Utils.escapeHTML(treatment.detalles)}</textarea>
+                </div>
+              </form>`;
+                const footer = Modal.buildFooter([
+                    { cls: 'btn-danger', action: 'close-modal', label: 'Cancelar', icon: 'fa-xmark' },
+                    { cls: 'btn-success', action: 'save-treatment', label: 'Guardar Cambios',
+                        icon: 'fa-floppy-disk', id: 'btnSaveTreatment' },
+                ]);
+                Modal.open('Editar Tratamiento', body, footer, 'fa-pen-to-square');
+                State.setMultiple({ modalType: 'treatment-edit', modalData: treatment, editingTreatmentId: treatment
+                        .id });
+            },
+
+            buildTreatmentNewModal(client) {
+                const animales = client.animales || [];
+                const animalOptions = animales.map(a =>
+                    `<option value="${a.id}">${Utils.escapeHTML(a.tipo)} - ${Utils.escapeHTML(a.nombre)}</option>`
+                ).join('');
+                const hoy = new Date().toISOString().split('T')[0];
+
+                const body = `
+              <form id="treatmentNewForm">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Fecha</label>
+                    <input type="date" class="form-input" name="fecha" value="${hoy}" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Tipo</label>
+                    <select class="form-input" name="tipo" required>
+                      <option value="">Seleccione...</option>
+                      <option>Fabricación</option><option>Reparación</option><option>Instalación</option>
+                      <option>Mantención</option><option>Soldadura</option><option>Herradura</option><option>Pintura</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Animal</label>
+                    <select class="form-input" name="animalId" required>${animalOptions}</select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Profesional</label>
+                    <input type="text" class="form-input" name="profesional" placeholder="Nombre del profesional" required>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Estado</label>
+                    <select class="form-input" name="estado" required>
+                      <option value="pendiente">Pendiente</option>
+                      <option value="en-proceso">En Proceso</option>
+                      <option value="completado">Completado</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Costo ($)</label>
+                    <input type="number" class="form-input" name="costo" value="0" min="0" step="100" required>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Reseña breve</label>
+                  <input type="text" class="form-input" name="resena" placeholder="Descripción corta del tratamiento" required maxlength="120">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Detalles completos</label>
+                  <textarea class="form-input" name="detalles" rows="3" placeholder="Información detallada del procedimiento..."></textarea>
+                </div>
+              </form>`;
+                const footer = Modal.buildFooter([
+                    { cls: 'btn-danger', action: 'close-modal', label: 'Cancelar', icon: 'fa-xmark' },
+                    { cls: 'btn-success', action: 'create-treatment', label: 'Crear Tratamiento',
+                        icon: 'fa-plus', id: 'btnCreateTreatment' },
+                ]);
+                Modal.open('Nuevo Tratamiento', body, footer, 'fa-plus-circle');
+                State.setMultiple({ modalType: 'treatment-new', modalData: null });
+            },
+
+            buildClientEditModal(client) {
+                const body = `
+              <form id="clientEditForm">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Nombre Completo</label>
+                    <input type="text" class="form-input" name="nombre" value="${Utils.escapeHTML(client.nombre)}" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">RUT</label>
+                    <input type="text" class="form-input" name="rut" value="${Utils.escapeHTML(client.rut)}" readonly style="opacity:0.7;">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Dirección</label>
+                    <input type="text" class="form-input" name="direccion" value="${Utils.escapeHTML(client.direccion)}" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Teléfono</label>
+                    <input type="text" class="form-input" name="telefono" value="${Utils.escapeHTML(client.telefono)}" required>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" name="email" value="${Utils.escapeHTML(client.email)}">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Rubro</label>
+                    <input type="text" class="form-input" name="rubro" value="${Utils.escapeHTML(client.rubro)}">
+                  </div>
+                </div>
+              </form>`;
+                const footer = Modal.buildFooter([
+                    { cls: 'btn-danger', action: 'close-modal', label: 'Cancelar', icon: 'fa-xmark' },
+                    { cls: 'btn-success', action: 'save-client', label: 'Guardar Cambios',
+                        icon: 'fa-floppy-disk', id: 'btnSaveClient' },
+                ]);
+                Modal.open('Editar Datos del Cliente', body, footer, 'fa-user-pen');
+                State.setMultiple({ modalType: 'client-edit', editingClientId: client.id });
+            },
+
+            buildPrintPreview(client) {
+                const tratamientos = State.get('treatments');
+                const body = `
+              <div class="print-preview">
+                <h3>Ficha de Cliente - Taller Metalúrgico</h3>
+                <div class="field"><strong>RUT:</strong> ${Utils.escapeHTML(client.rut)}</div>
+                <div class="field"><strong>Nombre:</strong> ${Utils.escapeHTML(client.nombre)}</div>
+                <div class="field"><strong>Dirección:</strong> ${Utils.escapeHTML(client.direccion)}</div>
+                <div class="field"><strong>Teléfono:</strong> ${Utils.escapeHTML(client.telefono)}</div>
+                <div class="field"><strong>Email:</strong> ${Utils.escapeHTML(client.email)}</div>
+                <div class="field"><strong>Rubro:</strong> ${Utils.escapeHTML(client.rubro)}</div>
+                <div class="field"><strong>Fecha Registro:</strong> ${Utils.formatDate(client.fechaRegistro)}</div>
+                <div class="field"><strong>Animales:</strong> ${(client.animales||[]).map(a=>a.tipo+' - '+a.nombre).join(', ')||'Ninguno'}</div>
+                <hr style="margin:1rem 0;">
+                <div class="field"><strong>Total Tratamientos:</strong> ${tratamientos.length}</div>
+                <div class="field"><strong>Costo Total:</strong> ${Utils.formatCLP(tratamientos.reduce((s,t)=>s+(t.costo||0),0))}</div>
+                <p style="text-align:center;margin-top:1rem;font-size:0.8rem;color:#666;">Documento generado el ${new Date().toLocaleDateString('es-CL')}</p>
+              </div>`;
+                const footer = Modal.buildFooter([
+                    { cls: 'btn-secondary', action: 'close-modal', label: 'Cerrar', icon: 'fa-xmark' },
+                    { cls: 'btn-primary', action: 'print-document', label: 'Imprimir',
+                        icon: 'fa-print', id: 'btnPrint' },
+                ]);
+                Modal.open('Vista Previa de Impresión', body, footer, 'fa-print');
+                State.set('modalType', 'print-preview');
+            },
+
+            buildCreateClientModal(preloadedRut) {
+                const body = `
+              <form id="createClientForm">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">RUT</label>
+                    <input type="text" class="form-input" name="rut" value="${Utils.escapeHTML(preloadedRut)}" readonly style="opacity:0.7;">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Nombre Completo</label>
+                    <input type="text" class="form-input" name="nombre" placeholder="Ej: Juan Pérez" required>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Dirección</label>
+                    <input type="text" class="form-input" name="direccion" placeholder="Dirección" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Teléfono</label>
+                    <input type="text" class="form-input" name="telefono" placeholder="+56 9 XXXX XXXX" required>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" name="email" placeholder="correo@email.com">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Rubro</label>
+                    <input type="text" class="form-input" name="rubro" placeholder="Ej: Ganadería">
+                  </div>
+                </div>
+                <p style="font-size:0.8rem;color:var(--text-muted);">Los animales se podrán agregar después desde la edición del cliente.</p>
+              </form>`;
+                const footer = Modal.buildFooter([
+                    { cls: 'btn-danger', action: 'close-modal', label: 'Cancelar', icon: 'fa-xmark' },
+                    { cls: 'btn-success', action: 'confirm-create-client', label: 'Crear Cliente',
+                        icon: 'fa-user-plus', id: 'btnConfirmCreate' },
+                ]);
+                Modal.open('Crear Nuevo Cliente', body, footer, 'fa-user-plus');
+                State.setMultiple({ modalType: 'client-create', modalData: { rut: preloadedRut } });
+            },
+        };
+
+        // ========== APPLICATION CONTROLLER ==========
+        const App = {
+            init() {
+                // Aplicar tema guardado
+                const savedTheme = State.get('theme');
+                document.documentElement.setAttribute('data-theme', savedTheme);
+                this.updateThemeLabel(savedTheme);
+
+                // Event listeners globales
+                document.getElementById('themeToggle').addEventListener('click', () => this.toggleTheme());
+                document.getElementById('modalClose').addEventListener('click', () => Modal.close());
+                document.getElementById('modalOverlay').addEventListener('click', (e) => {
+                    if (e.target === e.currentTarget) Modal.close();
+                });
+
+                // Delegación de eventos en main
+                document.getElementById('appMain').addEventListener('click', (e) => this.handleMainClick(e));
+
+                // Delegación en modal footer
+                document.getElementById('modalFooter').addEventListener('click', (e) =>
+                    this.handleModalFooterClick(e));
+
+                // Tecla Escape cierra modal
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape' && State.get('modalOpen')) Modal.close();
+                });
+
+                // Render inicial
+                UI.render();
+            },
+
+            toggleTheme() {
+                const current = State.get('theme');
+                const newTheme = current === 'light' ? 'dark' : 'light';
+                State.set('theme', newTheme);
+                document.documentElement.setAttribute('data-theme', newTheme);
+                localStorage.setItem('app-theme', newTheme);
+                this.updateThemeLabel(newTheme);
+                Toast.info(`Tema ${newTheme === 'dark' ? 'oscuro' : 'claro'} activado`);
+                UI.render(); // Re-render para actualizar gráfico
+            },
+
+            updateThemeLabel(theme) {
+                document.getElementById('themeLabel').textContent = theme === 'dark' ? 'Oscuro' : 'Claro';
+            },
+
+            handleMainClick(e) {
+                const target = e.target.closest('[data-action], [data-tab], [data-sort], [data-page]') || e.target;
+
+                // Tabs
+                if (target.dataset.tab) {
+                    const tab = target.dataset.tab;
+                    if (tab === 'search') {
+                        State.resetToSearch();
+                    } else {
+                        State.set('currentTab', tab);
+                    }
+                    UI.render();
+                    return;
+                }
+
+                // Sort en tabla
+                if (target.closest('[data-sort]')) {
+                    const sortEl = target.closest('[data-sort]');
+                    const field = sortEl.dataset.sort;
+                    const currentField = State.get('treatmentSortField');
+                    const currentDir = State.get('treatmentSortDir');
+                    if (currentField === field) {
+                        State.set('treatmentSortDir', currentDir === 'asc' ? 'desc' : 'asc');
+                    } else {
+                        State.setMultiple({ treatmentSortField: field, treatmentSortDir: 'asc' });
+                    }
+                    State.set('treatmentPage', 1);
+                    UI.render();
+                    return;
+                }
+
+                // Paginación
+                if (target.closest('[data-page]')) {
+                    const pageBtn = target.closest('[data-page]');
+                    const page = parseInt(pageBtn.dataset.page);
+                    if (!isNaN(page) && page > 0) {
+                        State.set('treatmentPage', page);
+                        UI.render();
+                    }
+                    return;
+                }
+
+                // Acciones
+                const actionEl = target.closest('[data-action]');
+                if (!actionEl) return;
+                const action = actionEl.dataset.action;
+                const tid = actionEl.dataset.tid;
+
+                switch (action) {
+                    case 'view-treatment':
+                        this.viewTreatment(tid || actionEl.closest('tr')?.dataset.treatmentId);
+                        break;
+                    case 'edit-treatment':
+                        this.editTreatment(tid);
+                        break;
+                    case 'delete-treatment':
+                        this.deleteTreatment(tid);
+                        break;
+                    case 'close-modal':
+                        Modal.close();
+                        break;
+                    default:
+                        break;
+                }
+
+                // Botones específicos por ID (delegados en main)
+                if (e.target.id === 'btnSearchRut' || e.target.closest('#btnSearchRut')) {
+                    this.searchRut();
+                }
+                if (e.target.id === 'btnCreateNew' || e.target.closest('#btnCreateNew')) {
+                    this.openCreateClient();
+                }
+                if (e.target.id === 'btnEditClient' || e.target.closest('#btnEditClient')) {
+                    this.editClient();
+                }
+                if (e.target.id === 'btnNewTreatment' || e.target.closest('#btnNewTreatment')) {
+                    this.newTreatment();
+                }
+                if (e.target.id === 'btnPrintPreview' || e.target.closest('#btnPrintPreview')) {
+                    this.printPreview();
+                }
+            },
+
+            handleModalFooterClick(e) {
+                const btn = e.target.closest('button');
+                if (!btn) return;
+                const action = btn.dataset.action || btn.id;
+
+                switch (action) {
+                    case 'close-modal':
+                        Modal.close();
+                        break;
+                    case 'save-treatment':
+                    case 'btnSaveTreatment':
+                        this.saveTreatmentEdit();
+                        break;
+                    case 'edit-treatment-from-view':
+                    case 'btnEditFromView':
+                        this.editTreatmentFromView();
+                        break;
+                    case 'create-treatment':
+                    case 'btnCreateTreatment':
+                        this.createTreatment();
+                        break;
+                    case 'save-client':
+                    case 'btnSaveClient':
+                        this.saveClientEdit();
+                        break;
+                    case 'confirm-create-client':
+                    case 'btnConfirmCreate':
+                        this.confirmCreateClient();
+                        break;
+                    case 'print-document':
+                    case 'btnPrint':
+                        window.print();
+                        break;
+                    default:
+                        break;
+                }
+            },
+
+            searchRut() {
+                const input = document.getElementById('rutSearchInput');
+                const rawRut = input.value.trim();
+                if (!rawRut) {
+                    Toast.warning('Ingrese un RUT para buscar.');
+                    return;
+                }
+                const cleaned = Utils.parseRut(rawRut);
+                if (!Utils.isValidRut(rawRut)) {
+                    Toast.error('El RUT ingresado no es válido.');
+                    return;
+                }
+                const formattedRut = Utils.formatRut(cleaned);
+                input.value = formattedRut;
+                const found = State.loadClient(formattedRut);
+                if (found) {
+                    Toast.success(`Cliente encontrado: ${State.get('currentClient').nombre}`);
+                    UI.render();
+                } else {
+                    document.getElementById('notFoundMsg').classList.add('visible');
+                    document.getElementById('notFoundMsg').querySelector('span').textContent =
+                        `No se encontró un cliente con RUT ${formattedRut}.`;
+                    State.set('modalData', { rut: formattedRut });
+                }
+            },
+
+            openCreateClient() {
+                const preloadedRut = State.get('modalData')?.rut || document.getElementById('rutSearchInput')?.value
+                    .trim() || '';
+                UI.buildCreateClientModal(preloadedRut);
+            },
+
+            confirmCreateClient() {
+                const form = document.getElementById('createClientForm');
+                if (!form || !form.reportValidity()) return;
+                const formData = new FormData(form);
+                const newClient = MockData.addClient({
+                    rut: formData.get('rut'),
+                    nombre: formData.get('nombre'),
+                    direccion: formData.get('direccion'),
+                    telefono: formData.get('telefono'),
+                    email: formData.get('email') || '',
+                    rubro: formData.get('rubro') || '',
+                    animales: [],
+                });
+                State.set('clients', MockData.getClients());
+                State.loadClient(newClient.rut);
+                Modal.close();
+                Toast.success('Cliente creado exitosamente.');
+                document.getElementById('notFoundMsg').classList.remove('visible');
+                UI.render();
+            },
+
+            editClient() {
+                const client = State.get('currentClient');
+                if (!client) return;
+                UI.buildClientEditModal(client);
+            },
+
+            saveClientEdit() {
+                const form = document.getElementById('clientEditForm');
+                if (!form || !form.reportValidity()) return;
+                const formData = new FormData(form);
+                const clientId = State.get('editingClientId');
+                const updates = {
+                    nombre: formData.get('nombre'),
+                    direccion: formData.get('direccion'),
+                    telefono: formData.get('telefono'),
+                    email: formData.get('email'),
+                    rubro: formData.get('rubro'),
+                };
+                const updated = MockData.updateClient(clientId, updates);
+                if (updated) {
+                    State.set('currentClient', updated);
+                    State.set('clients', MockData.getClients());
+                    Modal.close();
+                    Toast.success('Datos del cliente actualizados.');
+                    UI.render();
+                } else {
+                    Toast.error('Error al actualizar el cliente.');
+                }
+            },
+
+            viewTreatment(tid) {
+                const treatment = MockData.getTreatmentById(tid);
+                const client = State.get('currentClient');
+                if (!treatment || !client) return;
+                UI.buildTreatmentViewModal(treatment, client);
+            },
+
+            editTreatment(tid) {
+                const treatment = MockData.getTreatmentById(tid);
+                const client = State.get('currentClient');
+                if (!treatment || !client) return;
+                UI.buildTreatmentEditModal(treatment, client);
+            },
+
+            editTreatmentFromView() {
+                const treatment = State.get('modalData');
+                const client = State.get('currentClient');
+                if (!treatment || !client) return;
+                UI.buildTreatmentEditModal(treatment, client);
+            },
+
+            saveTreatmentEdit() {
+                const form = document.getElementById('treatmentEditForm');
+                if (!form || !form.reportValidity()) return;
+                const formData = new FormData(form);
+                const tid = State.get('editingTreatmentId');
+                const updates = {
+                    fecha: formData.get('fecha'),
+                    tipo: formData.get('tipo'),
+                    animalId: formData.get('animalId'),
+                    profesional: formData.get('profesional'),
+                    estado: formData.get('estado'),
+                    costo: parseInt(formData.get('costo')) || 0,
+                    resena: formData.get('resena'),
+                    detalles: formData.get('detalles') || '',
+                };
+                const updated = MockData.updateTreatment(tid, updates);
+                if (updated) {
+                    const client = State.get('currentClient');
+                    State.set('treatments', MockData.getTreatmentsByClientId(client.id));
+                    Modal.close();
+                    Toast.success('Tratamiento actualizado.');
+                    UI.render();
+                } else {
+                    Toast.error('Error al actualizar el tratamiento.');
+                }
+            },
+
+            newTreatment() {
+                const client = State.get('currentClient');
+                if (!client) return;
+                if (!client.animales || client.animales.length === 0) {
+                    Toast.warning('El cliente no tiene animales registrados. Agregue animales primero editando el cliente.');
+                    return;
+                }
+                UI.buildTreatmentNewModal(client);
+            },
+
+            createTreatment() {
+                const form = document.getElementById('treatmentNewForm');
+                if (!form || !form.reportValidity()) return;
+                const formData = new FormData(form);
+                const client = State.get('currentClient');
+                const newT = MockData.addTreatment({
+                    clienteId: client.id,
+                    fecha: formData.get('fecha'),
+                    tipo: formData.get('tipo'),
+                    animalId: formData.get('animalId'),
+                    profesional: formData.get('profesional'),
+                    estado: formData.get('estado'),
+                    costo: parseInt(formData.get('costo')) || 0,
+                    resena: formData.get('resena'),
+                    detalles: formData.get('detalles') || '',
+                });
+                State.set('treatments', MockData.getTreatmentsByClientId(client.id));
+                Modal.close();
+                Toast.success('Tratamiento creado exitosamente.');
+                UI.render();
+            },
+
+            deleteTreatment(tid) {
+                if (!confirm('¿Está seguro de eliminar este tratamiento? Esta acción no se puede deshacer.')) return;
+                const success = MockData.deleteTreatment(tid);
+                if (success) {
+                    const client = State.get('currentClient');
+                    State.set('treatments', MockData.getTreatmentsByClientId(client.id));
+                    Toast.success('Tratamiento eliminado.');
+                    UI.render();
+                } else {
+                    Toast.error('Error al eliminar el tratamiento.');
+                }
+            },
+
+            printPreview() {
+                const client = State.get('currentClient');
+                if (!client) return;
+                UI.buildPrintPreview(client);
+            },
+        };
+
+        // ========== DEBOUNCED SEARCH (para el input de búsqueda de tratamientos) ==========
+        document.addEventListener('input', Utils.debounce((e) => {
+            if (e.target.id === 'treatmentSearch') {
+                State.set('treatmentSearchQuery', e.target.value);
+                State.set('treatmentPage', 1);
+                UI.render();
+            }
+            if (e.target.id === 'animalFilterSelect') {
+                State.set('animalFilter', e.target.value);
+                State.set('treatmentPage', 1);
+                UI.render();
+            }
+        }, 350));
+
+        // ========== DEBOUNCED RUT SEARCH (en el input de RUT) ==========
+        document.addEventListener('input', Utils.debounce((e) => {
+            if (e.target.id === 'rutSearchInput') {
+                const raw = e.target.value;
+                const cleaned = raw.replace(/[^0-9kK]/g, '').toUpperCase();
+                if (cleaned.length >= 8) {
+                    const formatted = Utils.formatRut(cleaned);
+                    if (formatted !== raw && cleaned.length <= 10) {
+                        e.target.value = formatted;
+                    }
+                }
+                document.getElementById('notFoundMsg').classList.remove('visible');
+            }
+        }, 400));
+
+        // ========== ENTER KEY EN RUT INPUT ==========
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && e.target.id === 'rutSearchInput') {
+                e.preventDefault();
+                App.searchRut();
+            }
+        });
+
+        // ========== INITIALIZE APP ==========
+        document.addEventListener('DOMContentLoaded', () => {
+            App.init();
+        });
+
+        // ========== CERRAR MODAL CON OVERLAY CLICK (ya manejado en init) ==========
+    </script>
+</body>
+</html>

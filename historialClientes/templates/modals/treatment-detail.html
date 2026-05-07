@@ -1,0 +1,77 @@
+<div class="modal__header">
+    <span class="modal__title"><i class="fa-solid fa-file-medical"></i> Detalle del Tratamiento</span>
+    <button class="modal__close" aria-label="Cerrar">&times;</button>
+</div>
+
+<!-- VISTA LECTURA -->
+<div id="viewTreatmentMode">
+    <div class="modal__body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;">
+            <div><strong>Fecha:</strong> <span id="tdFecha"></span></div>
+            <div><strong>Estado:</strong> <span id="tdEstado" class="badge-status"></span></div>
+            <div><strong>Mascota:</strong> <span id="tdMascotaNombre"></span></div>
+            <div><strong>Profesional:</strong> <span id="tdProfesional"></span></div>
+            <div id="tdMascotaInfoContainer"><strong>Info mascota:</strong> <span id="tdMascotaInfo"></span></div>
+            <div><strong>Costo:</strong> <span id="tdCosto"></span></div>
+        </div>
+        <div style="background:var(--bg-surface-alt);padding:1rem;border-radius:var(--radius-md);border:1px solid var(--border-light);">
+            <strong>Descripción:</strong>
+            <p id="tdDescripcion" style="margin-top:0.3rem;"></p>
+        </div>
+        <div style="background:var(--bg-surface-alt);padding:1rem;border-radius:var(--radius-md);border:1px solid var(--border-light);margin-top:0.75rem;">
+            <strong>Detalles completos:</strong>
+            <p id="tdDetalles" style="margin-top:0.3rem;white-space:pre-wrap;"></p>
+        </div>
+    </div>
+    <div class="modal__footer">
+        <button class="btn btn--outline modal__close">Cerrar</button>
+        <button class="btn btn--primary" id="btnEditTreatment">
+            <i class="fa-solid fa-pen-to-square"></i> Editar
+        </button>
+    </div>
+</div>
+
+<!-- VISTA EDICIÓN -->
+<form id="editTreatmentForm" style="display:none;">
+    <div class="modal__body">
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Fecha</label>
+                <input type="date" id="etFecha" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Estado</label>
+                <select id="etEstado" class="form-input" required>
+                    <option value="completado">Completado</option>
+                    <option value="pendiente">Pendiente</option>
+                    <option value="en-curso">En curso</option>
+                    <option value="cancelado">Cancelado</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Profesional</label>
+                <input type="text" id="etProfesional" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Costo</label>
+                <input type="text" id="etCosto" class="form-input">
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Descripción breve</label>
+            <input type="text" id="etDescripcion" class="form-input" required>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Detalles completos</label>
+            <textarea id="etDetalles" class="form-input" rows="4"></textarea>
+        </div>
+    </div>
+    <div class="modal__footer">
+        <button type="button" class="btn btn--outline" id="btnCancelEditTreatment">Cancelar</button>
+        <button type="submit" class="btn btn--primary">
+            <i class="fa-solid fa-floppy-disk"></i> Guardar Cambios
+        </button>
+    </div>
+</form>

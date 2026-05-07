@@ -1,0 +1,24 @@
+<section class="search-rut" aria-label="Búsqueda por RUT">
+    <i class="fa-solid fa-stethoscope search-rut__icon"></i>
+    <h1 class="search-rut__title">Acceso al historial clínico</h1>
+    <p style="color:var(--text-muted);max-width:400px;">Ingrese el RUT del cliente para consultar sus datos, mascotas y tratamientos.</p>
+    <form class="search-rut__form" id="rutSearchForm" novalidate>
+        <div class="form-group" style="margin-bottom:0;">
+            <label for="rutInput" class="form-label">RUT del cliente</label>
+            <input
+                type="text"
+                id="rutInput"
+                class="form-input"
+                placeholder="12.345.678-9"
+                pattern="^\s*\d{1,2}\.?\d{3}\.?\d{3}[\s-]?[0-9kK]{1}\s*$"
+                title="Formato: 12.345.678-9 o 12345678-9"
+                required
+                autofocus
+            >
+        </div>
+        <button type="submit" class="btn btn--primary btn--lg">
+            <i class="fa-solid fa-magnifying-glass"></i> Buscar
+        </button>
+    </form>
+    <div id="searchMessage" style="margin-top:0.5rem;min-height:1.5rem;"></div>
+</section>

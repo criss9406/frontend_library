@@ -1,0 +1,42 @@
+<div class="modal__header">
+    <span class="modal__title"><i class="fa-solid fa-pen-to-square"></i> Editar Cliente</span>
+    <button class="modal__close" aria-label="Cerrar">&times;</button>
+</div>
+<div class="modal__body">
+    <form id="editClientForm" novalidate>
+        <div class="form-group">
+            <label class="form-label">RUT</label>
+            <input type="text" id="ecRut" class="form-input" readonly style="background:var(--bg-surface-alt);font-family:var(--font-mono);">
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="ecNombre" class="form-label">Nombre completo *</label>
+                <input type="text" id="ecNombre" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label for="ecTelefono" class="form-label">Teléfono</label>
+                <input type="tel" id="ecTelefono" class="form-input">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="ecEmail" class="form-label">Email</label>
+                <input type="email" id="ecEmail" class="form-input">
+            </div>
+            <div class="form-group">
+                <label for="ecDireccion" class="form-label">Dirección</label>
+                <input type="text" id="ecDireccion" class="form-input">
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="ecNotas" class="form-label">Notas</label>
+            <textarea id="ecNotas" class="form-input" rows="2"></textarea>
+        </div>
+    </form>
+</div>
+<div class="modal__footer">
+    <button class="btn btn--danger modal__close">Cancelar</button>
+    <button class="btn btn--primary" id="btnSaveEditClient">
+        <i class="fa-solid fa-floppy-disk"></i> Guardar Cambios
+    </button>
+</div>
