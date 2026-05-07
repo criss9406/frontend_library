@@ -1,0 +1,121 @@
+<section class="login-card" aria-labelledby="loginHeading">
+    <!-- Cabecera -->
+    <header class="login-header">
+        <div class="login-header__logo" aria-hidden="true">
+            <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <h1 class="login-header__title" id="loginHeading">Iniciar Sesión</h1>
+        <p class="login-header__subtitle">Accede a tu panel de control</p>
+    </header>
+
+    <!-- Formulario -->
+    <form class="login-form" id="loginForm" novalidate>
+        <!-- Campo: Email / Usuario -->
+        <div class="form-group" id="emailGroup">
+            <label class="form-group__label" for="emailInput">
+                <i class="fa-solid fa-envelope" aria-hidden="true"></i> Correo electrónico
+            </label>
+            <div class="input-wrapper">
+                <i class="fa-solid fa-user input-wrapper__icon" aria-hidden="true"></i>
+                <input
+                    type="email"
+                    class="form-input"
+                    id="emailInput"
+                    name="email"
+                    placeholder="tu@correo.com"
+                    required
+                    autocomplete="email"
+                    aria-describedby="emailError"
+                >
+            </div>
+            <span class="form-group__error" id="emailError" role="alert">
+                <i class="fa-solid fa-circle-exclamation"></i> Ingresa un correo electrónico válido
+            </span>
+        </div>
+
+        <!-- Campo: Contraseña -->
+        <div class="form-group" id="passwordGroup">
+            <label class="form-group__label" for="passwordInput">
+                <i class="fa-solid fa-lock" aria-hidden="true"></i> Contraseña
+            </label>
+            <div class="input-wrapper">
+                <i class="fa-solid fa-key input-wrapper__icon" aria-hidden="true"></i>
+                <input
+                    type="password"
+                    class="form-input form-input--password"
+                    id="passwordInput"
+                    name="password"
+                    placeholder="••••••••"
+                    required
+                    minlength="4"
+                    autocomplete="current-password"
+                    aria-describedby="passwordError"
+                >
+                <button
+                    type="button"
+                    class="input-wrapper__toggle-password"
+                    id="togglePasswordBtn"
+                    aria-label="Mostrar contraseña"
+                    title="Mostrar contraseña"
+                >
+                    <i class="fa-solid fa-eye" id="togglePasswordIcon"></i>
+                </button>
+            </div>
+            <span class="form-group__error" id="passwordError" role="alert">
+                <i class="fa-solid fa-circle-exclamation"></i> La contraseña debe tener al menos 4 caracteres
+            </span>
+        </div>
+
+        <!-- Opciones: Recordarme + Olvidé contraseña -->
+        <div class="login-options">
+            <label class="remember-me" for="rememberCheckbox">
+                <input
+                    type="checkbox"
+                    class="remember-me__checkbox"
+                    id="rememberCheckbox"
+                >
+                <span>Recordarme</span>
+            </label>
+            <a href="#" class="forgot-password" id="forgotPasswordLink">
+                ¿Olvidaste tu contraseña?
+            </a>
+        </div>
+
+        <!-- Botón de envío -->
+        <button type="submit" class="btn btn-primary" id="loginButton">
+            <span class="btn__text">Iniciar Sesión</span>
+            <span class="btn__spinner" aria-hidden="true"></span>
+        </button>
+    </form>
+
+    <!-- Separador -->
+    <div class="login-divider">o continúa con</div>
+
+    <!-- Botones sociales (simulados) -->
+    <div style="display: flex; gap: var(--space-3); justify-content: center;">
+        <button type="button" class="btn"
+            style="flex:1; background: var(--color-surface-elevated); border: 1px solid var(--color-border); color: var(--color-text); border-radius: var(--radius-md); padding: var(--space-3); cursor: pointer; transition: all var(--transition-fast);"
+            aria-label="Iniciar sesión con Google"
+        >
+            <i class="fa-brands fa-google" style="color: #ea4335;"></i>
+        </button>
+        <button type="button" class="btn"
+            style="flex:1; background: var(--color-surface-elevated); border: 1px solid var(--color-border); color: var(--color-text); border-radius: var(--radius-md); padding: var(--space-3); cursor: pointer; transition: all var(--transition-fast);"
+            aria-label="Iniciar sesión con Microsoft"
+        >
+            <i class="fa-brands fa-microsoft" style="color: #00a4ef;"></i>
+        </button>
+        <button type="button" class="btn"
+            style="flex:1; background: var(--color-surface-elevated); border: 1px solid var(--color-border); color: var(--color-text); border-radius: var(--radius-md); padding: var(--space-3); cursor: pointer; transition: all var(--transition-fast);"
+            aria-label="Iniciar sesión con GitHub"
+        >
+            <i class="fa-brands fa-github"></i>
+        </button>
+    </div>
+
+    <!-- Footer -->
+    <footer class="login-footer">
+        ¿No tienes cuenta?
+        <a href="#" class="login-footer__link" id="registerLink">Regístrate aquí</a>
+    </footer>
+</section>
