@@ -1,0 +1,22 @@
+<!-- Tab Dashboard -->
+<section class="tab-content active" id="tab-dashboard">
+    <div class="dashboard-filters">
+        <div class="filter-group"><label><i class="fas fa-calendar-alt"></i> Período</label><select id="filterPeriodo" class="filter-select"><option value="2026">Año 2026</option><option value="2025">Año 2025</option><option value="2024">Año 2024</option></select></div>
+        <div class="filter-group"><label><i class="fas fa-calendar-week"></i> Mes</label><select id="filterMes" class="filter-select"><option value="todos">Todos</option><option value="0">Enero</option><option value="1">Febrero</option><option value="2">Marzo</option><option value="3">Abril</option><option value="4">Mayo</option><option value="5">Junio</option><option value="6">Julio</option><option value="7">Agosto</option><option value="8">Septiembre</option><option value="9">Octubre</option><option value="10">Noviembre</option><option value="11">Diciembre</option></select></div>
+        <div class="filter-group"><label><i class="fas fa-tag"></i> Estado</label><select id="filterEstadoDash" class="filter-select"><option value="todos">Todos</option><option value="borrador">Borrador</option><option value="enviada">Enviada</option><option value="aprobada">Aprobada</option><option value="rechazada">Rechazada</option><option value="vencida">Vencida</option></select></div>
+        <div class="filter-group"><label><i class="fas fa-building"></i> Cliente</label><select id="filterClienteDash" class="filter-select"><option value="todos">Todos</option></select></div>
+        <button class="btn btn-outline" id="resetDashboardFilters"><i class="fas fa-undo"></i> Limpiar</button>
+    </div>
+    <div class="metrics-cards" id="metricsCards">
+        <div class="metric-card"><div class="metric-icon bg-blue"><i class="fas fa-file-alt"></i></div><div class="metric-info"><span class="metric-label">Total Cotizaciones</span><span class="metric-value" id="metricTotal">0</span><span class="metric-change positive"><i class="fas fa-arrow-up"></i> 12%</span></div></div>
+        <div class="metric-card"><div class="metric-icon bg-green"><i class="fas fa-dollar-sign"></i></div><div class="metric-info"><span class="metric-label">Monto Total</span><span class="metric-value" id="metricMonto">$0</span><span class="metric-change positive"><i class="fas fa-arrow-up"></i> 8.5%</span></div></div>
+        <div class="metric-card"><div class="metric-icon bg-purple"><i class="fas fa-code-branch"></i></div><div class="metric-info"><span class="metric-label">Versiones Activas</span><span class="metric-value" id="metricVersiones">0</span></div></div>
+        <div class="metric-card"><div class="metric-icon bg-orange"><i class="fas fa-check-circle"></i></div><div class="metric-info"><span class="metric-label">Tasa Aprobación</span><span class="metric-value" id="metricTasa">0%</span></div></div>
+    </div>
+    <div class="charts-grid">
+        <div class="chart-card chart-card-large"><div class="chart-header"><h3><i class="fas fa-chart-bar"></i> Cotizaciones por Mes</h3></div><div class="chart-body"><canvas id="chartBarras"></canvas></div></div>
+        <div class="chart-card"><div class="chart-header"><h3><i class="fas fa-chart-pie"></i> Distribución por Estado</h3></div><div class="chart-body chart-body-pie"><canvas id="chartPastel"></canvas></div></div>
+        <div class="chart-card chart-card-large"><div class="chart-header"><h3><i class="fas fa-chart-line"></i> Evolución de Montos</h3></div><div class="chart-body"><canvas id="chartLineas"></canvas></div></div>
+    </div>
+    <div class="card" style="margin-top:1.5rem"><div class="card-header"><h3><i class="fas fa-clock"></i> Últimas Cotizaciones</h3><button class="btn btn-sm btn-primary" id="goToCotizaciones">Ver todas <i class="fas fa-arrow-right"></i></button></div><div class="table-container"><table class="table"><thead><tr><th>ID</th><th>Cliente</th><th>Descripción</th><th>Versión</th><th>Monto</th><th>Estado</th><th>Fecha</th></tr></thead><tbody id="ultimasCotizacionesBody"></tbody></table></div></div>
+</section>

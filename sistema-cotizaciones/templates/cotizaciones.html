@@ -1,0 +1,21 @@
+<!-- Tab Cotizaciones -->
+<section class="tab-content" id="tab-cotizaciones">
+    <div class="toolbar">
+        <div class="toolbar-left"><h2 class="section-title"><i class="fas fa-list-ul"></i> Listado de Cotizaciones</h2><span class="badge badge-primary" id="cotizacionesCount">0 registros</span></div>
+        <div class="toolbar-right"><button class="btn btn-primary" id="btnNuevaCotizacion"><i class="fas fa-plus"></i> Nueva Cotización</button><button class="btn btn-outline" id="btnExportarTodo"><i class="fas fa-download"></i> Exportar</button></div>
+    </div>
+    <div class="cotizaciones-filters">
+        <div class="filter-row">
+            <div class="filter-group"><label>Estado</label><select id="filterEstadoCot" class="filter-select"><option value="todos">Todos</option><option value="borrador">Borrador</option><option value="enviada">Enviada</option><option value="aprobada">Aprobada</option><option value="rechazada">Rechazada</option><option value="vencida">Vencida</option></select></div>
+            <div class="filter-group"><label>Cliente</label><select id="filterClienteCot" class="filter-select"><option value="todos">Todos</option></select></div>
+            <div class="filter-group"><label>Responsable</label><select id="filterResponsable" class="filter-select"><option value="todos">Todos</option></select></div>
+            <div class="filter-group"><label>Desde</label><input type="date" id="filterFechaDesde" class="filter-input"></div>
+            <div class="filter-group"><label>Hasta</label><input type="date" id="filterFechaHasta" class="filter-input"></div>
+            <button class="btn btn-outline btn-sm" id="resetCotFilters"><i class="fas fa-undo"></i> Limpiar</button>
+        </div>
+    </div>
+    <div class="card">
+        <div class="table-container"><table class="table table-cotizaciones"><thead><tr><th>ID</th><th>Cliente</th><th>Descripción</th><th>Versión</th><th>Monto</th><th>Responsable</th><th>Estado</th><th>Fecha</th><th>Acciones</th></tr></thead><tbody id="cotizacionesTableBody"></tbody></table></div>
+        <div class="pagination" id="paginationCotizaciones"><button class="page-btn" id="prevPage" disabled><i class="fas fa-chevron-left"></i></button><div class="page-numbers" id="pageNumbers"></div><button class="page-btn" id="nextPage"><i class="fas fa-chevron-right"></i></button><span class="page-info" id="pageInfo"></span></div>
+    </div>
+</section>

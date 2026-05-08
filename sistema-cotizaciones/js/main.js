@@ -9,7 +9,8 @@ const state = {
     charts: {},
 };
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+    await cargarTemplates();
     aplicarTema(state.tema);
     poblarSelects();
     configurarTabs();

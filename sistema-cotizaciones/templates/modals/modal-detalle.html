@@ -1,0 +1,100 @@
+<!-- ========== MODAL EDITOR DETALLADO (pantalla completa) ========== -->
+<div class="modal-overlay modal-overlay-full" id="modalDetalleOverlay">
+    <div class="modal-detalle" id="modalDetalle">
+        <!-- Cabecera fija con datos generales -->
+        <div class="detalle-header">
+            <div class="detalle-header-top">
+                <h2 id="detalleModalTitle"><i class="fas fa-file-invoice"></i> Editor de Cotización Detallada</h2>
+                <div class="detalle-header-actions">
+                    <span class="precio-cliente-badge" id="detallePrecioCliente">$0</span>
+                    <button class="btn btn-sm btn-outline" id="btnVistaPrevia"><i class="fas fa-eye"></i> Vista Previa</button>
+                    <button class="btn btn-sm btn-primary" id="btnGuardarDetalle"><i class="fas fa-save"></i> Guardar</button>
+                    <button class="modal-close" id="modalDetalleClose"><i class="fas fa-times"></i></button>
+                </div>
+            </div>
+            <!-- Campos generales en fila -->
+            <div class="detalle-header-campos">
+                <input type="hidden" id="detalleFormId">
+                <div class="detalle-campo"><label>Cliente</label><select id="detalleCliente" class="form-input-sm"><option value="">Seleccionar</option></select></div>
+                <div class="detalle-campo"><label>Responsable</label><select id="detalleResponsable" class="form-input-sm"><option value="">Seleccionar</option></select></div>
+                <div class="detalle-campo campo-desc"><label>Descripción</label><input type="text" id="detalleDescripcion" class="form-input-sm" placeholder="Descripción de la cotización"></div>
+                <div class="detalle-campo campo-chico"><label>Versión N°</label><input type="number" id="detalleVersionNum" class="form-input-sm" value="1" min="1"></div>
+                <div class="detalle-campo campo-medio"><label>Desc. versión</label><input type="text" id="detalleVersionTexto" class="form-input-sm" placeholder="Ej: solo HH"></div>
+                <div class="detalle-campo campo-chico"><label>Estado</label><select id="detalleEstado" class="form-input-sm"><option value="borrador">Borrador</option><option value="enviada">Enviada</option><option value="aprobada">Aprobada</option><option value="rechazada">Rechazada</option><option value="vencida">Vencida</option></select></div>
+                <div class="detalle-campo campo-chico"><label>Fecha</label><input type="date" id="detalleFecha" class="form-input-sm"></div>
+                <div class="detalle-campo campo-margen"><label>Margen %</label><input type="number" id="detalleMargen" class="form-input-sm" value="20" min="0" max="100" step="0.1"></div>
+            </div>
+            <!-- Tabs internas -->
+            <div class="detalle-tabs">
+                <button class="detalle-tab active" data-detalle-tab="costos"><i class="fas fa-calculator"></i> Costos</button>
+                <button class="detalle-tab" data-detalle-tab="texto"><i class="fas fa-align-left"></i> Texto Presupuesto</button>
+            </div>
+        </div>
+
+        <!-- Cuerpo del modal detalle -->
+        <div class="detalle-body">
+            <!-- Tab Costos -->
+            <div class="detalle-tab-content active" id="detalleTabCostos">
+                <div class="costos-container">
+                    <!-- Tabla Insumos -->
+                    <div class="tabla-costos-card">
+                        <div class="tabla-costos-header">
+                            <h3><i class="fas fa-boxes"></i> Insumos</h3>
+                            <button class="btn btn-sm btn-outline agregar-fila-btn" data-tabla="insumos"><i class="fas fa-plus"></i> Agregar</button>
+                        </div>
+                        <table class="tabla-costos" id="tablaInsumos">
+                            <thead><tr><th>Descripción</th><th>Costo Unit.</th><th>Cantidad</th><th>Recargo %</th><th>Total</th><th></th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                        <div class="subtotal-fila"><span>Subtotal Insumos:</span> <strong id="subtotalInsumos">$0</strong></div>
+                    </div>
+                    <!-- Tabla Personal -->
+                    <div class="tabla-costos-card">
+                        <div class="tabla-costos-header">
+                            <h3><i class="fas fa-hard-hat"></i> Personal (HH)</h3>
+                            <button class="btn btn-sm btn-outline agregar-fila-btn" data-tabla="personal"><i class="fas fa-plus"></i> Agregar</button>
+                        </div>
+                        <table class="tabla-costos" id="tablaPersonal">
+                            <thead><tr><th>Descripción</th><th>Costo HH</th><th>Cant. HH</th><th>Total</th><th></th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                        <div class="subtotal-fila"><span>Subtotal Personal:</span> <strong id="subtotalPersonal">$0</strong></div>
+                    </div>
+                    <!-- Tabla Otros -->
+                    <div class="tabla-costos-card">
+                        <div class="tabla-costos-header">
+                            <h3><i class="fas fa-ellipsis-h"></i> Otros</h3>
+                            <button class="btn btn-sm btn-outline agregar-fila-btn" data-tabla="otros"><i class="fas fa-plus"></i> Agregar</button>
+                        </div>
+                        <table class="tabla-costos" id="tablaOtros">
+                            <thead><tr><th>Descripción</th><th>Costo Unit.</th><th>Cantidad</th><th>Recargo %</th><th>Total</th><th></th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                        <div class="subtotal-fila"><span>Subtotal Otros:</span> <strong id="subtotalOtros">$0</strong></div>
+                    </div>
+                    <!-- Resumen de costos -->
+                    <div class="resumen-costos">
+                        <div class="resumen-item"><span>Total Costos:</span> <strong id="totalCostos">$0</strong></div>
+                        <div class="resumen-item"><span>Margen:</span> <strong id="resumenMargen">20%</strong></div>
+                        <div class="resumen-item resumen-precio-cliente"><span>PRECIO CLIENTE:</span> <strong id="resumenPrecioCliente">$0</strong></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Texto Presupuesto -->
+            <div class="detalle-tab-content" id="detalleTabTexto">
+                <div class="texto-presupuesto-container">
+                    <div class="form-group"><label>1. ANTECEDENTES</label><textarea id="textoAntecedentes" class="form-input" rows="3" placeholder="Describa los antecedentes del proyecto..."></textarea></div>
+                    <div class="form-group"><label>2. OBJETIVO</label><textarea id="textoObjetivo" class="form-input" rows="3" placeholder="Describa el objetivo del presupuesto..."></textarea></div>
+                    <div class="form-group"><label>3. PLAN DE ACTIVIDADES</label><textarea id="textoPlanActividades" class="form-input" rows="4" placeholder="Liste las actividades a realizar..."></textarea></div>
+                    <div class="form-group"><label>4. ENTREGABLES</label><textarea id="textoEntregables" class="form-input" rows="2" placeholder="Describa los entregables..."></textarea></div>
+                    <div class="form-group"><label>5. PLAZO DE EJECUCIÓN</label><textarea id="textoPlazo" class="form-input" rows="2" placeholder="Indique el plazo de ejecución..."></textarea></div>
+                    <div class="form-group"><label>6. FORMA DE PAGO Y VIGENCIA</label><textarea id="textoFormaPago" class="form-input" rows="2" placeholder="Describa condiciones de pago y vigencia..."></textarea></div>
+                    <div class="form-group"><label>7. CONDICIONES Y APORTES DEL CLIENTE</label><textarea id="textoCondiciones" class="form-input" rows="2" placeholder="Detalle condiciones requeridas..."></textarea></div>
+                    <div class="form-group"><label>8. EXCLUSIONES</label><textarea id="textoExclusiones" class="form-input" rows="3" placeholder="Liste las exclusiones del alcance..."></textarea></div>
+                    <div class="form-group"><label>9. ACEPTACIÓN DEL PRESUPUESTO</label><textarea id="textoAceptacion" class="form-input" rows="2" placeholder="Texto final con instrucciones de aceptación..."></textarea></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,31 @@
+<!-- ========== MODAL SIMPLE (edición rápida) ========== -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+        <div class="modal-header"><h3 id="modalTitle"><i class="fas fa-plus-circle"></i> Nueva Cotización</h3><button class="modal-close" id="modalClose"><i class="fas fa-times"></i></button></div>
+        <div class="modal-body">
+            <form id="cotizacionForm">
+                <input type="hidden" id="formId">
+                <div class="form-row">
+                    <div class="form-group"><label for="formCliente">Cliente *</label><select id="formCliente" required class="form-input"><option value="">Seleccionar...</option></select></div>
+                    <div class="form-group"><label for="formResponsable">Responsable *</label><select id="formResponsable" required class="form-input"><option value="">Seleccionar...</option></select></div>
+                </div>
+                <div class="form-group"><label for="formDescripcion">Descripción *</label><textarea id="formDescripcion" rows="2" class="form-input" required></textarea></div>
+                <div class="form-row form-row-3">
+                    <div class="form-group"><label for="formVersionNum">Versión N° *</label><input type="number" id="formVersionNum" class="form-input" value="1" min="1" required></div>
+                    <div class="form-group"><label for="formVersionTexto">Descripción versión *</label><input type="text" id="formVersionTexto" class="form-input" placeholder="Ej: solo HH" required></div>
+                    <div class="form-group"><label for="formMonto">Monto ($)</label><input type="number" id="formMonto" class="form-input" value="0" step="0.01" readonly></div>
+                </div>
+                <div class="form-row form-row-3">
+                    <div class="form-group"><label for="formEstado">Estado</label><select id="formEstado" class="form-input"><option value="borrador">Borrador</option><option value="enviada">Enviada</option><option value="aprobada">Aprobada</option><option value="rechazada">Rechazada</option><option value="vencida">Vencida</option></select></div>
+                    <div class="form-group"><label for="formFecha">Fecha</label><input type="date" id="formFecha" class="form-input"></div>
+                    <div class="form-group"><label for="formNotas">Notas</label><input type="text" id="formNotas" class="form-input" placeholder="Opcional"></div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" id="btnAbrirEditorDetalle"><i class="fas fa-file-signature"></i> Editor Detallado</button>
+            <button class="btn btn-outline" id="modalCancelar">Cancelar</button>
+            <button class="btn btn-primary" id="modalGuardar"><i class="fas fa-save"></i> Guardar</button>
+        </div>
+    </div>
+</div>

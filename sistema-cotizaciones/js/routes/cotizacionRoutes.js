@@ -1,3 +1,36 @@
+// ============ TEMPLATE LOADER ============
+const _templateCache = {};
+
+async function fetchTemplate(url) {
+    if (_templateCache[url]) return _templateCache[url];
+    try {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const html = await response.text();
+        _templateCache[url] = html;
+        return html;
+    } catch (error) {
+        console.error('Error fetching template:', error);
+        mostrarToast('Error cargando vista', 'error');
+        return '';
+    }
+}
+
+async function cargarTemplates() {
+    const mainContent = document.getElementById('mainContent');
+    const [dashboard, cotizaciones, modalSimple, modalDetalle, modalVistaPrevia] = await Promise.all([
+        fetchTemplate('templates/dashboard.html'),
+        fetchTemplate('templates/cotizaciones.html'),
+        fetchTemplate('templates/modals/modal-simple.html'),
+        fetchTemplate('templates/modals/modal-detalle.html'),
+        fetchTemplate('templates/modals/modal-vista-previa.html'),
+    ]);
+    mainContent.innerHTML = dashboard + cotizaciones;
+    document.getElementById('modalSimpleContainer').innerHTML = modalSimple;
+    document.getElementById('modalDetalleContainer').innerHTML = modalDetalle;
+    document.getElementById('modalVistaPreviaContainer').innerHTML = modalVistaPrevia;
+}
+
 // ============ TEMA ============
 function aplicarTema(tema) {
     state.tema = tema;
