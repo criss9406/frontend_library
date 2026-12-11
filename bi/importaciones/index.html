@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+  <meta name="description" content="LogiFinance — Gestión financiera de carpetas de importación, provisiones de fondos y mesa de cambio." />
+  <title>LogiFinance · Comercio Exterior</title>
+
+  <!-- Google Fonts · Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+<!-- Hoja de estilos -->
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/componentes.css" />
+</head>
+<body>
+
+  <div class="app-shell">
+
+    <!-- ============================================================
+         SIDEBAR IZQUIERDA FIJA
+         ============================================================ -->
+    <aside class="sidebar" id="sidebar">
+
+      <div class="sidebar__brand">
+        <div class="sidebar__logo" aria-hidden="true">LF</div>
+        <div class="sidebar__brand-text">
+          <strong>LogiFinance</strong>
+          <span>Comercio Exterior</span>
+        </div>
+      </div>
+
+      <nav class="sidebar__nav" id="main-nav" aria-label="Navegación principal">
+
+        <p class="sidebar__section">Operación</p>
+
+        <a class="nav-item is-active" href="#" data-view="dashboard" aria-current="page">
+          <svg class="nav-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1.6" />
+            <rect x="14" y="3" width="7" height="7" rx="1.6" />
+            <rect x="3" y="14" width="7" height="7" rx="1.6" />
+            <rect x="14" y="14" width="7" height="7" rx="1.6" />
+          </svg>
+          <span>Tablero Ejecutivo</span>
+        </a>
+
+        <a class="nav-item" href="#" data-view="carpetas">
+          <svg class="nav-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.4a2 2 0 0 1 1.6.8l1 1.3h7A2.5 2.5 0 0 1 21 9.6v7.9A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5v-10Z" />
+            <path d="M3 11h18" />
+          </svg>
+          <span>Carpetas y Embarques</span>
+        </a>
+
+        <p class="sidebar__section">Finanzas</p>
+
+        <a class="nav-item" href="#" data-view="tesoreria">
+          <svg class="nav-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 8.5A2.5 2.5 0 0 1 5.5 6H19a2 2 0 0 1 2 2v9.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5v-9Z" />
+            <path d="M3 9.5h18" />
+            <circle cx="16.5" cy="14.5" r="1.3" />
+          </svg>
+          <span>Tesorería y Provisiones</span>
+        </a>
+
+        <a class="nav-item" href="#" data-view="fx">
+          <svg class="nav-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 8h13.5" />
+            <path d="M14.5 5 17.5 8l-3 3" />
+            <path d="M20 16H6.5" />
+            <path d="M9.5 13 6.5 16l3 3" />
+          </svg>
+          <span>Mesa de Cambio (FX)</span>
+        </a>
+
+        <a class="nav-item" href="#" data-view="clientes">
+          <svg class="nav-item__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15.5 19.5v-1.6a3.6 3.6 0 0 0-3.6-3.6H7.6A3.6 3.6 0 0 0 4 17.9v1.6" />
+            <circle cx="9.75" cy="8" r="3.25" />
+            <path d="M20 19.5v-1.6a3.6 3.6 0 0 0-2.7-3.48" />
+            <path d="M15.2 4.9a3.25 3.25 0 0 1 0 6.2" />
+          </svg>
+          <span>Clientes y Cartolas</span>
+        </a>
+
+      </nav>
+
+      <div class="sidebar__footer">
+        <div class="user-chip">
+          <div class="avatar">RS</div>
+          <div class="user-chip__meta">
+            <strong>Ricardo Salazar</strong>
+            <span>Jefe de Finanzas · Comex</span>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- ============================================================
+         WORKSPACE
+         ============================================================ -->
+    <div class="workspace">
+
+      <!-- HEADER SUPERIOR -->
+      <header class="topbar">
+        <div class="topbar__left">
+          <h1 class="topbar__title" id="view-title">Tablero Ejecutivo</h1>
+        </div>
+
+        <div class="topbar__right">
+          <div class="role-switch" id="role-switch" role="tablist" aria-label="Cambiar perfil de vista">
+            <button type="button"
+                    class="role-switch__btn is-active"
+                    data-role="finanzas"
+                    role="tab"
+                    aria-selected="true">
+              Vista Finanzas
+            </button>
+            <button type="button"
+                    class="role-switch__btn"
+                    data-role="operaciones"
+                    role="tab"
+                    aria-selected="false">
+              Vista Operaciones
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- CONTENIDO PRINCIPAL (renderizado por las vistas) -->
+      <main id="app-content" class="app-content">
+
+        <!-- Placeholder de arranque: será reemplazado por app.js -->
+        <div class="boot-placeholder" id="boot-placeholder">
+          <div class="skeleton skeleton--title"></div>
+          <div class="skeleton-grid">
+            <div class="skeleton skeleton--kpi"></div>
+            <div class="skeleton skeleton--kpi"></div>
+            <div class="skeleton skeleton--kpi"></div>
+            <div class="skeleton skeleton--kpi"></div>
+          </div>
+          <div class="skeleton skeleton--panel"></div>
+        </div>
+
+      </main>
+
+    </div>
+
+  </div>
+
+  <!-- Panel lateral (drawer) y contenedor de modales -->
+  <aside id="drawer-container"></aside>
+  <div id="modal-container"></div>
+
+  <!-- Scripts secuenciales (sin ES modules) -->
+  <script src="vendor/chart.umd.min.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/view-dashboard.js"></script>
+  <script src="js/view-carpetas.js"></script>
+  <script src="js/view-finanzas.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,1952 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SegurTec · Gestión de trabajos</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        :root {
+            --bg: #f5f7fa;
+            --panel: #fff;
+            --border: #e3e7ee;
+            --text: #1b2130;
+            --muted: #6b7688;
+            --primary: #2563eb;
+            --primary-d: #1d4ed8;
+            --radius: 10px;
+            --pend: #f59e0b;
+            --conf: #2563eb;
+            --curso: #8b5cf6;
+            --comp: #10b981;
+            --canc: #94a3b8;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 14px;
+            height: 100vh;
+            overflow: hidden
+        }
+
+        button {
+            font-family: inherit
+        }
+
+        ::-webkit-scrollbar {
+            width: 9px;
+            height: 9px
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cfd6e2;
+            border-radius: 6px
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #b6c0d0
+        }
+
+        .app {
+            display: grid;
+            grid-template-columns: 252px 1fr;
+            height: 100vh
+        }
+
+        /* ---------- SIDEBAR ---------- */
+        .sidebar {
+            background: var(--panel);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            padding: 14px
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-weight: 700;
+            font-size: 15.5px;
+            padding: 2px 4px 14px
+        }
+
+        .brand .logo {
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            display: grid;
+            place-items: center;
+            color: #fff;
+            font-size: 15px
+        }
+
+        .btn-new {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 9px;
+            background: var(--primary);
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 13.5px;
+            margin-bottom: 18px;
+            transition: .15s
+        }
+
+        .btn-new:hover {
+            background: var(--primary-d);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, .28)
+        }
+
+        .mini {
+            user-select: none;
+            margin-bottom: 18px
+        }
+
+        .mini-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12.5px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            text-transform: capitalize
+        }
+
+        .mini-head button {
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            color: var(--muted);
+            font-size: 14px;
+            padding: 2px 6px;
+            border-radius: 5px
+        }
+
+        .mini-head button:hover {
+            background: #eef2f9;
+            color: var(--text)
+        }
+
+        .mini-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 2px;
+            text-align: center;
+            font-size: 11px
+        }
+
+        .mini-dow {
+            color: var(--muted);
+            font-weight: 600;
+            padding: 3px 0;
+            font-size: 10.5px
+        }
+
+        .mini-day {
+            padding: 5px 0;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 11.5px
+        }
+
+        .mini-day:hover {
+            background: #eef2f9
+        }
+
+        .mini-day.other {
+            color: #c9d0dc
+        }
+
+        .mini-day.today {
+            background: #dbeafe;
+            color: #1d4ed8;
+            font-weight: 700
+        }
+
+        .mini-day.sel {
+            background: var(--primary);
+            color: #fff;
+            font-weight: 700
+        }
+
+        .fsection {
+            margin-bottom: 16px
+        }
+
+        .fsection h4 {
+            font-size: 10.5px;
+            text-transform: uppercase;
+            letter-spacing: .07em;
+            color: var(--muted);
+            margin-bottom: 7px;
+            font-weight: 700
+        }
+
+        .frow {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 6px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: .12s
+        }
+
+        .frow:hover {
+            background: #f2f5fa
+        }
+
+        .frow input {
+            accent-color: var(--primary);
+            cursor: pointer;
+            width: 14px;
+            height: 14px
+        }
+
+        .dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            flex: none
+        }
+
+        /* ---------- MAIN ---------- */
+        .main {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            height: 100vh;
+            overflow: hidden
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 18px;
+            background: var(--panel);
+            border-bottom: 1px solid var(--border);
+            flex: none
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            gap: 4px
+        }
+
+        .icon-btn {
+            border: 1px solid var(--border);
+            background: #fff;
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            color: var(--muted);
+            display: grid;
+            place-items: center;
+            font-size: 14px;
+            transition: .12s
+        }
+
+        .icon-btn:hover {
+            background: #f2f5fa;
+            color: var(--text)
+        }
+
+        .btn-hoy {
+            border: 1px solid var(--border);
+            background: #fff;
+            padding: 0 12px;
+            height: 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text)
+        }
+
+        .btn-hoy:hover {
+            background: #f2f5fa
+        }
+
+        #rangeTitle {
+            font-size: 16.5px;
+            font-weight: 700;
+            text-transform: capitalize;
+            flex: 1;
+            min-width: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis
+        }
+
+        .seg {
+            display: flex;
+            background: #eef1f6;
+            border-radius: 8px;
+            padding: 3px;
+            gap: 2px
+        }
+
+        .seg button {
+            border: none;
+            background: transparent;
+            padding: 5px 13px;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            color: var(--muted);
+            font-weight: 500;
+            transition: .12s
+        }
+
+        .seg button.active {
+            background: #fff;
+            color: var(--text);
+            box-shadow: 0 1px 3px rgba(15, 23, 42, .12);
+            font-weight: 600
+        }
+
+        .search {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 6px 11px;
+            font-size: 13px;
+            width: 190px;
+            outline: none;
+            font-family: inherit;
+            background: #fbfcfe
+        }
+
+        .search:focus {
+            border-color: var(--primary);
+            background: #fff
+        }
+
+        #calendar {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            padding: 14px 18px;
+            overflow: hidden
+        }
+
+        /* ---------- MES ---------- */
+        .month {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden
+        }
+
+        .month-dow {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            border-bottom: 1px solid var(--border);
+            background: #fafbfd;
+            flex: none
+        }
+
+        .month-dow div {
+            padding: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--muted);
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: .05em
+        }
+
+        .month-grid {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            grid-template-rows: repeat(6, 1fr);
+            min-height: 0
+        }
+
+        .mcell {
+            border-right: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            padding: 4px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            overflow: hidden;
+            min-height: 0;
+            cursor: pointer;
+            transition: background .12s
+        }
+
+        .mcell:nth-child(7n) {
+            border-right: none
+        }
+
+        .mcell:nth-last-child(-n+7) {
+            border-bottom: none
+        }
+
+        .mcell:hover {
+            background: #fafcff
+        }
+
+        .mcell.other {
+            background: #fbfcfe
+        }
+
+        .mcell.other .dnum {
+            color: #c9d0dc
+        }
+
+        .dnum {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--muted);
+            width: 22px;
+            height: 22px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            flex: none
+        }
+
+        .mcell.today .dnum {
+            background: var(--primary);
+            color: #fff
+        }
+
+        .mcell-events {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-height: 0;
+            overflow: hidden
+        }
+
+        .ev {
+            display: flex;
+            gap: 5px;
+            align-items: baseline;
+            font-size: 11.5px;
+            padding: 2px 5px;
+            border-radius: 5px;
+            background: color-mix(in srgb, var(--c) 13%, #fff);
+            border-left: 3px solid var(--c);
+            cursor: pointer;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.55;
+            transition: .12s
+        }
+
+        .ev:hover {
+            background: color-mix(in srgb, var(--c) 24%, #fff);
+            transform: translateX(1px)
+        }
+
+        .ev-time {
+            font-weight: 700;
+            color: var(--c);
+            font-size: 10.5px;
+            flex: none
+        }
+
+        .ev-title {
+            overflow: hidden;
+            text-overflow: ellipsis
+        }
+
+        .ev.more {
+            background: transparent;
+            border: none;
+            color: var(--muted);
+            font-size: 11px;
+            padding-left: 9px;
+            cursor: default
+        }
+
+        .ev.more:hover {
+            transform: none
+        }
+
+        /* ---------- SEMANA / DÍA ---------- */
+        .tg {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden
+        }
+
+        .tg-head {
+            display: grid;
+            border-bottom: 1px solid var(--border);
+            background: #fafbfd;
+            flex: none
+        }
+
+        .tg-head .hcell {
+            padding: 6px 4px;
+            text-align: center;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            border-left: 1px solid var(--border)
+        }
+
+        .tg-head .hcell:first-child {
+            border-left: none
+        }
+
+        .tg-head .hcell b {
+            display: block;
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text);
+            text-transform: none;
+            letter-spacing: 0
+        }
+
+        .tg-head .hcell.today b {
+            color: var(--primary)
+        }
+
+        .tg-head .hcell.today {
+            color: var(--primary);
+            background: #eff6ff
+        }
+
+        .tg-body {
+            flex: 1;
+            overflow: auto
+        }
+
+        .tg-inner {
+            display: grid;
+            min-width: 100%;
+            position: relative
+        }
+
+        .tg-hours {
+            border-right: 1px solid var(--border)
+        }
+
+        .tg-hour {
+            height: 48px;
+            font-size: 11px;
+            color: var(--muted);
+            text-align: right;
+            padding-right: 7px;
+            transform: translateY(-7px)
+        }
+
+        .tg-col {
+            border-right: 1px solid var(--border);
+            position: relative;
+            background-image: repeating-linear-gradient(to bottom, var(--border) 0 1px, transparent 1px 48px)
+        }
+
+        .tg-col:last-child {
+            border-right: none
+        }
+
+        .tg-ev {
+            position: absolute;
+            border-radius: 6px;
+            padding: 3px 6px;
+            font-size: 11.5px;
+            overflow: hidden;
+            cursor: pointer;
+            background: color-mix(in srgb, var(--c) 15%, #fff);
+            border-left: 3px solid var(--c);
+            transition: .12s;
+            line-height: 1.35
+        }
+
+        .tg-ev:hover {
+            background: color-mix(in srgb, var(--c) 26%, #fff);
+            z-index: 5;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, .12)
+        }
+
+        .tg-ev-t {
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis
+        }
+
+        .tg-ev-s {
+            font-size: 10.5px;
+            color: var(--muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis
+        }
+
+        .now-line {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #ef4444;
+            z-index: 6;
+            pointer-events: none
+        }
+
+        .now-line::before {
+            content: '';
+            position: absolute;
+            left: -4px;
+            top: -3px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ef4444
+        }
+
+        /* ---------- DRAWER (PALOMA) ---------- */
+        .doverlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, .32);
+            opacity: 0;
+            pointer-events: none;
+            transition: .22s;
+            z-index: 55
+        }
+
+        .doverlay.open {
+            opacity: 1;
+            pointer-events: auto
+        }
+
+        .drawer {
+            position: fixed;
+            top: 0;
+            right: 0;
+            height: 100vh;
+            width: 440px;
+            max-width: 94vw;
+            background: var(--panel);
+            border-left: 1px solid var(--border);
+            box-shadow: -14px 0 40px rgba(15, 23, 42, .16);
+            transform: translateX(103%);
+            transition: transform .27s cubic-bezier(.4, 0, .2, 1);
+            z-index: 60;
+            display: flex;
+            flex-direction: column
+        }
+
+        .drawer.open {
+            transform: none
+        }
+
+        .dr-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border);
+            flex: none
+        }
+
+        .tk-id {
+            font-family: ui-monospace, monospace;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--muted);
+            letter-spacing: .04em
+        }
+
+        .dr-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 18px 24px
+        }
+
+        .dr-title {
+            font-size: 19px;
+            font-weight: 700;
+            line-height: 1.3;
+            margin-bottom: 10px
+        }
+
+        .dr-badges {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 6px
+        }
+
+        .badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 20px;
+            background: color-mix(in srgb, var(--c) 15%, #fff);
+            color: var(--c);
+            text-transform: uppercase;
+            letter-spacing: .04em
+        }
+
+        .badge.prio-alta {
+            background: #fee2e2;
+            color: #dc2626
+        }
+
+        .badge.prio-media {
+            background: #fef3c7;
+            color: #b45309
+        }
+
+        .badge.prio-baja {
+            background: #e0f2fe;
+            color: #0369a1
+        }
+
+        .sec {
+            margin-top: 18px;
+            border-top: 1px solid var(--border);
+            padding-top: 14px
+        }
+
+        .sec-t {
+            font-size: 10.5px;
+            text-transform: uppercase;
+            letter-spacing: .07em;
+            color: var(--muted);
+            font-weight: 700;
+            margin-bottom: 9px
+        }
+
+        .kv {
+            font-size: 13.5px;
+            line-height: 1.65
+        }
+
+        .kv.muted {
+            color: var(--muted);
+            font-size: 13px
+        }
+
+        .sel {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-family: inherit;
+            background: #fff;
+            outline: none;
+            cursor: pointer
+        }
+
+        .sel:focus {
+            border-color: var(--primary)
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px
+        }
+
+        .chip {
+            border: 1px solid var(--border);
+            background: #fff;
+            padding: 5px 11px;
+            border-radius: 20px;
+            font-size: 12.5px;
+            cursor: pointer;
+            color: var(--muted);
+            transition: .12s;
+            font-family: inherit
+        }
+
+        .chip:hover {
+            background: #f2f5fa
+        }
+
+        .chip.on {
+            background: color-mix(in srgb, var(--primary) 12%, #fff);
+            border-color: var(--primary);
+            color: var(--primary-d);
+            font-weight: 600
+        }
+
+        .checklist {
+            display: flex;
+            flex-direction: column;
+            gap: 2px
+        }
+
+        .ck {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 6px 6px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 13.5px
+        }
+
+        .ck:hover {
+            background: #f6f8fc
+        }
+
+        .ck input {
+            accent-color: var(--comp);
+            width: 15px;
+            height: 15px;
+            cursor: pointer
+        }
+
+        .ck input:checked+span {
+            text-decoration: line-through;
+            color: #a3adbd
+        }
+
+        .add-row {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px
+        }
+
+        .add-row input {
+            flex: 1;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 7px 10px;
+            font-size: 13px;
+            outline: none;
+            font-family: inherit
+        }
+
+        .add-row input:focus {
+            border-color: var(--primary)
+        }
+
+        .add-row button {
+            border: none;
+            background: var(--primary);
+            color: #fff;
+            width: 34px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 700
+        }
+
+        .ta {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 9px 11px;
+            font-size: 13.5px;
+            font-family: inherit;
+            outline: none;
+            resize: vertical;
+            line-height: 1.5
+        }
+
+        .ta:focus {
+            border-color: var(--primary)
+        }
+
+        .hist {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px
+        }
+
+        .hist li {
+            font-size: 12.5px;
+            color: #43506a;
+            padding-left: 14px;
+            position: relative;
+            line-height: 1.5
+        }
+
+        .hist li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 6px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #cbd5e1
+        }
+
+        .hd {
+            font-weight: 700;
+            color: var(--muted);
+            font-size: 11px;
+            margin-right: 4px
+        }
+
+        .dr-foot {
+            display: flex;
+            gap: 8px;
+            padding: 13px 18px;
+            border-top: 1px solid var(--border);
+            background: #fafbfd;
+            flex: none
+        }
+
+        .btn {
+            padding: 9px 16px;
+            border-radius: 9px;
+            border: 1px solid var(--border);
+            background: #fff;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: .12s
+        }
+
+        .btn:hover {
+            background: #f2f5fa
+        }
+
+        .btn.primary {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+            flex: 1
+        }
+
+        .btn.primary:hover {
+            background: var(--primary-d)
+        }
+
+        .btn.danger {
+            color: #dc2626;
+            border-color: #fecaca
+        }
+
+        .btn.danger:hover {
+            background: #fef2f2
+        }
+
+        /* ---------- MODAL ---------- */
+        .modal-wrap {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, .45);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 80;
+            padding: 20px
+        }
+
+        .modal-wrap.open {
+            display: flex
+        }
+
+        .modal {
+            background: #fff;
+            border-radius: 14px;
+            width: 660px;
+            max-width: 100%;
+            max-height: 92vh;
+            overflow-y: auto;
+            padding: 22px 24px;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, .3)
+        }
+
+        .modal h2 {
+            font-size: 18px;
+            margin-bottom: 16px
+        }
+
+        .grid2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px
+        }
+
+        .grid3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            margin-bottom: 12px
+        }
+
+        .field label {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: .04em
+        }
+
+        .field input,
+        .field select,
+        .field textarea {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 13.5px;
+            font-family: inherit;
+            outline: none;
+            width: 100%;
+            background: #fff
+        }
+
+        .field input:focus,
+        .field select:focus,
+        .field textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, .12)
+        }
+
+        .radios {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap
+        }
+
+        .radios label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid var(--border);
+            padding: 6px 11px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            text-transform: none;
+            letter-spacing: 0;
+            color: var(--text)
+        }
+
+        .radios input {
+            accent-color: var(--primary);
+            width: 14px;
+            height: 14px;
+            margin: 0
+        }
+
+        .radios label:has(input:checked) {
+            border-color: var(--primary);
+            background: #eff6ff;
+            color: var(--primary-d);
+            font-weight: 600
+        }
+
+        .modal-foot {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 18px;
+            border-top: 1px solid var(--border);
+            padding-top: 16px
+        }
+
+        @media(max-width:900px) {
+            .app {
+                grid-template-columns: 1fr
+            }
+
+            .sidebar {
+                display: none
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="logo">🛡</div> SegurTec
+            </div>
+            <button class="btn-new" id="btnNew">+ Nuevo trabajo</button>
+            <div class="mini" id="mini"></div>
+            <div id="filters"></div>
+        </aside>
+
+        <main class="main">
+            <div class="topbar">
+                <div class="nav">
+                    <button class="icon-btn" id="prev">‹</button>
+                    <button class="icon-btn" id="next">›</button>
+                    <button class="btn-hoy" id="hoy">Hoy</button>
+                </div>
+                <div id="rangeTitle"></div>
+                <div class="seg" id="seg">
+                    <button data-v="month" class="active">Mes</button>
+                    <button data-v="week">Semana</button>
+                    <button data-v="day">Día</button>
+                </div>
+                <input class="search" id="search" placeholder="Buscar cliente o #ticket…">
+            </div>
+            <div id="calendar"></div>
+        </main>
+    </div>
+
+    <div class="doverlay" id="doverlay"></div>
+    <aside class="drawer" id="drawer"></aside>
+    <div class="modal-wrap" id="modalWrap">
+        <div class="modal" id="modal"></div>
+    </div>
+
+    <script>
+        /* ============================================================
+           1. CONSTANTES Y UTILIDADES
+           ============================================================ */
+        const START_HOUR = 7, END_HOUR = 20, HOUR_H = 48;
+        const TODAY = new Date(); TODAY.setHours(0, 0, 0, 0);
+
+        const TECNICOS = ['Luis Ramírez', 'Marco Díaz', 'Ana Torres', 'Jorge Salas', 'Pedro Vega'];
+        const VEHICULOS = ['Camioneta 1', 'Camioneta 2', 'Moto A', 'Furgón 3'];
+        const HERRAMIENTAS = ['Escalera', 'Taladro', 'Crimpeadora', 'Multímetro', 'Caja de herramientas', 'Detector de cables', 'Cinta métrica', 'Pistola de silicona'];
+        const DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+        const DIAS_LARGOS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+
+        const ESTADOS = {
+            pendiente: { label: 'Pendiente', color: '#f59e0b' },
+            confirmado: { label: 'Aceptado', color: '#2563eb' },
+            en_curso: { label: 'En curso', color: '#8b5cf6' },
+            completado: { label: 'Completado', color: '#10b981' },
+            cancelado: { label: 'Cancelado', color: '#94a3b8' }
+        };
+
+        const pad = n => String(n).padStart(2, '0');
+        const key = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+        const sameDay = (a, b) => key(a) === key(b);
+        const hhmm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        function dt(days, h, m) { const d = new Date(TODAY); d.setDate(d.getDate() + days); d.setHours(h, m || 0, 0, 0); return d; }
+        function durTxt(min) { const h = Math.floor(min / 60), m = min % 60; return h ? `${h} h${m ? ' ' + m + ' min' : ''}` : `${m} min`; }
+        function fmtLong(d) { return d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }); }
+        function fmtShort(d) { return d.toLocaleDateString('es-ES', { day: '2-digit', month: 'short' }) + ' ' + hhmm(d); }
+
+        /* ============================================================
+           2. DATOS DE EJEMPLO
+           ============================================================ */
+        let jobs = [
+            {
+                id: 'T-1042', titulo: 'Instalación 4 cámaras IP', cliente: 'Panadería Doña Rosa',
+                direccion: 'Av. Lima 452, Cercado', telefono: '987 654 321',
+                inicio: dt(0, 9, 0), duracion: 180, estado: 'confirmado', prioridad: 'alta',
+                tecnicos: ['Luis Ramírez', 'Marco Díaz'], vehiculo: 'Camioneta 1',
+                herramientas: ['Escalera', 'Taladro', 'Crimpeadora', 'Caja de herramientas'],
+                notas: 'Cliente pide cámaras en fachada y almacén. Dejar cableado oculto.',
+                checklist: [{ t: 'Verificar cableado existente', d: true }, { t: 'Montar 4 cámaras IP', d: false },
+                { t: 'Configurar DVR y app móvil', d: false }, { t: 'Explicar uso al cliente', d: false }],
+                historial: [{ f: dt(-2, 15, 30), t: 'Visita técnica realizada' }, { f: dt(-1, 10, 0), t: 'Cliente aceptó la cotización' }]
+            },
+
+            {
+                id: 'T-1043', titulo: 'Mantenimiento preventivo mensual', cliente: 'Farmacia Central',
+                direccion: 'Jr. Puno 118', telefono: '955 120 447',
+                inicio: dt(0, 14, 0), duracion: 90, estado: 'pendiente', prioridad: 'media',
+                tecnicos: ['Ana Torres'], vehiculo: 'Moto A',
+                herramientas: ['Multímetro', 'Caja de herramientas'],
+                notas: 'Confirmar con la administradora antes de asistir.',
+                checklist: [{ t: 'Llamar al cliente', d: false }, { t: 'Revisar 8 cámaras', d: false }],
+                historial: [{ f: dt(-3, 9, 0), t: 'Trabajo creado' }]
+            },
+
+            {
+                id: 'T-1044', titulo: 'Revisión de DVR y disco duro', cliente: 'Almacén El Sol',
+                direccion: 'Carretera Norte km 12', telefono: '912 338 001',
+                inicio: dt(1, 10, 0), duracion: 120, estado: 'confirmado', prioridad: 'media',
+                tecnicos: ['Jorge Salas'], vehiculo: 'Camioneta 2',
+                herramientas: ['Taladro', 'Multímetro'],
+                notas: '', checklist: [{ t: 'Diagnóstico de disco', d: false }, { t: 'Reemplazo si es necesario', d: false }],
+                historial: [{ f: dt(-1, 11, 0), t: 'Trabajo creado' }]
+            },
+
+            {
+                id: 'T-1045', titulo: 'Instalación de alarma perimetral', cliente: 'Casa Familia Pérez',
+                direccion: 'Urb. Los Jardines Mz. C lt. 8', telefono: '944 771 205',
+                inicio: dt(2, 8, 30), duracion: 240, estado: 'pendiente', prioridad: 'alta',
+                tecnicos: ['Luis Ramírez', 'Pedro Vega'], vehiculo: 'Camioneta 1',
+                herramientas: ['Escalera', 'Taladro', 'Detector de cables', 'Pistola de silicona'],
+                notas: 'Coordinar con el cliente el acceso al jardín.',
+                checklist: [{ t: 'Cotización firmada', d: true }, { t: 'Tendido de cable perimetral', d: false }, { t: 'Prueba de sensores', d: false }],
+                historial: [{ f: dt(-4, 16, 0), t: 'Cotización enviada' }]
+            },
+
+            {
+                id: 'T-1046', titulo: 'Ronda de verificación de equipos', cliente: 'Condominio Los Álamos',
+                direccion: 'Av. Los Álamos 900', telefono: '933 002 118',
+                inicio: dt(0, 16, 0), duracion: 60, estado: 'confirmado', prioridad: 'baja',
+                tecnicos: ['Marco Díaz'], vehiculo: 'Moto A',
+                herramientas: ['Caja de herramientas'],
+                notas: 'Ronda recurrente lunes, miércoles y viernes.',
+                checklist: [{ t: 'Revisar cámaras lobby', d: false }, { t: 'Revisar portón vehicular', d: false }, { t: 'Firmar bitácora', d: false }],
+                historial: [{ f: dt(-10, 9, 0), t: 'Contrato de mantenimiento firmado' }],
+                recurrencia: { tipo: 'semanal', dias: [1, 3, 5] }
+            },
+
+            {
+                id: 'T-1047', titulo: 'Instalación cerco eléctrico', cliente: 'Taller Mecánico Ruiz',
+                direccion: 'Calle Industrial 22', telefono: '988 554 300',
+                inicio: dt(4, 9, 0), duracion: 300, estado: 'en_curso', prioridad: 'alta',
+                tecnicos: ['Jorge Salas', 'Pedro Vega'], vehiculo: 'Furgón 3',
+                herramientas: ['Escalera', 'Taladro', 'Multímetro', 'Cinta métrica'],
+                notas: 'Obra de 2 días, prever material extra.',
+                checklist: [{ t: 'Medición de perímetro', d: true }, { t: 'Instalación de postes', d: true }, { t: 'Cableado y energización', d: false }],
+                historial: [{ f: dt(-6, 8, 0), t: 'Inicio de obra' }]
+            },
+
+            {
+                id: 'T-1048', titulo: 'Mantenimiento de cámaras domo', cliente: 'Joyería Luna',
+                direccion: 'Galería Centro, tienda 14', telefono: '900 112 774',
+                inicio: dt(5, 11, 0), duracion: 120, estado: 'confirmado', prioridad: 'media',
+                tecnicos: ['Ana Torres', 'Marco Díaz'], vehiculo: 'Camioneta 2',
+                herramientas: ['Escalera', 'Caja de herramientas', 'Pistola de silicona'],
+                notas: '', checklist: [{ t: 'Limpieza de lentes', d: false }, { t: 'Ajuste de enfoque', d: false }],
+                historial: [{ f: dt(-15, 10, 0), t: 'Trabajo creado' }],
+                recurrencia: { tipo: 'mensual', dia: 15 }
+            },
+
+            {
+                id: 'T-1049', titulo: 'Ampliación de sistema a 8 canales', cliente: 'Minimarket San Jorge',
+                direccion: 'Av. Brasil 1420', telefono: '977 663 812',
+                inicio: dt(-2, 9, 0), duracion: 210, estado: 'completado', prioridad: 'media',
+                tecnicos: ['Luis Ramírez'], vehiculo: 'Camioneta 1',
+                herramientas: ['Escalera', 'Taladro', 'Crimpeadora'],
+                notas: 'Trabajo finalizado y conforme.',
+                checklist: [{ t: 'Instalar 4 cámaras nuevas', d: true }, { t: 'Ampliar DVR', d: true }, { t: 'Pruebas finales', d: true }],
+                historial: [{ f: dt(-2, 17, 0), t: 'Trabajo completado' }]
+            },
+
+            {
+                id: 'T-1050', titulo: 'Visita de diagnóstico', cliente: 'Restaurante El Fogón',
+                direccion: 'Calle Comercio 88', telefono: '921 445 003',
+                inicio: dt(3, 15, 0), duracion: 60, estado: 'pendiente', prioridad: 'baja',
+                tecnicos: ['Pedro Vega'], vehiculo: 'Moto A',
+                herramientas: ['Cinta métrica'],
+                notas: 'Cliente solicita cotización para 6 cámaras.',
+                checklist: [{ t: 'Levantar requerimientos', d: false }],
+                historial: [{ f: dt(0, 8, 30), t: 'Trabajo creado' }]
+            }
+        ];
+
+        /* ============================================================
+           3. ESTADO
+           ============================================================ */
+        const state = {
+            view: 'month',
+            cursor: new Date(TODAY),
+            filters: {
+                estados: new Set(Object.keys(ESTADOS)),
+                tecnicos: new Set(TECNICOS),
+                vehiculos: new Set(VEHICULOS),
+                q: ''
+            },
+            current: null
+        };
+
+        /* ============================================================
+           4. LÓGICA DE OCURRENCIAS Y FILTROS
+           ============================================================ */
+        function recLabel(r) {
+            if (!r) return null;
+            if (r.tipo === 'diaria') return 'Se repite todos los días';
+            if (r.tipo === 'semanal') return 'Se repite ' + r.dias.map(d => DIAS[d]).join(' · ');
+            if (r.tipo === 'mensual') return `Se repite el día ${r.dia} de cada mes`;
+            return null;
+        }
+
+        function passesFilter(job) {
+            const f = state.filters;
+            if (!f.estados.has(job.estado)) return false;
+            if (f.tecnicos.size && !job.tecnicos.some(t => f.tecnicos.has(t))) return false;
+            if (f.vehiculos.size && !f.vehiculos.has(job.vehiculo)) return false;
+            if (f.q) {
+                const q = f.q.toLowerCase();
+                if (!(`${job.id} ${job.titulo} ${job.cliente}`).toLowerCase().includes(q)) return false;
+            }
+            return true;
+        }
+
+        function occurrencesInRange(start, end) {
+            const res = [];
+            jobs.forEach(job => {
+                if (!job.recurrencia) {
+                    const s = new Date(job.inicio);
+                    const e = new Date(s.getTime() + job.duracion * 60000);
+                    if (s < end && e > start) res.push({ job, start: s });
+                    return;
+                }
+                const base = new Date(job.inicio);
+                const baseDay = new Date(base.getFullYear(), base.getMonth(), base.getDate());
+                let d = new Date(Math.max(start.getTime(), baseDay.getTime()));
+                d.setHours(0, 0, 0, 0);
+                for (; d < end; d.setDate(d.getDate() + 1)) {
+                    const dd = new Date(d);
+                    if (dd < baseDay) continue;
+                    const r = job.recurrencia;
+                    let match = false;
+                    if (r.tipo === 'diaria') match = true;
+                    else if (r.tipo === 'semanal') match = r.dias.includes(dd.getDay());
+                    else if (r.tipo === 'mensual') match = dd.getDate() === r.dia;
+                    if (match) {
+                        const s = new Date(dd);
+                        s.setHours(base.getHours(), base.getMinutes(), 0, 0);
+                        res.push({ job, start: s, recurring: true });
+                    }
+                }
+            });
+            return res.sort((a, b) => a.start - b.start);
+        }
+
+        /* ============================================================
+           5. RENDER PRINCIPAL
+           ============================================================ */
+        function render() {
+            renderMini();
+            renderTitle();
+            const cal = document.getElementById('calendar');
+            cal.className = state.view === 'month' ? 'month-mode' : '';
+            cal.innerHTML = state.view === 'month' ? monthHTML() : timeHTML(state.view === 'week' ? 7 : 1);
+        }
+
+        function renderTitle() {
+            const c = state.cursor, t = document.getElementById('rangeTitle');
+            if (state.view === 'month') {
+                t.textContent = c.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+            } else if (state.view === 'week') {
+                const s = startOfWeek(c), e = new Date(s); e.setDate(e.getDate() + 6);
+                t.textContent = `${s.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })} – ${e.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+            } else {
+                t.textContent = c.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            }
+        }
+
+        function startOfWeek(d) {
+            const s = new Date(d);
+            s.setDate(s.getDate() - ((d.getDay() + 6) % 7));
+            s.setHours(0, 0, 0, 0);
+            return s;
+        }
+
+        /* ---------- VISTA MES ---------- */
+        function monthHTML() {
+            const c = state.cursor;
+            const first = new Date(c.getFullYear(), c.getMonth(), 1);
+            const offset = (first.getDay() + 6) % 7;
+            const gridStart = new Date(c.getFullYear(), c.getMonth(), 1 - offset);
+            gridStart.setHours(0, 0, 0, 0);
+            const gridEnd = new Date(gridStart); gridEnd.setDate(gridEnd.getDate() + 42);
+
+            const occ = occurrencesInRange(gridStart, gridEnd).filter(o => passesFilter(o.job));
+            const byDay = {};
+            occ.forEach(o => { (byDay[key(o.start)] ||= []).push(o); });
+
+            let cells = '';
+            for (let i = 0; i < 42; i++) {
+                const d = new Date(gridStart); d.setDate(d.getDate() + i);
+                const k = key(d);
+                const items = byDay[k] || [];
+                const shown = items.slice(0, 3);
+                let inner = shown.map(evChip).join('');
+                if (items.length > 3) inner += `<div class="ev more">+${items.length - 3} más</div>`;
+                const cls = [
+                    'mcell',
+                    d.getMonth() !== c.getMonth() ? 'other' : '',
+                    sameDay(d, TODAY) ? 'today' : ''
+                ].join(' ');
+                cells += `<div class="${cls}" data-day="${k}">
+        <div class="dnum">${d.getDate()}</div>
+        <div class="mcell-events">${inner}</div>
+      </div>`;
+            }
+            return `<div class="month">
+      <div class="month-dow">${['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map(x => `<div>${x}</div>`).join('')}</div>
+      <div class="month-grid">${cells}</div>
+    </div>`;
+        }
+
+        function evChip(o) {
+            const c = ESTADOS[o.job.estado].color;
+            return `<div class="ev" style="--c:${c}" data-id="${o.job.id}" data-occ="${o.start.toISOString()}">
+      <span class="ev-time">${hhmm(o.start)}</span>
+      <span class="ev-title">${esc(o.job.titulo)}</span>
+    </div>`;
+        }
+
+        /* ---------- VISTA SEMANA / DÍA ---------- */
+        function timeHTML(nDays) {
+            const c = state.cursor;
+            const start = nDays === 7 ? startOfWeek(c) : new Date(c.getFullYear(), c.getMonth(), c.getDate());
+            const end = new Date(start); end.setDate(end.getDate() + nDays);
+
+            const occ = occurrencesInRange(start, end).filter(o => passesFilter(o.job));
+            const height = (END_HOUR - START_HOUR) * HOUR_H;
+
+            // cabecera
+            let head = `<div class="tg-head" style="grid-template-columns:58px repeat(${nDays},1fr)">
+      <div class="hcell"></div>`;
+            for (let i = 0; i < nDays; i++) {
+                const d = new Date(start); d.setDate(d.getDate() + i);
+                head += `<div class="hcell ${sameDay(d, TODAY) ? 'today' : ''}">${DIAS[d.getDay()]}<b>${d.getDate()}</b></div>`;
+            }
+            head += `</div>`;
+
+            // horas
+            let hours = '<div class="tg-hours">';
+            for (let h = START_HOUR; h < END_HOUR; h++) hours += `<div class="tg-hour">${pad(h)}:00</div>`;
+            hours += '</div>';
+
+            // columnas
+            let cols = '';
+            for (let i = 0; i < nDays; i++) {
+                const d = new Date(start); d.setDate(d.getDate() + i);
+                const dayEvts = occ.filter(o => sameDay(o.start, d));
+                layoutEvents(dayEvts);
+
+                let inner = '';
+                dayEvts.forEach(o => {
+                    const top = ((o.start.getHours() - START_HOUR) * 60 + o.start.getMinutes()) / 60 * HOUR_H;
+                    const h = Math.max(o.job.duracion / 60 * HOUR_H - 2, 22);
+                    const col = ESTADOS[o.job.estado].color;
+                    inner += `<div class="tg-ev" style="--c:${col};top:${top}px;height:${h}px;left:calc(${o._left}% + 2px);width:calc(${o._width}% - 4px)"
+          data-id="${o.job.id}" data-occ="${o.start.toISOString()}">
+          <div class="tg-ev-t">${esc(o.job.titulo)}</div>
+          <div class="tg-ev-s">${hhmm(o.start)} · ${esc(o.job.cliente)}</div>
+        </div>`;
+                });
+
+                // línea de hora actual
+                if (sameDay(d, new Date())) {
+                    const now = new Date();
+                    const top = ((now.getHours() - START_HOUR) * 60 + now.getMinutes()) / 60 * HOUR_H;
+                    if (top > 0 && top < height) inner += `<div class="now-line" style="top:${top}px"></div>`;
+                }
+
+                cols += `<div class="tg-col" data-day="${key(d)}" style="height:${height}px">${inner}</div>`;
+            }
+
+            return `<div class="tg">${head}
+      <div class="tg-body">
+        <div class="tg-inner" style="grid-template-columns:58px repeat(${nDays},1fr)">
+          ${hours}${cols}
+        </div>
+      </div>
+    </div>`;
+        }
+
+        function layoutEvents(evts) {
+            const cols = [];
+            evts.forEach(o => {
+                const sMin = o.start.getHours() * 60 + o.start.getMinutes();
+                const eMin = sMin + o.job.duracion;
+                let placed = false;
+                for (let i = 0; i < cols.length; i++) {
+                    if (cols[i] <= sMin) { cols[i] = eMin; o._col = i; placed = true; break; }
+                }
+                if (!placed) { o._col = cols.length; cols.push(eMin); }
+            });
+            const total = Math.max(cols.length, 1);
+            evts.forEach(o => { o._width = 100 / total; o._left = o._col * (100 / total); });
+        }
+
+        /* ---------- MINI CALENDARIO ---------- */
+        function renderMini() {
+            const c = state.cursor;
+            const first = new Date(c.getFullYear(), c.getMonth(), 1);
+            const offset = (first.getDay() + 6) % 7;
+            const start = new Date(c.getFullYear(), c.getMonth(), 1 - offset);
+
+            let html = `<div class="mini-head">
+      <button id="miniPrev">‹</button>
+      <span>${c.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}</span>
+      <button id="miniNext">›</button>
+    </div>
+    <div class="mini-grid">${['L', 'M', 'X', 'J', 'V', 'S', 'D'].map(d => `<div class="mini-dow">${d}</div>`).join('')}`;
+
+            for (let i = 0; i < 42; i++) {
+                const d = new Date(start); d.setDate(d.getDate() + i);
+                const cls = [
+                    'mini-day',
+                    d.getMonth() !== c.getMonth() ? 'other' : '',
+                    sameDay(d, TODAY) ? 'today' : '',
+                    sameDay(d, c) && !sameDay(d, TODAY) ? 'sel' : ''
+                ].join(' ');
+                html += `<div class="${cls}" data-day="${key(d)}">${d.getDate()}</div>`;
+            }
+            html += '</div>';
+            document.getElementById('mini').innerHTML = html;
+
+            document.getElementById('miniPrev').onclick = () => { state.cursor = new Date(c.getFullYear(), c.getMonth() - 1, 1); render(); };
+            document.getElementById('miniNext').onclick = () => { state.cursor = new Date(c.getFullYear(), c.getMonth() + 1, 1); render(); };
+            document.querySelectorAll('#mini .mini-day').forEach(el => {
+                el.onclick = () => {
+                    const [y, m, dd] = el.dataset.day.split('-').map(Number);
+                    state.cursor = new Date(y, m - 1, dd);
+                    render();
+                };
+            });
+        }
+
+        /* ---------- FILTROS ---------- */
+        function renderFilters() {
+            const f = state.filters;
+            const chk = (arr, set, name) => arr.map(v => {
+                const label = typeof v === 'object' ? v.label : v;
+                const val = typeof v === 'object' ? v.val : v;
+                const color = typeof v === 'object' ? v.color : null;
+                return `<label class="frow"><input type="checkbox" data-f="${name}" value="${val}" ${set.has(val) ? 'checked' : ''}>
+      ${color ? `<span class="dot" style="background:${color}"></span>` : ''}<span>${esc(label)}</span></label>`;
+            }).join('');
+
+            document.getElementById('filters').innerHTML = `
+    <div class="fsection"><h4>Estado</h4>
+      ${chk(Object.entries(ESTADOS).map(([val, v]) => ({ val, label: v.label, color: v.color })), f.estados, 'estados')}
+    </div>
+    <div class="fsection"><h4>Técnico</h4>${chk(TECNICOS, f.tecnicos, 'tecnicos')}</div>
+    <div class="fsection"><h4>Vehículo</h4>${chk(VEHICULOS, f.vehiculos, 'vehiculos')}</div>`;
+
+            document.querySelectorAll('#filters input[type=checkbox]').forEach(cb => {
+                cb.onchange = () => {
+                    const set = state.filters[cb.dataset.f];
+                    cb.checked ? set.add(cb.value) : set.delete(cb.value);
+                    render();
+                };
+            });
+        }
+
+        /* ============================================================
+           6. DRAWER — LA "PALOMA" / TICKET
+           ============================================================ */
+        function openTicket(id, occIso) {
+            const job = jobs.find(j => j.id === id);
+            if (!job) return;
+            state.current = { job, occStart: occIso ? new Date(occIso) : new Date(job.inicio) };
+            renderDrawer();
+            document.getElementById('drawer').classList.add('open');
+            document.getElementById('doverlay').classList.add('open');
+        }
+
+        function closeDrawer() {
+            document.getElementById('drawer').classList.remove('open');
+            document.getElementById('doverlay').classList.remove('open');
+            state.current = null;
+        }
+
+        function renderDrawer() {
+            const { job, occStart } = state.current;
+            const est = ESTADOS[job.estado];
+            const fin = new Date(occStart.getTime() + job.duracion * 60000);
+            const rec = recLabel(job.recurrencia);
+
+            document.getElementById('drawer').innerHTML = `
+  <div class="dr-head">
+    <div class="tk-id">TICKET #${job.id}</div>
+    <button class="icon-btn" id="drClose">✕</button>
+  </div>
+  <div class="dr-body">
+    <h2 class="dr-title">${esc(job.titulo)}</h2>
+    <div class="dr-badges">
+      <span class="badge" style="--c:${est.color}">${est.label}</span>
+      <span class="badge prio-${job.prioridad}">Prioridad ${job.prioridad}</span>
+    </div>
+
+    <div class="sec">
+      <div class="sec-t">Cliente</div>
+      <div class="kv"><strong>${esc(job.cliente)}</strong></div>
+      <div class="kv muted">📍 ${esc(job.direccion || '—')}</div>
+      <div class="kv muted">📞 ${esc(job.telefono || '—')}</div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-t">Programación</div>
+      <div class="kv">📅 ${fmtLong(occStart)}</div>
+      <div class="kv muted">🕐 ${hhmm(occStart)} – ${hhmm(fin)} · ${durTxt(job.duracion)}</div>
+      ${rec ? `<div class="kv muted">🔁 ${rec}</div>` : ''}
+    </div>
+
+    <div class="sec">
+      <div class="sec-t">Estado del trabajo</div>
+      <select id="drEstado" class="sel">
+        ${Object.entries(ESTADOS).map(([k, v]) =>
+                `<option value="${k}" ${k === job.estado ? 'selected' : ''}>${v.label}</option>`).join('')}
+      </select>
+    </div>
+
+    <div class="sec">
+      <div class="sec-t">Personal asignado</div>
+      <div class="chips">
+        ${TECNICOS.map(t => `<button class="chip ${job.tecnicos.includes(t) ? 'on' : ''}" data-tec="${esc(t)}">${esc(t)}</button>`).join('')}
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-t">Vehículo</div>
+      <select id="drVeh" class="sel">
+        <option value="">— Sin asignar —</option>
+        ${VEHICULOS.map(v => `<option ${v === job.vehiculo ? 'selected' : ''}>${v}</option>`).join('')}
+      </select>
+    </div>
+
+    <div class="sec">
+      <div class="sec-t">Herramientas requeridas</div>
+      <div class="chips">
+        ${HERRAMIENTAS.map(h => `<button class="chip ${job.herramientas.includes(h) ? 'on' : ''}" data-herr="${esc(h)}">${esc(h)}</button>`).join('')}
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-t">Actividades acordadas con el cliente</div>
+      <div class="checklist">
+        ${job.checklist.map((c, i) => `<label class="ck">
+            <input type="checkbox" data-ck="${i}" ${c.d ? 'checked' : ''}>
+            <span>${esc(c.t)}</span></label>`).join('') || '<div class="kv muted">Sin actividades registradas.</div>'}
+      </div>
+      <div class="add-row">
+        <input id="ckNew" placeholder="Añadir actividad…">
+        <button id="ckAdd">+</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-t">Notas y referencias</div>
+      <textarea id="drNotas" class="ta" rows="3" placeholder="Indicaciones, referencias del sitio, contacto en obra…">${esc(job.notas || '')}</textarea>
+    </div>
+
+    <div class="sec">
+      <div class="sec-t">Historial</div>
+      <ul class="hist">
+        ${(job.historial || []).slice().reverse().map(h => `<li><span class="hd">${fmtShort(h.f)}</span>${esc(h.t)}</li>`).join('') || '<li>Sin registros</li>'}
+      </ul>
+    </div>
+  </div>
+  <div class="dr-foot">
+    <button class="btn danger" id="drDelete">Eliminar</button>
+    <button class="btn primary" id="drSave">Guardar y cerrar</button>
+  </div>`;
+
+            bindDrawer();
+        }
+
+        function refreshDrawer() {
+            const body = document.querySelector('#drawer .dr-body');
+            const sc = body ? body.scrollTop : 0;
+            renderDrawer();
+            document.querySelector('#drawer .dr-body').scrollTop = sc;
+            render();
+        }
+
+        function pushHist(job, txt) {
+            (job.historial ||= []).push({ f: new Date(), t: txt });
+        }
+
+        function bindDrawer() {
+            const { job } = state.current;
+            const d = document.getElementById('drawer');
+            const toggle = (arr, v) => {
+                const i = arr.indexOf(v);
+                i >= 0 ? arr.splice(i, 1) : arr.push(v);
+            };
+
+            d.querySelector('#drClose').onclick = closeDrawer;
+            d.querySelector('#drSave').onclick = closeDrawer;
+
+            d.querySelector('#drEstado').onchange = e => {
+                job.estado = e.target.value;
+                pushHist(job, `Estado cambiado a "${ESTADOS[job.estado].label}"`);
+                refreshDrawer();
+            };
+
+            d.querySelector('#drVeh').onchange = e => {
+                job.vehiculo = e.target.value;
+                refreshDrawer();
+            };
+
+            d.querySelectorAll('[data-tec]').forEach(b => {
+                b.onclick = () => { toggle(job.tecnicos, b.dataset.tec); refreshDrawer(); };
+            });
+
+            d.querySelectorAll('[data-herr]').forEach(b => {
+                b.onclick = () => { toggle(job.herramientas, b.dataset.herr); refreshDrawer(); };
+            });
+
+            d.querySelectorAll('[data-ck]').forEach(cb => {
+                cb.onchange = () => {
+                    const item = job.checklist[+cb.dataset.ck];
+                    item.d = cb.checked;
+                    if (cb.checked) pushHist(job, `Actividad completada: ${item.t}`);
+                    refreshDrawer();
+                };
+            });
+
+            const addCk = () => {
+                const inp = d.querySelector('#ckNew');
+                const v = inp.value.trim();
+                if (!v) return;
+                job.checklist.push({ t: v, d: false });
+                pushHist(job, `Actividad agregada: ${v}`);
+                refreshDrawer();
+            };
+            d.querySelector('#ckAdd').onclick = addCk;
+            d.querySelector('#ckNew').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); addCk(); } };
+
+            d.querySelector('#drNotas').onchange = e => {
+                job.notas = e.target.value;
+            };
+
+            d.querySelector('#drDelete').onclick = () => {
+                if (confirm(`¿Eliminar el ticket #${job.id}?`)) {
+                    jobs = jobs.filter(j => j.id !== job.id);
+                    closeDrawer();
+                    render();
+                }
+            };
+        }
+
+        /* ============================================================
+           7. MODAL — NUEVO TRABAJO
+           ============================================================ */
+        function openNewModal(dayStr) {
+            const base = dayStr ? new Date(dayStr + 'T09:00') : new Date(TODAY);
+            if (!dayStr) base.setHours(9, 0, 0, 0);
+            const fecha = `${base.getFullYear()}-${pad(base.getMonth() + 1)}-${pad(base.getDate())}`;
+            const hora = dayStr ? '09:00' : hhmm(base);
+
+            document.getElementById('modal').innerHTML = `
+    <h2>Nuevo trabajo</h2>
+    <div class="field"><label>Título del trabajo</label>
+      <input id="f-titulo" placeholder="Ej. Instalación de 4 cámaras IP" autofocus></div>
+
+    <div class="grid2">
+      <div class="field"><label>Cliente</label><input id="f-cliente" placeholder="Nombre del cliente"></div>
+      <div class="field"><label>Teléfono</label><input id="f-telefono" placeholder="999 999 999"></div>
+    </div>
+    <div class="field"><label>Dirección</label><input id="f-direccion" placeholder="Dirección del servicio"></div>
+
+    <div class="grid3">
+      <div class="field"><label>Fecha</label><input type="date" id="f-fecha" value="${fecha}"></div>
+      <div class="field"><label>Hora inicio</label><input type="time" id="f-hora" value="${hora}"></div>
+      <div class="field"><label>Duración (min)</label><input type="number" id="f-dur" value="120" min="15" step="15"></div>
+    </div>
+
+    <div class="grid3">
+      <div class="field"><label>Estado</label>
+        <select id="f-estado">
+          <option value="pendiente">Pendiente</option>
+          <option value="confirmado" selected>Aceptado</option>
+          <option value="en_curso">En curso</option>
+        </select></div>
+      <div class="field"><label>Prioridad</label>
+        <select id="f-prio">
+          <option value="baja">Baja</option>
+          <option value="media" selected>Media</option>
+          <option value="alta">Alta</option>
+        </select></div>
+      <div class="field"><label>Vehículo</label>
+        <select id="f-veh">
+          <option value="">— Sin asignar —</option>
+          ${VEHICULOS.map(v => `<option>${v}</option>`).join('')}
+        </select></div>
+    </div>
+
+    <div class="field"><label>Personal asignado</label>
+      <div class="chips">
+        ${TECNICOS.map((t, i) => `<button type="button" class="chip" data-tec="${esc(t)}">${esc(t)}</button>`).join('')}
+      </div>
+    </div>
+
+    <div class="field"><label>Herramientas</label>
+      <div class="chips">
+        ${HERRAMIENTAS.map(h => `<button type="button" class="chip" data-herr="${esc(h)}">${esc(h)}</button>`).join('')}
+      </div>
+    </div>
+
+    <div class="field"><label>Repetición</label>
+      <div class="radios">
+        <label><input type="radio" name="rec" value="none" checked> No se repite</label>
+        <label><input type="radio" name="rec" value="diaria"> Diaria</label>
+        <label><input type="radio" name="rec" value="semanal"> Semanal</label>
+        <label><input type="radio" name="rec" value="mensual"> Mensual</label>
+      </div>
+    </div>
+
+    <div id="rec-extra" style="display:none;margin-bottom:12px"></div>
+
+    <div class="field"><label>Notas / referencias</label>
+      <textarea id="f-notas" rows="2" placeholder="Indicaciones para el equipo…"></textarea></div>
+
+    <div class="modal-foot">
+      <button class="btn" id="mCancel">Cancelar</button>
+      <button class="btn primary" style="flex:none" id="mSave">Crear trabajo</button>
+    </div>`;
+
+            const wrap = document.getElementById('modalWrap');
+            wrap.classList.add('open');
+
+            // chips toggle
+            const selectedTec = new Set(), selectedHerr = new Set();
+            document.querySelectorAll('#modal [data-tec]').forEach(b => {
+                b.onclick = () => { b.classList.toggle('on'); selectedTec.has(b.dataset.tec) ? selectedTec.delete(b.dataset.tec) : selectedTec.add(b.dataset.tec); };
+            });
+            document.querySelectorAll('#modal [data-herr]').forEach(b => {
+                b.onclick = () => { b.classList.toggle('on'); selectedHerr.has(b.dataset.herr) ? selectedHerr.delete(b.dataset.herr) : selectedHerr.add(b.dataset.herr); };
+            });
+
+            // recurrencia
+            const extra = document.getElementById('rec-extra');
+            document.querySelectorAll('#modal input[name=rec]').forEach(r => {
+                r.onchange = () => {
+                    const v = document.querySelector('#modal input[name=rec]:checked').value;
+                    if (v === 'semanal') {
+                        extra.style.display = 'block';
+                        extra.innerHTML = `<label style="font-size:11.5px;font-weight:700;color:#6b7688;text-transform:uppercase;display:block;margin-bottom:6px">Días de la semana</label>
+          <div class="radios">${DIAS.map((d, i) => `<label><input type="checkbox" class="rec-dia" value="${i}">${d}</label>`).join('')}</div>`;
+                    } else if (v === 'mensual') {
+                        extra.style.display = 'block';
+                        extra.innerHTML = `<label style="font-size:11.5px;font-weight:700;color:#6b7688;text-transform:uppercase;display:block;margin-bottom:6px">Día del mes</label>
+          <input type="number" id="rec-dia-mes" min="1" max="31" value="1" style="border:1px solid #e3e7ee;border-radius:8px;padding:8px 10px;width:110px;font-family:inherit">`;
+                    } else {
+                        extra.style.display = 'none'; extra.innerHTML = '';
+                    }
+                };
+            });
+
+            document.getElementById('mCancel').onclick = () => wrap.classList.remove('open');
+            document.getElementById('mSave').onclick = () => {
+                const titulo = document.getElementById('f-titulo').value.trim();
+                if (!titulo) { alert('Escribe un título para el trabajo'); return; }
+
+                const fechaV = document.getElementById('f-fecha').value;
+                const horaV = document.getElementById('f-hora').value || '09:00';
+                const inicio = new Date(`${fechaV}T${horaV}`);
+
+                let recurrencia = null;
+                const tipo = document.querySelector('#modal input[name=rec]:checked').value;
+                if (tipo === 'diaria') recurrencia = { tipo: 'diaria' };
+                if (tipo === 'semanal') {
+                    const dias = [...document.querySelectorAll('.rec-dia:checked')].map(c => +c.value);
+                    if (dias.length) recurrencia = { tipo: 'semanal', dias };
+                }
+                if (tipo === 'mensual') {
+                    const dm = +document.getElementById('rec-dia-mes').value || inicio.getDate();
+                    recurrencia = { tipo: 'mensual', dia: dm };
+                }
+
+                const nid = 'T-' + (1000 + jobs.length + 1 + Math.floor(Math.random() * 90));
+                jobs.push({
+                    id: nid,
+                    titulo,
+                    cliente: document.getElementById('f-cliente').value.trim() || 'Sin cliente',
+                    direccion: document.getElementById('f-direccion').value.trim(),
+                    telefono: document.getElementById('f-telefono').value.trim(),
+                    inicio,
+                    duracion: +document.getElementById('f-dur').value || 60,
+                    estado: document.getElementById('f-estado').value,
+                    prioridad: document.getElementById('f-prio').value,
+                    tecnicos: [...selectedTec],
+                    vehiculo: document.getElementById('f-veh').value,
+                    herramientas: [...selectedHerr],
+                    notas: document.getElementById('f-notas').value.trim(),
+                    checklist: [],
+                    historial: [{ f: new Date(), t: 'Trabajo creado' }],
+                    recurrencia
+                });
+
+                wrap.classList.remove('open');
+                render();
+            };
+        }
+
+        /* ============================================================
+           8. EVENTOS GLOBALES E INICIALIZACIÓN
+           ============================================================ */
+        document.getElementById('calendar').addEventListener('click', e => {
+            const ev = e.target.closest('.ev[data-id], .tg-ev[data-id]');
+            if (ev) { openTicket(ev.dataset.id, ev.dataset.occ); return; }
+            const cell = e.target.closest('[data-day]');
+            if (cell && !e.target.closest('.ev')) openNewModal(cell.dataset.day);
+        });
+
+        document.getElementById('seg').addEventListener('click', e => {
+            const b = e.target.closest('button[data-v]');
+            if (!b) return;
+            state.view = b.dataset.v;
+            document.querySelectorAll('#seg button').forEach(x => x.classList.toggle('active', x === b));
+            render();
+        });
+
+        document.getElementById('prev').onclick = () => {
+            if (state.view === 'month') state.cursor.setMonth(state.cursor.getMonth() - 1);
+            else if (state.view === 'week') state.cursor.setDate(state.cursor.getDate() - 7);
+            else state.cursor.setDate(state.cursor.getDate() - 1);
+            state.cursor = new Date(state.cursor);
+            render();
+        };
+
+        document.getElementById('next').onclick = () => {
+            if (state.view === 'month') state.cursor.setMonth(state.cursor.getMonth() + 1);
+            else if (state.view === 'week') state.cursor.setDate(state.cursor.getDate() + 7);
+            else state.cursor.setDate(state.cursor.getDate() + 1);
+            state.cursor = new Date(state.cursor);
+            render();
+        };
+
+        document.getElementById('hoy').onclick = () => { state.cursor = new Date(TODAY); render(); };
+        document.getElementById('btnNew').onclick = () => openNewModal(key(state.cursor));
+        document.getElementById('doverlay').onclick = closeDrawer;
+        document.getElementById('modalWrap').addEventListener('click', e => {
+            if (e.target.id === 'modalWrap') e.currentTarget.classList.remove('open');
+        });
+        document.getElementById('search').addEventListener('input', e => {
+            state.filters.q = e.target.value.trim();
+            render();
+        });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                closeDrawer();
+                document.getElementById('modalWrap').classList.remove('open');
+            }
+        });
+
+        renderFilters();
+        render();
+    </script>
+</body>
+
+</html>

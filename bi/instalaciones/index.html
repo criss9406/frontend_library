@@ -1,0 +1,1918 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HidroPozos S.A. — Sistema de Gestión Interna</title>
+
+  <!-- Tipografía Inter (Google Fonts) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Estilos base -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Overlay para menú móvil -->
+    <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+
+    <!-- =====================================================
+         BARRA LATERAL (SIDEBAR)
+         ===================================================== -->
+    <aside class="sidebar" id="sidebar" aria-label="Navegación principal">
+      <!-- Marca / Logo -->
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <i data-lucide="droplets"></i>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">HidroPozos S.A.</span>
+            <span class="brand-subtitle">Gestión Integral</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Menú de módulos -->
+      <nav class="sidebar-nav">
+        <ul class="nav-list">
+          <li>
+            <button class="nav-item active" data-section="dashboard" data-title="Dashboard" title="Dashboard">
+              <i data-lucide="layout-dashboard" class="nav-icon"></i>
+              <span class="nav-label">Dashboard</span>
+            </button>
+          </li>
+          <li>
+            <button class="nav-item" data-section="clientes" data-title="Clientes" title="Clientes">
+              <i data-lucide="users" class="nav-icon"></i>
+              <span class="nav-label">Clientes</span>
+            </button>
+          </li>
+          <li>
+            <button class="nav-item" data-section="cotizaciones" data-title="Cotizaciones / Proyectos" title="Cotizaciones / Proyectos">
+              <i data-lucide="file-text" class="nav-icon"></i>
+              <span class="nav-label">Cotizaciones / Proyectos</span>
+            </button>
+          </li>
+          <li>
+            <button class="nav-item" data-section="ordenes" data-title="Órdenes de Trabajo" title="Órdenes de Trabajo">
+              <i data-lucide="wrench" class="nav-icon"></i>
+              <span class="nav-label">Órdenes de Trabajo</span>
+            </button>
+          </li>
+          <li>
+            <button class="nav-item" data-section="bodega" data-title="Bodega / Inventario" title="Bodega / Inventario">
+              <i data-lucide="package" class="nav-icon"></i>
+              <span class="nav-label">Bodega / Inventario</span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- Acciones inferiores del sidebar -->
+      <div class="sidebar-footer">
+        <button class="nav-item" data-section="configuracion" data-title="Configuración" title="Configuración">
+          <i data-lucide="settings" class="nav-icon"></i>
+          <span class="nav-label">Configuración</span>
+        </button>
+
+        <button class="nav-item sidebar-collapse-btn" id="btnCollapseSidebar" title="Colapsar menú" aria-label="Colapsar menú lateral">
+          <i data-lucide="panel-left-close" class="nav-icon collapse-icon"></i>
+          <span class="nav-label">Colapsar menú</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- =====================================================
+         CONTENEDOR PRINCIPAL (TOPBAR + CONTENIDO)
+         ===================================================== -->
+    <div class="main-wrapper">
+      <!-- Barra superior fija -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="btn-icon mobile-menu-btn" id="btnMobileMenu" aria-label="Abrir menú">
+            <i data-lucide="menu"></i>
+          </button>
+          <h1 class="topbar-title" id="topbarTitle">Dashboard</h1>
+        </div>
+
+        <div class="topbar-right">
+          <!-- Selector de sucursal -->
+          <div class="topbar-control">
+            <select class="select-control" id="branchSelect" aria-label="Seleccionar sucursal">
+              <option value="todas">Todas las sucursales</option>
+              <option value="santiago">Casa Matriz — Santiago</option>
+              <option value="valparaiso">Sucursal Valparaíso</option>
+              <option value="concepcion">Sucursal Concepción</option>
+              <option value="laserena">Sucursal La Serena</option>
+            </select>
+          </div>
+
+          <!-- Selector de periodo -->
+          <div class="topbar-control">
+            <select class="select-control" id="periodSelect" aria-label="Seleccionar periodo">
+              <option value="mes-actual">Este mes</option>
+              <option value="mes-anterior">Mes anterior</option>
+              <option value="trimestre">Trimestre</option>
+              <option value="anio">Año</option>
+            </select>
+          </div>
+
+          <!-- Buscador global -->
+          <div class="search-box">
+            <i data-lucide="search" class="search-icon"></i>
+            <input
+              type="search"
+              id="globalSearchInput"
+              class="input-control search-input"
+              placeholder="      Buscar"
+              aria-label="Buscador global"
+            />
+          </div>
+
+          <!-- Notificaciones -->
+          <button class="btn-icon notification-btn" aria-label="Notificaciones" title="Notificaciones">
+            <i data-lucide="bell"></i>
+            <span class="notification-dot" aria-label="Tienes alertas pendientes"></span>
+          </button>
+
+          <!-- Usuario -->
+          <div class="user-profile">
+            <div class="user-avatar" aria-hidden="true">AR</div>
+            <div class="user-info">
+              <span class="user-name">Andrés Rojas</span>
+              <span class="user-role">Jefe de Operaciones</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Área de contenido con scroll propio -->
+      <main class="main-content" id="mainContent">
+
+<!-- 1. DASHBOARD -->
+        <section id="section-dashboard" class="module-section active" aria-label="Dashboard">
+          <!-- Encabezado + filtro único de línea de negocio + acciones -->
+          <div class="dash-topbar mb-6">
+            <div>
+              <h2 class="section-title">Crecimiento por Línea de Negocio</h2>
+              <p class="section-subtitle" id="dashContextSubtitle">Mostrando: Este mes · Todas las sucursales</p>
+            </div>
+
+            <div class="dash-controls">
+              <div class="dash-inline-filter">
+                <label class="filter-label" for="dashFilterLinea">Línea de negocio</label>
+                <select class="select-control" id="dashFilterLinea" aria-label="Filtrar por línea de negocio">
+                  <option value="todas">Todas</option>
+                  <option value="Excavación de pozos">Excavación de pozos</option>
+                  <option value="Instalación de equipos">Instalación de equipos</option>
+                  <option value="Mantención y reparación">Mantención y reparación</option>
+                  <option value="Venta de productos">Venta de productos</option>
+                </select>
+              </div>
+
+              <button type="button" class="btn btn-secondary hidden" id="btnDashClearLinea">
+                <i data-lucide="x"></i>
+                <span>Quitar filtro</span>
+              </button>
+
+              <button type="button" class="btn btn-primary" id="btnDashExport">
+                <i data-lucide="download"></i>
+                <span>Exportar resumen</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Estado vacío general (si los filtros no arrojan datos) -->
+          <div id="dashEmptyState" class="card empty-state hidden">
+            <i data-lucide="bar-chart-2" class="empty-state-icon"></i>
+            <p class="empty-state-title">Sin datos para esta combinación de filtros</p>
+            <p class="empty-state-desc">Prueba seleccionando otro periodo, sucursal o quitando el filtro de línea de negocio.</p>
+          </div>
+
+          <!-- Contenedor principal del Dashboard -->
+          <div id="dashBody">
+            <!-- 1. FILA DE 4 KPIs -->
+            <div class="grid grid-4 mb-4" id="dashKpiGrid"></div>
+
+            <!-- Barra de avance de Meta Mensual / Proporcional -->
+            <div class="card dash-meta-card mb-6" id="dashMetaCard"></div>
+
+<!-- 2. GRÁFICOS PRINCIPALES (2/3 y 1/3) -->
+            <div class="grid grid-charts mb-6">
+              <!-- Gráfico grande (2/3): Evolución 12 meses -->
+              <div class="card dash-chart-card">
+                <div class="dash-card-header">
+                  <div class="dash-title-wrap">
+                    <h3 class="card-subtitle-title">Evolución de ingresos (últimos 12 meses)</h3>
+                    <span class="info-tip" tabindex="0" data-tip="Ingresos mensuales facturados por servicios (prorrateados por OT) más ventas de productos. Haz clic en una línea para filtrar.">
+                      <i data-lucide="info"></i>
+                    </span>
+                  </div>
+
+                  <div class="dash-chart-actions">
+                    <div class="view-tabs" id="dashSeriesModeTabs">
+                      <button type="button" class="tab-btn active" data-series-mode="mensual">Mensual</button>
+                      <button type="button" class="tab-btn" data-series-mode="acumulado">Acumulado</button>
+                    </div>
+                    <label class="dash-toggle-label">
+                      <input type="checkbox" id="dashCompareYoY" checked />
+                      <span>Comparar año anterior</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="dash-canvas-wrap dash-canvas-lg">
+                  <canvas id="dashChartEvolucion"></canvas>
+                </div>
+
+                <div id="dashEvolucionLegend" class="dash-chart-legend"></div>
+              </div>
+
+              <!-- Gráfico mediano (1/3): Mezcla por línea + lista de crecimiento -->
+              <div class="card dash-chart-card">
+                <div class="dash-card-header">
+                <div class="dash-title-wrap">
+                    <h3 class="card-subtitle-title">Distribución de ingresos por línea</h3>
+                    <span class="info-tip" tabindex="0" data-tip="Participación sobre los ingresos del periodo seleccionado y variación vs. periodo anterior. Estancada: variación entre -3% y +3%. Clic en un segmento para filtrar.">
+                      <i data-lucide="info"></i>
+                    </span>
+                  </div>
+                </div>
+                <div class="dash-canvas-wrap dash-canvas-sm">
+                  <canvas id="dashChartMezcla"></canvas>
+                </div>
+                <div id="dashMezclaList" class="dash-mezcla-list"></div>
+              </div>
+            </div>
+
+            <!-- 3. PANELES INFERIORES (Grid 2x2 equilibrado) -->
+            <div class="grid dash-panels-grid">
+              <!-- A) Ranking por sucursal -->
+              <div class="card dash-panel-card">
+                <div class="dash-card-header">
+                  <div class="dash-title-wrap">
+                    <h3 class="card-subtitle-title">Ranking por sucursal</h3>
+                    <span class="info-tip" tabindex="0" data-tip="Ingresos del periodo, crecimiento vs. periodo anterior, cumplimiento de meta proporcional y línea líder. Haz clic en una fila para filtrar la sucursal.">
+                      <i data-lucide="info"></i>
+                    </span>
+                  </div>
+                </div>
+                <div id="dashPanelRanking"></div>
+              </div>
+
+              <!-- B) Clientes y venta cruzada -->
+              <div class="card dash-panel-card">
+                <div class="dash-card-header">
+                  <div class="dash-title-wrap">
+                    <h3 class="card-subtitle-title">Top 5 clientes</h3>
+                    <span class="info-tip" tabindex="0" data-tip="Ranking de clientes.">
+                      <i data-lucide="info"></i>
+                    </span>
+                  </div>
+                </div>
+                <div id="dashPanelClientes"></div>
+              </div>
+
+              <!-- C) Embudo comercial resumido -->
+              <div class="card dash-panel-card">
+                <div class="dash-card-header">
+                  <div class="dash-title-wrap">
+                    <h3 class="card-subtitle-title">Embudo comercial</h3>
+                    <span class="info-tip" tabindex="0" data-tip="Desempeño de cotizaciones y proyectos emitidos en el periodo: tasa de aprobación, monto pendiente de respuesta y días promedio hasta aprobación.">
+                      <i data-lucide="info"></i>
+                    </span>
+                  </div>
+                  <button type="button" class="link-action" id="btnDashVerCotizaciones">Ver cotizaciones</button>
+                </div>
+                <div id="dashPanelEmbudo"></div>
+              </div>
+
+              <!-- D) Alertas operativas y salud de bodega -->
+              <div class="card dash-panel-card">
+                <div class="dash-card-header">
+                  <div class="dash-title-wrap">
+                    <h3 class="card-subtitle-title">Alertas operativas y bodega</h3>
+                    <span class="info-tip" tabindex="0" data-tip="Indicadores críticos de terreno, inventario, compras, vencimientos comerciales y cobranza. Haz clic en cada alerta para ir al módulo.">
+                      <i data-lucide="info"></i>
+                    </span>
+                  </div>
+                </div>
+                <div id="dashPanelAlertas"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. CLIENTES -->
+<!-- 2. CLIENTES -->
+        <section id="section-clientes" class="module-section" aria-label="Clientes">
+
+          <!-- =================================================
+               NIVEL 1: LISTA DE CLIENTES
+               ================================================= -->
+          <div id="clientesListView">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Clientes</h2>
+                <p class="section-subtitle">Directorio de clientes residenciales, agrícolas, industriales e instituciones.</p>
+              </div>
+              <button class="btn btn-primary" id="btnNuevoCliente">
+                <i data-lucide="plus"></i>
+                <span>Nuevo cliente</span>
+              </button>
+            </div>
+
+            <!-- Barra de filtros propios del módulo Clientes -->
+            <div class="card clientes-filters mb-6">
+              <div class="filter-group">
+                <label class="filter-label" for="filterClienteTipo">Tipo de cliente</label>
+                <select class="select-control" id="filterClienteTipo">
+                  <option value="todos">Todos los tipos</option>
+                  <option value="Particular">Particular</option>
+                  <option value="Agrícola">Agrícola</option>
+                  <option value="Empresa/Industria">Empresa/Industria</option>
+                  <option value="Constructora">Constructora</option>
+                  <option value="Institución/Comunidad">Institución/Comunidad</option>
+                </select>
+              </div>
+
+              <div class="filter-group">
+                <label class="filter-label" for="filterClienteEstado">Estado</label>
+                <select class="select-control" id="filterClienteEstado">
+                  <option value="todos">Todos los estados</option>
+                  <option value="Activo">Activo</option>
+                  <option value="Con deuda">Con deuda</option>
+                  <option value="Inactivo">Inactivo</option>
+                </select>
+              </div>
+
+              <div class="filter-group">
+                <label class="filter-label" for="filterClienteComuna">Comuna / Zona</label>
+                <select class="select-control" id="filterClienteComuna">
+                  <option value="todas">Todas las comunas</option>
+                </select>
+              </div>
+
+              <div class="filter-group">
+                <label class="filter-label" for="filterClienteLinea">Línea de negocio</label>
+                <select class="select-control" id="filterClienteLinea">
+                  <option value="todas">Todas las líneas</option>
+                  <option value="Servicios">Servicios</option>
+                  <option value="Productos">Productos</option>
+                  <option value="Ambos">Ambos</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Tabla de clientes -->
+            <div class="card table-card">
+              <div class="table-responsive">
+                <table class="data-table" id="clientesTable">
+                  <thead>
+                    <tr>
+                      <th>Nombre / Razón social</th>
+                      <th>Tipo</th>
+                      <th>Sucursal</th>
+                      <th>Contacto</th>
+                      <th>Último servicio</th>
+                      <th class="text-right">Monto histórico</th>
+                      <th>Estado</th>
+                    </tr>
+                  </thead>
+                  <tbody id="clientesTableBody"></tbody>
+                </table>
+              </div>
+
+              <!-- Estado sin resultados -->
+              <div id="clientesEmptyState" class="empty-state-inline hidden">
+                <i data-lucide="search-x" class="empty-state-icon"></i>
+                <p class="empty-state-title">Sin resultados</p>
+                <p class="empty-state-desc">No se encontraron clientes que coincidan con los filtros aplicados.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- =================================================
+               NIVEL 2: FICHA DEL CLIENTE
+               ================================================= -->
+          <div id="clienteDetailView" class="hidden">
+            <div class="detail-topbar mb-6">
+              <button class="btn btn-secondary" id="btnVolverClientes">
+                <i data-lucide="arrow-left"></i>
+                <span>Volver a clientes</span>
+              </button>
+            </div>
+
+            <!-- A) Resumen del cliente + mini-indicadores -->
+            <div class="card cliente-summary-card mb-6" id="clienteSummaryContainer"></div>
+
+            <!-- B) Pestañas de la ficha -->
+            <div class="view-tabs mb-6" id="clienteDetailTabs" role="tablist" aria-label="Secciones de la ficha del cliente">
+              <button class="tab-btn active" data-tab="servicios" role="tab" aria-selected="true">
+                <i data-lucide="wrench"></i>
+                <span>Servicios (OT)</span>
+              </button>
+              <button class="tab-btn" data-tab="facturas" role="tab" aria-selected="false">
+                <i data-lucide="receipt"></i>
+                <span>Facturas y pagos</span>
+              </button>
+              <button class="tab-btn" data-tab="notas" role="tab" aria-selected="false">
+                <i data-lucide="message-square"></i>
+                <span>Notas y seguimiento</span>
+              </button>
+            </div>
+
+            <!-- C) Filtros compartidos de Ubicación, Equipo y Tipo -->
+            <div class="card detail-filters-card mb-6" id="clienteSharedFilters">
+              <div class="detail-filters-row">
+                <div class="filter-group">
+                  <label class="filter-label" for="detailFilterUbicacion">Ubicación</label>
+                  <select class="select-control" id="detailFilterUbicacion">
+                    <option value="todas">Todas</option>
+                  </select>
+                </div>
+
+                <div class="filter-group">
+                  <label class="filter-label" for="detailFilterEquipo">Equipo</label>
+                  <select class="select-control" id="detailFilterEquipo">
+                    <option value="todos">Todos</option>
+                  </select>
+                </div>
+
+                <div class="filter-group">
+                  <label class="filter-label" for="detailFilterTipo">Tipo</label>
+                  <select class="select-control" id="detailFilterTipo">
+                    <option value="todos">Todos</option>
+                    <option value="servicios">Servicios</option>
+                    <option value="productos">Productos</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Información técnica de la ubicación seleccionada -->
+              <div id="detailUbicacionInfo" class="ubicacion-meta-box hidden"></div>
+            </div>
+
+            <!-- D) Pestaña: Servicios (OT) -->
+            <div id="clienteTabServicios" class="detail-tab-panel">
+              <div class="card table-card">
+                <div class="table-responsive">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>N° OT</th>
+                        <th>Fecha</th>
+                        <th>Tipo de servicio</th>
+                        <th>Ubicación</th>
+                        <th>Equipo</th>
+                        <th>Estado</th>
+                        <th class="text-right">Monto</th>
+                      </tr>
+                    </thead>
+                    <tbody id="clienteOtsTableBody"></tbody>
+                  </table>
+                </div>
+                <div id="clienteOtsEmpty" class="empty-state-inline hidden">
+                  <p class="empty-state-title">Sin órdenes de trabajo</p>
+                  <p class="empty-state-desc">No hay registros para los filtros seleccionados.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- E) Pestaña: Facturas y pagos -->
+            <div id="clienteTabFacturas" class="detail-tab-panel hidden">
+              <div class="facturas-layout">
+                <div class="facturas-tables-col">
+                  <!-- Tabla 1: Facturas emitidas -->
+                  <div class="card table-card mb-6">
+                    <div class="card-header-inline">
+                      <h3 class="card-subtitle-title">Facturas emitidas</h3>
+                    </div>
+                    <div class="table-responsive">
+                      <table class="data-table">
+                        <thead>
+                          <tr>
+                            <th>N° Factura</th>
+                            <th>Fecha</th>
+                            <th>OT asociadas</th>
+                            <th class="text-right">Monto</th>
+                            <th class="text-right">Pagado</th>
+                            <th class="text-right">Saldo</th>
+                            <th>Estado</th>
+                          </tr>
+                        </thead>
+                        <tbody id="clienteFacturasTableBody"></tbody>
+                      </table>
+                    </div>
+                    <div id="clienteFacturasEmpty" class="empty-state-inline hidden">
+                      <p class="empty-state-desc">No hay facturas asociadas a los filtros actuales.</p>
+                    </div>
+                  </div>
+
+                  <!-- Tabla 2: Pagos recibidos -->
+                  <div class="card table-card">
+                    <div class="card-header-inline">
+                      <h3 class="card-subtitle-title">Pagos recibidos</h3>
+                      <span class="helper-hint">Haz clic en un pago para ver el desglose de imputaciones</span>
+                    </div>
+                    <div class="table-responsive">
+                      <table class="data-table">
+                        <thead>
+                          <tr>
+                            <th style="width: 36px;"></th>
+                            <th>Fecha</th>
+                            <th>Medio de pago</th>
+                            <th class="text-right">Monto</th>
+                            <th>Facturas imputadas</th>
+                            <th class="text-right">Saldo sin imputar</th>
+                          </tr>
+                        </thead>
+                        <tbody id="clientePagosTableBody"></tbody>
+                      </table>
+                    </div>
+                    <div id="clientePagosEmpty" class="empty-state-inline hidden">
+                      <p class="empty-state-desc">No hay pagos registrados para las facturas visibles.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Resumen financiero lateral (de lo filtrado) -->
+                <aside class="card facturas-summary-aside" id="clienteFacturasSummary"></aside>
+              </div>
+            </div>
+
+            <!-- F) Pestaña: Notas y seguimiento -->
+            <div id="clienteTabNotas" class="detail-tab-panel hidden">
+              <div class="notas-layout">
+                <form class="card nota-form" id="clienteNotaForm">
+                  <h3 class="card-subtitle-title mb-3">Agregar nota de seguimiento</h3>
+                  <div class="form-row-inline mb-3">
+                    <div class="filter-group">
+                      <label class="filter-label" for="notaTipo">Tipo</label>
+                      <select class="select-control" id="notaTipo" required>
+                        <option value="Llamada">Llamada</option>
+                        <option value="Visita">Visita</option>
+                        <option value="Recordatorio">Recordatorio</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="filter-group mb-3">
+                    <label class="filter-label" for="notaTexto">Detalle</label>
+                    <textarea
+                      id="notaTexto"
+                      class="textarea-control"
+                      rows="3"
+                      placeholder="Registra acuerdos, seguimiento comercial o recordatorios..."
+                      required
+                    ></textarea>
+                  </div>
+                  <button type="submit" class="btn btn-primary">
+                    <i data-lucide="plus"></i>
+                    <span>Guardar nota</span>
+                  </button>
+                </form>
+
+                <div class="card">
+                  <h3 class="card-subtitle-title mb-4">Historial de notas</h3>
+                  <div id="clienteNotasList" class="notas-list"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+<!-- 3. COTIZACIONES / PROYECTOS -->
+        <section id="section-cotizaciones" class="module-section" aria-label="Cotizaciones y Proyectos">
+
+          <!-- =================================================
+               VISTA PRINCIPAL: LISTA Y KANBAN
+               ================================================= -->
+          <div id="cotizacionesMainView">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Cotizaciones / Proyectos</h2>
+                <p class="section-subtitle">Gestión comercial de cotizaciones simples y proyectos por etapas.</p>
+              </div>
+            </div>
+
+            <!-- Selector de vista (Lista | Kanban) + botón principal -->
+            <div class="cot-toolbar mb-4">
+              <div class="view-tabs" id="cotViewTabs" role="tablist" aria-label="Modo de visualización">
+                <button class="tab-btn active" data-view="lista" role="tab" aria-selected="true">
+                  <i data-lucide="list"></i>
+                  <span>Lista</span>
+                </button>
+                <button class="tab-btn" data-view="kanban" role="tab" aria-selected="false">
+                  <i data-lucide="kanban"></i>
+                  <span>Kanban</span>
+                </button>
+              </div>
+
+              <button class="btn btn-primary" id="btnNuevaCotizacion">
+                <i data-lucide="plus"></i>
+                <span>Nueva cotización</span>
+              </button>
+            </div>
+
+            <!-- Filtros propios de Cotizaciones / Proyectos -->
+            <div class="card clientes-filters mb-6">
+              <div class="filter-group">
+                <label class="filter-label" for="filterCotEstado">Estado</label>
+                <select class="select-control" id="filterCotEstado">
+                  <option value="todos">Todos los estados</option>
+                  <option value="Borrador">Borrador</option>
+                  <option value="Enviada">Enviada</option>
+                  <option value="En negociación">En negociación</option>
+                  <option value="Aprobada">Aprobada</option>
+                  <option value="Rechazada">Rechazada</option>
+                  <option value="Vencida">Vencida</option>
+                </select>
+              </div>
+
+              <div class="filter-group">
+                <label class="filter-label" for="filterCotServicio">Tipo de servicio</label>
+                <select class="select-control" id="filterCotServicio">
+                  <option value="todos">Todos los servicios</option>
+                  <option value="Excavación de pozos">Excavación de pozos</option>
+                  <option value="Instalación de equipos">Instalación de equipos</option>
+                  <option value="Mantención">Mantención</option>
+                  <option value="Reparación">Reparación</option>
+                  <option value="Venta de productos">Venta de productos</option>
+                </select>
+              </div>
+
+              <div class="filter-group">
+                <label class="filter-label" for="filterCotVendedor">Vendedor</label>
+                <select class="select-control" id="filterCotVendedor">
+                  <option value="todos">Todos los vendedores</option>
+                </select>
+              </div>
+
+              <div class="filter-group">
+                <label class="filter-label" for="filterCotTipoDoc">Tipo de documento</label>
+                <select class="select-control" id="filterCotTipoDoc">
+                  <option value="todos">Todos</option>
+                  <option value="Cotización">Cotización</option>
+                  <option value="Proyecto">Proyecto</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Sub-vista: LISTA -->
+            <div id="cotListaContainer" class="card table-card">
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>N°</th>
+                      <th>Cliente</th>
+                      <th>Documento</th>
+                      <th>Tipo de servicio</th>
+                      <th>Vendedor</th>
+                      <th>Sucursal</th>
+                      <th class="text-right">Total (c/IVA)</th>
+                      <th>Emisión</th>
+                      <th>Vigencia</th>
+                      <th>Estado</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cotListaBody"></tbody>
+                </table>
+              </div>
+              <div id="cotListaEmpty" class="empty-state-inline hidden">
+                <i data-lucide="search-x" class="empty-state-icon"></i>
+                <p class="empty-state-title">Sin resultados</p>
+                <p class="empty-state-desc">No hay cotizaciones ni proyectos que coincidan con los filtros actuales.</p>
+              </div>
+            </div>
+
+            <!-- Sub-vista: KANBAN -->
+            <div id="cotKanbanContainer" class="hidden">
+              <div id="cotKanbanEmpty" class="card empty-state-inline hidden">
+                <i data-lucide="search-x" class="empty-state-icon"></i>
+                <p class="empty-state-title">Sin resultados</p>
+                <p class="empty-state-desc">No hay cotizaciones ni proyectos que coincidan con los filtros actuales.</p>
+              </div>
+              <div id="cotKanbanBoard" class="kanban-board"></div>
+            </div>
+          </div>
+
+          <!-- =================================================
+               VISTA DETALLE DE COTIZACIÓN / PROYECTO
+               ================================================= -->
+          <div id="cotizacionDetailView" class="hidden">
+            <div class="detail-topbar mb-4">
+              <button class="btn btn-secondary" id="btnVolverCotizaciones">
+                <i data-lucide="arrow-left"></i>
+                <span>Volver a cotizaciones</span>
+              </button>
+            </div>
+            <div id="cotDetailContent"></div>
+          </div>
+
+          <!-- =================================================
+               FORMULARIO: NUEVA COTIZACIÓN / PROYECTO
+               ================================================= -->
+          <div id="cotizacionFormView" class="hidden">
+            <div class="detail-topbar mb-4">
+              <button class="btn btn-secondary" id="btnCancelarFormCot">
+                <i data-lucide="arrow-left"></i>
+                <span>Volver a cotizaciones</span>
+              </button>
+            </div>
+
+            <form id="formNuevaCotizacion" class="cot-form-stack">
+              <div class="card">
+                <div class="section-header" style="margin-bottom: var(--space-4);">
+                  <div>
+                    <h2 class="section-title">Nueva Cotización / Proyecto</h2>
+                    <p class="section-subtitle">Completa los antecedentes comerciales y los ítems presupuestados.</p>
+                  </div>
+                </div>
+
+                <div class="form-grid-3">
+                  <div class="filter-group">
+                    <label class="filter-label" for="fcTipoDoc">Tipo de documento *</label>
+                    <select id="fcTipoDoc" class="select-control" required>
+                      <option value="Cotización">Cotización</option>
+                      <option value="Proyecto">Proyecto (por etapas)</option>
+                    </select>
+                  </div>
+
+                  <div class="filter-group">
+                    <label class="filter-label" for="fcTipoServicio">Tipo de servicio *</label>
+                    <select id="fcTipoServicio" class="select-control" required>
+                      <option value="Excavación de pozos">Excavación de pozos</option>
+                      <option value="Instalación de equipos">Instalación de equipos</option>
+                      <option value="Mantención">Mantención</option>
+                      <option value="Reparación">Reparación</option>
+                      <option value="Venta de productos">Venta de productos</option>
+                    </select>
+                  </div>
+
+                  <div class="filter-group">
+                    <label class="filter-label" for="fcLineaNegocio">Línea de negocio *</label>
+                    <select id="fcLineaNegocio" class="select-control" required>
+                      <option value="Servicios">Servicios</option>
+                      <option value="Productos">Productos</option>
+                      <option value="Mixta">Mixta</option>
+                    </select>
+                  </div>
+
+                  <!-- Cliente con buscador + botón Cliente nuevo -->
+                  <div class="filter-group form-span-2">
+                    <div class="label-action-row">
+                      <label class="filter-label" for="fcClienteSelect">Cliente *</label>
+                      <button type="button" class="link-action" id="btnToggleClienteRapido">+ Cliente nuevo</button>
+                    </div>
+                    <div class="cliente-picker-row">
+                      <input type="search" id="fcClienteSearch" class="input-control" placeholder="Filtrar cliente por nombre o RUT..." />
+                      <select id="fcClienteSelect" class="select-control" required></select>
+                    </div>
+                  </div>
+
+                  <div class="filter-group">
+                    <label class="filter-label" for="fcVigenciaDias">Vigencia (días) *</label>
+                    <input type="number" id="fcVigenciaDias" class="input-control" min="1" max="180" value="15" required />
+                  </div>
+
+                  <!-- Sub-panel creación rápida de cliente -->
+                  <div id="fcClienteRapidoBox" class="quick-client-box form-span-3 hidden">
+                    <div class="quick-client-header">
+                      <strong>Crear cliente rápido (se guardará en Clientes)</strong>
+                      <button type="button" class="link-action" id="btnCerrarClienteRapido">Cancelar</button>
+                    </div>
+                    <div class="form-grid-3">
+                      <div class="filter-group">
+                        <label class="filter-label" for="qcNombre">Nombre / Razón social *</label>
+                        <input type="text" id="qcNombre" class="input-control" placeholder="Ej: Agrícola Santa Elena" />
+                      </div>
+                      <div class="filter-group">
+                        <label class="filter-label" for="qcRut">RUT *</label>
+                        <input type="text" id="qcRut" class="input-control" placeholder="Ej: 77.123.456-8" />
+                      </div>
+                      <div class="filter-group">
+                        <label class="filter-label" for="qcTelefono">Teléfono *</label>
+                        <input type="tel" id="qcTelefono" class="input-control" placeholder="Ej: +56 9 8123 4567" />
+                      </div>
+                    </div>
+                    <div style="margin-top: var(--space-3);">
+                      <button type="button" class="btn btn-accent" id="btnGuardarClienteRapido">Agregar y seleccionar</button>
+                    </div>
+                  </div>
+
+                  <!-- Ubicación existente o nueva -->
+                  <div class="filter-group">
+                    <label class="filter-label" for="fcUbicacionSelect">Ubicación *</label>
+                    <select id="fcUbicacionSelect" class="select-control" required></select>
+                  </div>
+
+                  <div class="filter-group hidden" id="fcUbicacionNuevaWrap">
+                    <label class="filter-label" for="fcUbicacionNueva">Nueva ubicación *</label>
+                    <input type="text" id="fcUbicacionNueva" class="input-control" placeholder="Ej: Parcela 12 - Pozo Norte" />
+                  </div>
+
+                  <div class="filter-group">
+                    <label class="filter-label" for="fcSucursal">Sucursal *</label>
+                    <select id="fcSucursal" class="select-control" required>
+                      <option value="santiago">Casa Matriz — Santiago</option>
+                      <option value="valparaiso">Sucursal Valparaíso</option>
+                      <option value="concepcion">Sucursal Concepción</option>
+                      <option value="laserena">Sucursal La Serena</option>
+                    </select>
+                  </div>
+
+                  <div class="filter-group">
+                    <label class="filter-label" for="fcVendedor">Vendedor *</label>
+                    <input type="text" id="fcVendedor" class="input-control" required value="Camila Fuentes" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bloque dinámico de Ítems (Cotización) o Etapas (Proyecto) -->
+              <div class="card">
+                <div class="card-header-inline" style="padding: 0 0 var(--space-4) 0; margin-bottom: var(--space-4);">
+                  <h3 class="card-subtitle-title" id="fcItemsSectionTitle">Ítems de la cotización</h3>
+                  <button type="button" class="btn btn-secondary" id="btnAgregarItemOEtapa">
+                    <i data-lucide="plus"></i>
+                    <span id="btnAgregarItemOEtapaLabel">Agregar ítem</span>
+                  </button>
+                </div>
+
+                <div id="fcItemsBuilder"></div>
+
+                <!-- Totales en tiempo real -->
+                <div class="cot-totals-box" id="fcTotalsBox"></div>
+              </div>
+
+              <div class="cot-form-actions">
+                <button type="button" class="btn btn-secondary" id="btnGuardarBorrador">Guardar como borrador</button>
+                <button type="button" class="btn btn-primary" id="btnGuardarEnviada">Guardar y marcar como enviada</button>
+              </div>
+            </form>
+          </div>
+
+        </section>
+
+<!-- 4. ÓRDENES DE TRABAJO -->
+        <section id="section-ordenes" class="module-section" aria-label="Órdenes de Trabajo">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Órdenes de Trabajo</h2>
+              <p class="section-subtitle">Planificación operativa de terreno, cuadrillas, recursos y ejecución.</p>
+            </div>
+          </div>
+
+          <!-- Selector de vistas (Calendario | Historial | Kanban | Recursos) + botón principal -->
+          <div class="cot-toolbar mb-4">
+            <div class="view-tabs" id="otViewTabs" role="tablist" aria-label="Vistas de Órdenes de Trabajo">
+              <button class="tab-btn active" data-ot-view="calendario" role="tab" aria-selected="true">
+                <i data-lucide="calendar"></i>
+                <span>Calendario</span>
+              </button>
+              <button class="tab-btn" data-ot-view="historial" role="tab" aria-selected="false">
+                <i data-lucide="history"></i>
+                <span>Historial</span>
+              </button>
+              <button class="tab-btn" data-ot-view="kanban" role="tab" aria-selected="false">
+                <i data-lucide="kanban"></i>
+                <span>Kanban</span>
+              </button>
+            </div>
+
+            <button class="btn btn-primary" id="btnNuevaOt">
+              <i data-lucide="plus"></i>
+              <span>Nueva OT</span>
+            </button>
+          </div>
+
+          <!-- Filtros propios compartidos entre las 4 vistas -->
+          <div class="card ot-filters-bar mb-6">
+            <div class="filter-group">
+              <label class="filter-label" for="filterOtEstado">Estado</label>
+              <select class="select-control" id="filterOtEstado">
+                <option value="todos">Todos los estados</option>
+                <option value="Programada">Programada</option>
+                <option value="En ejecución">En ejecución</option>
+                <option value="En pausa">En pausa</option>
+                <option value="Completada">Completada</option>
+                <option value="Cerrada/Facturada">Cerrada/Facturada</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label class="filter-label" for="filterOtServicio">Tipo de servicio</label>
+              <select class="select-control" id="filterOtServicio">
+                <option value="todos">Todos los servicios</option>
+                <option value="Excavación de pozos">Excavación de pozos</option>
+                <option value="Instalación de equipos">Instalación de equipos</option>
+                <option value="Mantención">Mantención</option>
+                <option value="Reparación">Reparación</option>
+                <option value="Venta de productos">Venta de productos</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label class="filter-label" for="filterOtResponsable">Responsable</label>
+              <select class="select-control" id="filterOtResponsable">
+                <option value="todos">Todos los responsables</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label class="filter-label" for="filterOtRecurso">Recurso asignado</label>
+              <select class="select-control" id="filterOtRecurso">
+                <option value="todos">Todos los recursos</option>
+              </select>
+            </div>
+
+            <div class="filter-group ot-filter-check-wrap">
+              <label class="ot-checkbox-label">
+                <input type="checkbox" id="filterOtAtrasadas" />
+                <span>Solo atrasadas</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- A) VISTA CALENDARIO -->
+          <div id="otViewCalendario">
+            <div class="card cal-card">
+              <div class="cal-toolbar">
+                <div class="cal-nav-group">
+                  <button type="button" class="btn btn-secondary" id="btnCalPrev" aria-label="Anterior">
+                    <i data-lucide="chevron-left"></i>
+                  </button>
+                  <button type="button" class="btn btn-secondary" id="btnCalToday">Hoy</button>
+                  <button type="button" class="btn btn-secondary" id="btnCalNext" aria-label="Siguiente">
+                    <i data-lucide="chevron-right"></i>
+                  </button>
+                  <h3 class="cal-period-label" id="calPeriodLabel"></h3>
+                </div>
+                <div class="view-tabs" id="calModeTabs">
+                  <button type="button" class="tab-btn active" data-cal-mode="mes">Mes</button>
+                  <button type="button" class="tab-btn" data-cal-mode="semana">Semana</button>
+                </div>
+              </div>
+
+              <div class="cal-scroll-wrap">
+                <div id="calGridContainer"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- B) VISTA HISTORIAL -->
+          <div id="otViewHistorial" class="hidden">
+            <div class="card table-card">
+              <div class="table-responsive">
+                <table class="data-table" id="otHistorialTable">
+                  <thead>
+                    <tr>
+                      <th class="sortable-th" data-sort="id">N° OT</th>
+                      <th class="sortable-th" data-sort="fecha">Fecha</th>
+                      <th class="sortable-th" data-sort="cliente">Cliente</th>
+                      <th class="sortable-th" data-sort="tipo">Tipo de servicio</th>
+                      <th class="sortable-th" data-sort="ubicacion">Ubicación</th>
+                      <th class="sortable-th" data-sort="sucursal">Sucursal</th>
+                      <th class="sortable-th" data-sort="responsable">Responsable</th>
+                      <th class="sortable-th" data-sort="estado">Estado</th>
+                      <th class="sortable-th" data-sort="origen">Origen</th>
+                      <th class="sortable-th text-right" data-sort="monto">Monto</th>
+                    </tr>
+                  </thead>
+                  <tbody id="otHistorialBody"></tbody>
+                </table>
+              </div>
+              <div id="otHistorialEmpty" class="empty-state-inline hidden">
+                <i data-lucide="search-x" class="empty-state-icon"></i>
+                <p class="empty-state-title">Sin resultados</p>
+                <p class="empty-state-desc">No se encontraron órdenes de trabajo con los filtros aplicados.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- C) VISTA KANBAN -->
+          <div id="otViewKanban" class="hidden">
+            <div id="otKanbanEmpty" class="card empty-state-inline hidden">
+              <i data-lucide="search-x" class="empty-state-icon"></i>
+              <p class="empty-state-title">Sin resultados</p>
+              <p class="empty-state-desc">No se encontraron órdenes de trabajo con los filtros aplicados.</p>
+            </div>
+            <div id="otKanbanBoard" class="kanban-board ot-kanban-board"></div>
+          </div>
+
+        </section>
+
+<!-- 5. BODEGA / INVENTARIO -->
+        <section id="section-bodega" class="module-section" aria-label="Bodega e Inventario">
+
+          <!-- =================================================
+               VISTA PRINCIPAL DEL MÓDULO BODEGA
+               ================================================= -->
+          <div id="bodegaMainView">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Bodega / Inventario</h2>
+                <p class="section-subtitle">Control de stock por sucursal, kardex, compras, traspasos y reposición.</p>
+              </div>
+            </div>
+
+            <!-- Selector de vistas + acciones contextuales -->
+            <div class="cot-toolbar mb-4">
+              <div class="view-tabs" id="bodViewTabs" role="tablist" aria-label="Vistas de Bodega">
+                <button class="tab-btn active" data-bod-view="stock" role="tab" aria-selected="true">
+                  <i data-lucide="boxes"></i>
+                  <span>Stock</span>
+                </button>
+                <button class="tab-btn" data-bod-view="movimientos" role="tab" aria-selected="false">
+                  <i data-lucide="arrow-left-right"></i>
+                  <span>Movimientos</span>
+                </button>
+                <button class="tab-btn" data-bod-view="compras" role="tab" aria-selected="false">
+                  <i data-lucide="truck"></i>
+                  <span>Compras y proveedores</span>
+                </button>
+                <button class="tab-btn" data-bod-view="reposicion" role="tab" aria-selected="false">
+                  <i data-lucide="alert-circle"></i>
+                  <span>Reposición</span>
+                </button>
+              </div>
+
+              <!-- Botones contextuales según la vista activa -->
+              <div class="bod-context-actions" id="bodContextActions"></div>
+            </div>
+
+            <!-- A) VISTA STOCK -->
+            <div id="bodViewStock">
+              <p class="bod-period-note mb-3">
+                <i data-lucide="info"></i>
+                <span>El selector de periodo no afecta esta vista: el stock refleja la foto actual del inventario.</span>
+              </p>
+
+              <!-- Filtros propios de Stock -->
+              <div class="card bod-filters-3 mb-6">
+                <div class="filter-group">
+                  <label class="filter-label" for="filterBodCategoria">Categoría</label>
+                  <select class="select-control" id="filterBodCategoria">
+                    <option value="todas">Todas las categorías</option>
+                  </select>
+                </div>
+                <div class="filter-group">
+                  <label class="filter-label" for="filterBodEstado">Estado de stock</label>
+                  <select class="select-control" id="filterBodEstado">
+                    <option value="todos">Todos los estados</option>
+                    <option value="OK">OK</option>
+                    <option value="Bajo">Bajo</option>
+                    <option value="Crítico">Crítico</option>
+                    <option value="Sin stock">Sin stock</option>
+                  </select>
+                </div>
+                <div class="filter-group">
+                  <label class="filter-label" for="filterBodProveedor">Proveedor</label>
+                  <select class="select-control" id="filterBodProveedor">
+                    <option value="todos">Todos los proveedores</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="card table-card">
+                <div class="table-responsive">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th style="width: 34px;"></th>
+                        <th>SKU</th>
+                        <th>Producto</th>
+                        <th>Categoría</th>
+                        <th>Bodega</th>
+                        <th class="text-right">Físico</th>
+                        <th class="text-right">Reservado</th>
+                        <th class="text-right">Disponible</th>
+                        <th class="text-right">Mínimo</th>
+                        <th class="text-right">Costo</th>
+                        <th class="text-right">P. Venta</th>
+                        <th>Estado</th>
+                      </tr>
+                    </thead>
+                    <tbody id="bodStockBody"></tbody>
+                  </table>
+                </div>
+                <div id="bodStockEmpty" class="empty-state-inline hidden">
+                  <i data-lucide="search-x" class="empty-state-icon"></i>
+                  <p class="empty-state-title">Sin resultados</p>
+                  <p class="empty-state-desc">No se encontraron productos con los filtros actuales.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- B) VISTA MOVIMIENTOS (KARDEX GENERAL) -->
+            <div id="bodViewMovimientos" class="hidden">
+              <!-- Listado simple de traspasos en tránsito -->
+              <div id="bodTransitoBox" class="card mb-6 hidden"></div>
+
+              <!-- Filtros propios de Movimientos -->
+              <div class="card bod-filters-2 mb-6">
+                <div class="filter-group">
+                  <label class="filter-label" for="filterMovTipo">Tipo de movimiento</label>
+                  <select class="select-control" id="filterMovTipo">
+                    <option value="todos">Todos los tipos</option>
+                    <option value="Entrada por compra">Entrada por compra</option>
+                    <option value="Salida por OT">Salida por OT</option>
+                    <option value="Salida por venta">Salida por venta</option>
+                    <option value="Traspaso">Traspaso (salida y entrada)</option>
+                    <option value="Ajuste">Ajuste</option>
+                    <option value="Devolución">Devolución</option>
+                  </select>
+                </div>
+                <div class="filter-group">
+                  <label class="filter-label" for="filterMovProducto">Producto</label>
+                  <select class="select-control" id="filterMovProducto">
+                    <option value="todos">Todos los productos</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="card table-card">
+                <div class="table-responsive">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Fecha</th>
+                        <th>Tipo</th>
+                        <th>Producto</th>
+                        <th>Bodega</th>
+                        <th class="text-right">Cantidad</th>
+                        <th class="text-right">Saldo</th>
+                        <th>Documento origen</th>
+                        <th>Usuario</th>
+                      </tr>
+                    </thead>
+                    <tbody id="bodMovimientosBody"></tbody>
+                  </table>
+                </div>
+                <div id="bodMovimientosEmpty" class="empty-state-inline hidden">
+                  <p class="empty-state-title">Sin movimientos</p>
+                  <p class="empty-state-desc">No hay movimientos en el periodo y filtros seleccionados.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- C) VISTA COMPRAS Y PROVEEDORES -->
+            <div id="bodViewCompras" class="hidden">
+              <div class="view-tabs mb-4" id="bodComprasSubTabs" role="tablist">
+                <button class="tab-btn active" data-compras-tab="oc" role="tab" aria-selected="true">Órdenes de compra</button>
+                <button class="tab-btn" data-compras-tab="proveedores" role="tab" aria-selected="false">Proveedores</button>
+              </div>
+
+              <!-- Sub-pestaña: Órdenes de compra -->
+              <div id="bodSubTabOc" class="card table-card">
+                <div class="table-responsive">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>N° OC</th>
+                        <th>Proveedor</th>
+                        <th>Bodega destino</th>
+                        <th>Fecha</th>
+                        <th class="text-right">Monto (c/IVA)</th>
+                        <th>Estado</th>
+                      </tr>
+                    </thead>
+                    <tbody id="bodOcBody"></tbody>
+                  </table>
+                </div>
+                <div id="bodOcEmpty" class="empty-state-inline hidden">
+                  <p class="empty-state-desc">No hay órdenes de compra para los filtros seleccionados.</p>
+                </div>
+              </div>
+
+              <!-- Sub-pestaña: Proveedores -->
+              <div id="bodSubTabProveedores" class="card table-card hidden">
+                <div class="table-responsive">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Proveedor</th>
+                        <th>RUT</th>
+                        <th>Contacto</th>
+                        <th>Categorías</th>
+                        <th>Plazo entrega</th>
+                        <th>Condición pago</th>
+                      </tr>
+                    </thead>
+                    <tbody id="bodProveedoresBody"></tbody>
+                  </table>
+                </div>
+                <div id="bodProveedoresEmpty" class="empty-state-inline hidden">
+                  <p class="empty-state-desc">No se encontraron proveedores.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- D) VISTA REPOSICIÓN -->
+            <div id="bodViewReposicion" class="hidden">
+              <div class="card table-card">
+                <div class="table-responsive">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th style="width: 38px;"><input type="checkbox" id="chkRepoAll" aria-label="Seleccionar todos" /></th>
+                        <th>Producto</th>
+                        <th>Bodega</th>
+                        <th class="text-right">Disponible</th>
+                        <th class="text-right">Mínimo</th>
+                        <th>En camino / Alerta</th>
+                        <th class="text-right">Cant. sugerida</th>
+                        <th>Proveedor sugerido</th>
+                        <th class="text-right">Costo estimado</th>
+                      </tr>
+                    </thead>
+                    <tbody id="bodReposicionBody"></tbody>
+                  </table>
+                </div>
+                <div id="bodReposicionEmpty" class="empty-state-inline hidden">
+                  <i data-lucide="check-circle-2" class="empty-state-icon"></i>
+                  <p class="empty-state-title">Stock saludable</p>
+                  <p class="empty-state-desc">No hay productos bajo mínimo ni con reservas faltantes en esta selección.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- =================================================
+               FICHA DE PRODUCTO (REEMPLAZA LA VISTA EN EL MISMO ESPACIO)
+               ================================================= -->
+          <div id="bodegaProductoDetailView" class="hidden">
+            <div class="detail-topbar mb-4">
+              <button class="btn btn-secondary" id="btnVolverBodega">
+                <i data-lucide="arrow-left"></i>
+                <span>Volver a bodega</span>
+              </button>
+            </div>
+            <div id="bodProductoDetailContent"></div>
+          </div>
+
+          <!-- =================================================
+               FICHA DE PROVEEDOR (REEMPLAZA LA VISTA EN EL MISMO ESPACIO)
+               ================================================= -->
+          <div id="bodegaProveedorDetailView" class="hidden">
+            <div class="detail-topbar mb-4">
+              <button class="btn btn-secondary" id="btnVolverProveedores">
+                <i data-lucide="arrow-left"></i>
+                <span>Volver a bodega</span>
+              </button>
+            </div>
+            <div id="bodProveedorDetailContent"></div>
+          </div>
+
+        </section>
+
+        <!-- 8. CONFIGURACIÓN -->
+        <section id="section-configuracion" class="module-section" aria-label="Configuración">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Configuración</h2>
+              <p class="section-subtitle">Parámetros generales, sucursales y permisos de usuarios.</p>
+            </div>
+            <button class="btn btn-primary">
+              <i data-lucide="save"></i>
+              <span>Guardar cambios</span>
+            </button>
+          </div>
+
+          <div class="card empty-state">
+            <i data-lucide="construction" class="empty-state-icon"></i>
+            <p class="empty-state-title">Contenido en desarrollo</p>
+            <p class="empty-state-desc">Este módulo se implementará en las siguientes etapas.</p>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- =====================================================
+       MODAL: NUEVO CLIENTE
+       ===================================================== -->
+  <div class="modal-overlay hidden" id="modalNuevoCliente" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalNuevoClienteTitle">
+    <div class="modal-dialog card">
+      <div class="modal-header">
+        <h3 class="section-title" id="modalNuevoClienteTitle">Nuevo cliente</h3>
+        <button class="btn-icon" id="btnCerrarModalCliente" aria-label="Cerrar modal">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <form id="formNuevoCliente" class="modal-body">
+        <div class="form-grid-2">
+          <div class="filter-group">
+            <label class="filter-label" for="ncNombre">Nombre / Razón social *</label>
+            <input type="text" id="ncNombre" class="input-control" required placeholder="Ej: Agrícola Los Robles SpA" />
+          </div>
+          <div class="filter-group">
+            <label class="filter-label" for="ncRut">RUT *</label>
+            <input type="text" id="ncRut" class="input-control" required placeholder="Ej: 76.543.210-K" />
+          </div>
+          <div class="filter-group">
+            <label class="filter-label" for="ncTipo">Tipo de cliente *</label>
+            <select id="ncTipo" class="select-control" required>
+              <option value="Particular">Particular</option>
+              <option value="Agrícola">Agrícola</option>
+              <option value="Empresa/Industria">Empresa/Industria</option>
+              <option value="Constructora">Constructora</option>
+              <option value="Institución/Comunidad">Institución/Comunidad</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label class="filter-label" for="ncSucursal">Sucursal *</label>
+            <select id="ncSucursal" class="select-control" required>
+              <option value="santiago">Casa Matriz — Santiago</option>
+              <option value="valparaiso">Sucursal Valparaíso</option>
+              <option value="concepcion">Sucursal Concepción</option>
+              <option value="laserena">Sucursal La Serena</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label class="filter-label" for="ncVendedor">Vendedor asignado *</label>
+            <input type="text" id="ncVendedor" class="input-control" required placeholder="Ej: Camila Fuentes" />
+          </div>
+          <div class="filter-group">
+            <label class="filter-label" for="ncTelefono">Teléfono *</label>
+            <input type="tel" id="ncTelefono" class="input-control" required placeholder="Ej: +56 9 8421 3300" />
+          </div>
+          <div class="filter-group">
+            <label class="filter-label" for="ncEmail">Email *</label>
+            <input type="email" id="ncEmail" class="input-control" required placeholder="contacto@empresa.cl" />
+          </div>
+          <div class="filter-group">
+            <label class="filter-label" for="ncComuna">Comuna *</label>
+            <input type="text" id="ncComuna" class="input-control" required placeholder="Ej: Pirque" />
+          </div>
+          <div class="filter-group form-span-2">
+            <label class="filter-label" for="ncDireccion">Dirección *</label>
+            <input type="text" id="ncDireccion" class="input-control" required placeholder="Ej: Camino El Principal Km 4" />
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btnCancelarModalCliente">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar cliente</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================
+       NIVEL 3: PANEL LATERAL DERECHO DE ORDEN DE TRABAJO (OT)
+       ===================================================== -->
+  <div class="drawer-overlay hidden" id="otDrawerOverlay" aria-hidden="true"></div>
+  <aside class="ot-drawer" id="otDrawer" aria-label="Detalle de Orden de Trabajo" aria-hidden="true">
+    <div class="drawer-header">
+      <div class="drawer-title-group" id="otDrawerHeader"></div>
+      <button class="btn-icon" id="btnCloseOtDrawer" aria-label="Cerrar panel de OT">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+
+<div class="drawer-tabs" id="otDrawerTabs" role="tablist">
+      <button class="drawer-tab-btn active" data-drawer-tab="resumen" role="tab" aria-selected="true">Resumen</button>
+      <button class="drawer-tab-btn" data-drawer-tab="ejecucion" role="tab" aria-selected="false">Ejecución</button>
+      <button class="drawer-tab-btn" data-drawer-tab="recursos-materiales" role="tab" aria-selected="false">Recursos y Materiales</button>
+      <button class="drawer-tab-btn" data-drawer-tab="cierre" role="tab" aria-selected="false">Cierre</button>
+      <button class="drawer-tab-btn" data-drawer-tab="facturacion" role="tab" aria-selected="false">Facturación</button>
+    </div>
+
+    <div class="drawer-body" id="otDrawerBody"></div>
+  </aside>
+
+  <!-- Librería de íconos Lucide (CDN) -->
+   <!-- =====================================================
+       MODALES DE ÓRDENES DE TRABAJO
+       ===================================================== -->
+  <!-- Modal grande: + Nueva OT (Directa) -->
+  <div class="modal-overlay hidden" id="modalNuevaOt" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-lg card">
+      <div class="modal-header">
+        <h3 class="section-title">Nueva Orden de Trabajo (Directa)</h3>
+        <button class="btn-icon" id="btnCerrarModalNuevaOt" aria-label="Cerrar">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <form id="formNuevaOt" class="modal-body">
+        <div class="form-grid-3">
+          <div class="filter-group form-span-2">
+            <label class="filter-label" for="notClienteSelect">Cliente *</label>
+            <div class="cliente-picker-row">
+              <input type="search" id="notClienteSearch" class="input-control" placeholder="Buscar cliente por nombre o RUT..." />
+              <select id="notClienteSelect" class="select-control" required></select>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label" for="notPrioridad">Prioridad *</label>
+            <select id="notPrioridad" class="select-control" required>
+              <option value="Normal">Normal</option>
+              <option value="Urgente">Urgente</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label" for="notUbicacionSelect">Ubicación *</label>
+            <select id="notUbicacionSelect" class="select-control" required></select>
+          </div>
+
+          <div class="filter-group hidden" id="notUbicacionNuevaWrap">
+            <label class="filter-label" for="notUbicacionNueva">Nueva ubicación *</label>
+            <input type="text" id="notUbicacionNueva" class="input-control" placeholder="Ej: Pozo Norte Sector 2" />
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label" for="notEquipo">Equipo *</label>
+            <input type="text" id="notEquipo" class="input-control" required placeholder="Ej: Bomba sumergible 7.5 HP" />
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label" for="notTipoServicio">Tipo de servicio *</label>
+            <select id="notTipoServicio" class="select-control" required>
+              <option value="Excavación de pozos">Excavación de pozos</option>
+              <option value="Instalación de equipos">Instalación de equipos</option>
+              <option value="Mantención">Mantención</option>
+              <option value="Reparación">Reparación</option>
+              <option value="Venta de productos">Venta de productos</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label" for="notSucursal">Sucursal *</label>
+            <select id="notSucursal" class="select-control" required>
+              <option value="santiago">Casa Matriz — Santiago</option>
+              <option value="valparaiso">Sucursal Valparaíso</option>
+              <option value="concepcion">Sucursal Concepción</option>
+              <option value="laserena">Sucursal La Serena</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label" for="notResponsable">Responsable *</label>
+            <select id="notResponsable" class="select-control" required></select>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label" for="notFechaInicio">Fecha inicio *</label>
+            <input type="date" id="notFechaInicio" class="input-control" required />
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label" for="notFechaTermino">Fecha término *</label>
+            <input type="date" id="notFechaTermino" class="input-control" required />
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label" for="notMonto">Monto estimado (CLP)</label>
+            <input type="number" id="notMonto" class="input-control" min="0" step="10000" value="350000" />
+          </div>
+
+          <div class="filter-group form-span-3">
+            <label class="filter-label" for="notDescripcion">Descripción del trabajo *</label>
+            <textarea id="notDescripcion" class="textarea-control" rows="2" required placeholder="Detalla el alcance operativo o emergencia a atender..."></textarea>
+          </div>
+
+          <div class="filter-group form-span-3">
+            <label class="filter-label">Recursos asignados (se validarán conflictos al guardar)</label>
+            <div id="notRecursosChecklist" class="recursos-picker-grid"></div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btnCancelarNuevaOt">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Crear OT</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Conflicto de asignación / agenda -->
+  <div class="modal-overlay hidden" id="modalOtConflicto" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-sm card">
+      <div class="modal-header">
+        <h3 class="section-title" style="color: var(--color-danger);">Conflicto de recursos</h3>
+        <button class="btn-icon" id="btnCerrarModalConflicto" aria-label="Cerrar">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <ul id="otConflictoList" class="conflict-detail-list"></ul>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btnConflictoCancelar">Cancelar</button>
+          <button type="button" class="btn btn-danger" id="btnConflictoForzar">Asignar de todos modos</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Motivo de pausa (obligatorio) -->
+  <div class="modal-overlay hidden" id="modalOtPausa" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-sm card">
+      <div class="modal-header">
+        <h3 class="section-title">Pausar Orden de Trabajo</h3>
+        <button class="btn-icon" id="btnCerrarModalPausa" aria-label="Cerrar">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <form id="formOtPausa" class="modal-body">
+        <div class="filter-group">
+          <label class="filter-label" for="inputMotivoPausa">Motivo de la pausa *</label>
+          <textarea id="inputMotivoPausa" class="textarea-control" rows="3" required placeholder="Ej: Espera de repuesto importado, lluvia intensa en terreno, falta de permiso de acceso..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btnCancelarPausa">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Confirmar pausa</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Advertencia de checklist incompleto al completar OT -->
+  <div class="modal-overlay hidden" id="modalOtChecklistWarn" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-sm card">
+      <div class="modal-header">
+        <h3 class="section-title">Checklist incompleto</h3>
+        <button class="btn-icon" id="btnCerrarModalChecklist" aria-label="Cerrar">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p id="otChecklistWarnMsg" style="margin-bottom: var(--space-4); color: var(--text-secondary);"></p>
+        <div class="modal-footer" style="margin-top:0; border-top:none; padding-top:0;">
+          <button type="button" class="btn btn-secondary" id="btnChecklistCancelar">Cancelar</button>
+          <button type="button" class="btn btn-primary" id="btnChecklistContinuar">Completar igual</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<!-- =====================================================
+       MODALES DE COTIZACIONES / PROYECTOS
+       ===================================================== -->
+  <!-- Modal: Motivo de rechazo (obligatorio) -->
+  <div class="modal-overlay hidden" id="modalCotRechazo" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-sm card">
+      <div class="modal-header">
+        <h3 class="section-title">Rechazar documento</h3>
+        <button class="btn-icon" id="btnCerrarModalRechazo" aria-label="Cerrar">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <form id="formCotRechazo" class="modal-body">
+        <div class="filter-group">
+          <label class="filter-label" for="inputMotivoRechazo">Motivo del rechazo *</label>
+          <textarea id="inputMotivoRechazo" class="textarea-control" rows="3" required placeholder="Ej: Precio fuera de presupuesto, postergación del proyecto..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btnCancelarRechazo">Cancelar</button>
+          <button type="submit" class="btn btn-danger">Confirmar rechazo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Documento aprobado -> Convertir en OT -->
+  <div class="modal-overlay hidden" id="modalCotAprobada" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-sm card">
+      <div class="modal-header">
+        <h3 class="section-title">Documento aprobado</h3>
+        <button class="btn-icon" id="btnCerrarModalAprobada" aria-label="Cerrar">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p id="modalAprobadaTexto" style="margin-bottom: var(--space-4); color: var(--text-secondary);"></p>
+        <div class="modal-footer" style="margin-top:0; border-top:none; padding-top:0;">
+          <button type="button" class="btn btn-secondary" id="btnAprobadaDespues">Hacerlo después</button>
+          <button type="button" class="btn btn-accent" id="btnAprobadaConvertir">Convertir en OT ahora</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Extender vigencia (para aprobar una vencida) -->
+  <div class="modal-overlay hidden" id="modalExtenderVigencia" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-sm card">
+      <div class="modal-header">
+        <h3 class="section-title">Extender vigencia</h3>
+        <button class="btn-icon" id="btnCerrarModalVigencia" aria-label="Cerrar">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <form id="formExtenderVigencia" class="modal-body">
+        <p style="margin-bottom: var(--space-3); color: var(--text-secondary); font-size: 13px;">
+          Esta cotización está vencida. Para aprobarla, define los nuevos días de vigencia a partir de hoy.
+        </p>
+        <div class="filter-group">
+          <label class="filter-label" for="inputDiasExtension">Extender vigencia (días) *</label>
+          <input type="number" id="inputDiasExtension" class="input-control" min="1" max="180" value="15" required />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btnCancelarVigencia">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Extender y aprobar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+<!-- =====================================================
+       MODALES DE BODEGA / INVENTARIO
+       ===================================================== -->
+  <!-- Modal: Nuevo producto -->
+  <div class="modal-overlay hidden" id="modalNuevoProducto" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-dialog card">
+      <div class="modal-header">
+        <h3 class="section-title">Nuevo producto</h3>
+        <button class="btn-icon" data-close-modal="modalNuevoProducto" aria-label="Cerrar"><i data-lucide="x"></i></button>
+      </div>
+      <form id="formNuevoProducto" class="modal-body">
+        <div class="form-grid-2">
+          <div class="filter-group">
+            <label class="filter-label" for="npSku">SKU *</label>
+            <input type="text" id="npSku" class="input-control" required placeholder="Ej: PROD-46" />
+          </div>
+          <div class="filter-group">
+            <label class="filter-label" for="npCategoria">Categoría *</label>
+            <select id="npCategoria" class="select-control" required>
+              <option value="Bombas">Bombas</option>
+              <option value="Estanques y acumuladores">Estanques y acumuladores</option>
+              <option value="Cañerías y fittings">Cañerías y fittings</option>
+              <option value="Tableros y eléctrico">Tableros y eléctrico</option>
+              <option value="Filtros y tratamiento">Filtros y tratamiento</option>
+              <option value="Tuberías de ademe/entubado">Tuberías de ademe/entubado</option>
+              <option value="Válvulas">Válvulas</option>
+              <option value="Cables sumergibles">Cables sumergibles</option>
+              <option value="Consumibles de perforación">Consumibles de perforación</option>
+            </select>
+          </div>
+          <div class="filter-group form-span-2">
+            <label class="filter-label" for="npNombre">Nombre del producto *</label>
+            <input type="text" id="npNombre" class="input-control" required placeholder="Ej: Válvula de pie bronce 3 pulgadas" />
+          </div>
+          <div class="filter-group">
+            <label class="filter-label" for="npUnidad">Unidad de medida *</label>
+            <select id="npUnidad" class="select-control" required>
+              <option value="un">Unidad (un)</option>
+              <option value="m">Metro (m)</option>
+              <option value="kg">Kilogramo (kg)</option>
+              <option value="saco">Saco (saco)</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label class="filter-label" for="npProveedor">Proveedor principal *</label>
+            <select id="npProveedor" class="select-control" required></select>
+          </div>
+          <div class="filter-group">
+            <label class="filter-label" for="npCosto">Costo neto (CLP) *</label>
+            <input type="number" id="npCosto" class="input-control" min="0" step="100" required />
+          </div>
+          <div class="filter-group">
+            <label class="filter-label" for="npPrecio">Precio de venta (CLP) *</label>
+            <input type="number" id="npPrecio" class="input-control" min="0" step="100" required />
+          </div>
+          <div class="filter-group">
+            <label class="filter-label" for="npMinimo">Stock mínimo por bodega *</label>
+            <input type="number" id="npMinimo" class="input-control" min="1" value="5" required />
+          </div>
+          <div class="filter-group">
+            <label class="filter-label" for="npStockInicial">Stock inicial (bodega activa / Santiago)</label>
+            <input type="number" id="npStockInicial" class="input-control" min="0" value="0" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="modalNuevoProducto">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar producto</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Ajuste de inventario -->
+  <div class="modal-overlay hidden" id="modalAjusteStock" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-sm card">
+      <div class="modal-header">
+        <h3 class="section-title">Ajuste de inventario</h3>
+        <button class="btn-icon" data-close-modal="modalAjusteStock" aria-label="Cerrar"><i data-lucide="x"></i></button>
+      </div>
+      <form id="formAjusteStock" class="modal-body">
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="filter-group">
+            <label class="filter-label" for="ajProducto">Producto *</label>
+            <select id="ajProducto" class="select-control" required></select>
+          </div>
+          <div class="filter-group">
+            <label class="filter-label" for="ajBodega">Bodega *</label>
+            <select id="ajBodega" class="select-control" required>
+              <option value="santiago">Casa Matriz — Santiago</option>
+              <option value="valparaiso">Sucursal Valparaíso</option>
+              <option value="concepcion">Sucursal Concepción</option>
+              <option value="laserena">Sucursal La Serena</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label class="filter-label" for="ajCantidad">Cantidad (+ suma / - resta) *</label>
+            <input type="number" id="ajCantidad" class="input-control" required placeholder="Ej: -2 o +5" />
+          </div>
+          <div class="filter-group">
+            <label class="filter-label" for="ajMotivo">Motivo *</label>
+            <select id="ajMotivo" class="select-control" required>
+              <option value="Merma">Merma</option>
+              <option value="Error de conteo">Error de conteo</option>
+              <option value="Daño">Daño</option>
+              <option value="Otro">Otro</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label class="filter-label" for="ajObs">Observación</label>
+            <input type="text" id="ajObs" class="input-control" placeholder="Detalle breve del ajuste..." />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="modalAjusteStock">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Registrar ajuste</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Nuevo traspaso entre sucursales -->
+  <div class="modal-overlay hidden" id="modalNuevoTraspaso" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-lg card">
+      <div class="modal-header">
+        <h3 class="section-title">Nuevo traspaso entre bodegas</h3>
+        <button class="btn-icon" data-close-modal="modalNuevoTraspaso" aria-label="Cerrar"><i data-lucide="x"></i></button>
+      </div>
+      <form id="formNuevoTraspaso" class="modal-body">
+        <div class="form-grid-2 mb-4">
+          <div class="filter-group">
+            <label class="filter-label" for="trOrigen">Bodega origen *</label>
+            <select id="trOrigen" class="select-control" required>
+              <option value="santiago">Casa Matriz — Santiago</option>
+              <option value="valparaiso">Sucursal Valparaíso</option>
+              <option value="concepcion">Sucursal Concepción</option>
+              <option value="laserena">Sucursal La Serena</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label class="filter-label" for="trDestino">Bodega destino *</label>
+            <select id="trDestino" class="select-control" required>
+              <option value="valparaiso">Sucursal Valparaíso</option>
+              <option value="santiago">Casa Matriz — Santiago</option>
+              <option value="concepcion">Sucursal Concepción</option>
+              <option value="laserena">Sucursal La Serena</option>
+            </select>
+          </div>
+          <div class="filter-group form-span-2">
+            <label class="filter-label" for="trMotivo">Motivo / Observación *</label>
+            <input type="text" id="trMotivo" class="input-control" required placeholder="Ej: Reposición urgente para proyecto de excavación" />
+          </div>
+        </div>
+
+        <div class="label-action-row mb-3">
+          <span class="filter-label">Productos a traspasar (validado contra disponible de origen)</span>
+          <button type="button" class="btn btn-secondary" id="btnAddTraspasoLine">+ Agregar línea</button>
+        </div>
+        <div id="traspasoLinesWrap" style="display:flex; flex-direction:column; gap:8px;"></div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="modalNuevoTraspaso">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Despachar traspaso</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal grande: Nueva orden de compra -->
+  <div class="modal-overlay hidden" id="modalNuevaOc" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-lg card">
+      <div class="modal-header">
+        <h3 class="section-title">Nueva orden de compra</h3>
+        <button class="btn-icon" data-close-modal="modalNuevaOc" aria-label="Cerrar"><i data-lucide="x"></i></button>
+      </div>
+      <form id="formNuevaOc" class="modal-body">
+        <div class="form-grid-3 mb-4">
+          <div class="filter-group">
+            <label class="filter-label" for="ocProveedor">Proveedor *</label>
+            <select id="ocProveedor" class="select-control" required></select>
+          </div>
+          <div class="filter-group">
+            <label class="filter-label" for="ocBodega">Bodega destino *</label>
+            <select id="ocBodega" class="select-control" required>
+              <option value="santiago">Casa Matriz — Santiago</option>
+              <option value="valparaiso">Sucursal Valparaíso</option>
+              <option value="concepcion">Sucursal Concepción</option>
+              <option value="laserena">Sucursal La Serena</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label class="filter-label" for="ocEstadoInicial">Estado inicial *</label>
+            <select id="ocEstadoInicial" class="select-control" required>
+              <option value="Borrador">Borrador</option>
+              <option value="Enviada">Enviada</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="label-action-row mb-3">
+          <span class="filter-label">Ítems de la orden de compra</span>
+          <button type="button" class="btn btn-secondary" id="btnAddOcLine">+ Agregar producto</button>
+        </div>
+        <div id="ocLinesWrap" style="display:flex; flex-direction:column; gap:8px;"></div>
+        <div class="cot-totals-box" id="ocTotalsBox"></div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="modalNuevaOc">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar orden de compra</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Detalle y Recepción de Orden de Compra -->
+  <div class="modal-overlay hidden" id="modalDetalleOc" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-lg card">
+      <div class="modal-header">
+        <h3 class="section-title" id="modalDetalleOcTitle">Detalle Orden de Compra</h3>
+        <button class="btn-icon" data-close-modal="modalDetalleOc" aria-label="Cerrar"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body" id="modalDetalleOcBody"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Nuevo proveedor -->
+  <div class="modal-overlay hidden" id="modalNuevoProveedor" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-dialog card">
+      <div class="modal-header">
+        <h3 class="section-title">Nuevo proveedor</h3>
+        <button class="btn-icon" data-close-modal="modalNuevoProveedor" aria-label="Cerrar"><i data-lucide="x"></i></button>
+      </div>
+      <form id="formNuevoProveedor" class="modal-body">
+        <div class="form-grid-2">
+          <div class="filter-group">
+            <label class="filter-label" for="prvNombre">Nombre / Razón social *</label>
+            <input type="text" id="prvNombre" class="input-control" required />
+          </div>
+          <div class="filter-group">
+            <label class="filter-label" for="prvRut">RUT *</label>
+            <input type="text" id="prvRut" class="input-control" required placeholder="76.123.456-7" />
+          </div>
+          <div class="filter-group">
+            <label class="filter-label" for="prvContacto">Teléfono / Email *</label>
+            <input type="text" id="prvContacto" class="input-control" required placeholder="+56 2 2450 1100 · ventas@..." />
+          </div>
+          <div class="filter-group">
+            <label class="filter-label" for="prvCategorias">Categorías *</label>
+            <input type="text" id="prvCategorias" class="input-control" required placeholder="Ej: Bombas, Válvulas" />
+          </div>
+          <div class="filter-group">
+            <label class="filter-label" for="prvPlazo">Plazo de entrega *</label>
+            <input type="text" id="prvPlazo" class="input-control" required placeholder="Ej: 3 días hábiles" />
+          </div>
+          <div class="filter-group">
+            <label class="filter-label" for="prvPago">Condición de pago *</label>
+            <input type="text" id="prvPago" class="input-control" required placeholder="Ej: 30 días factura" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="modalNuevoProveedor">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar proveedor</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Aviso de stock insuficiente al registrar consumo en OT -->
+  <div class="modal-overlay hidden" id="modalStockInsuficiente" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-sm card">
+      <div class="modal-header">
+        <h3 class="section-title" style="color:var(--color-danger);">Stock insuficiente</h3>
+        <button class="btn-icon" data-close-modal="modalStockInsuficiente" aria-label="Cerrar"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-bottom:10px; color:var(--text-secondary);">Los siguientes ítems superan el stock disponible en la bodega de la sucursal:</p>
+        <ul id="stockInsuficienteList" class="conflict-detail-list"></ul>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="modalStockInsuficiente">Cancelar</button>
+          <button type="button" class="btn btn-danger" id="btnForzarConsumoStock">Registrar de todas formas</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Aviso flotante (confirmaciones y alertas rápidas) -->
+  <div id="appToast" class="app-toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Librerías externas (Lucide + Chart.js) -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Lógica de aplicación -->
+  <script src="app.js"></script>
+</body>
+</html>

@@ -143,7 +143,7 @@ const LoginRoutes = (() => {
         try {
             const result = await LoginService.authenticateUser(email, password);
             LoginService.saveEmailPreference(state.rememberMe, email);
-            showToast('success', `¡Bienvenido, ${result.user.displayName}! Serás redirigido al dashboard...`);
+            showToast('success', `¡Bienvenido, ${result.user.displayName}! Serás redirigido al panel...`);
             setTimeout(() => showToast('info', 'Redirigiendo al panel de control...'), 1500);
         } catch (error) {
             showToast('error', error.message || 'Error al iniciar sesión');

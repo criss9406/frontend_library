@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Calendario de Servicios</title>
+    <!-- Font Awesome (opcional, para iconos) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <style>
+        /* RESET & GLOBAL */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+
+        body {
+            background: #f4f7fc;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        .app {
+            max-width: 1400px;
+            width: 100%;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 20px 60px rgba(0, 20, 40, 0.08);
+            padding: 24px 28px 32px;
+            transition: all 0.2s;
+        }
+
+        /* HEADER */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            font-weight: 600;
+            color: #0b1a33;
+            letter-spacing: -0.3px;
+        }
+
+        .header h1 i {
+            color: #2a7de1;
+            margin-right: 10px;
+        }
+
+        .nav-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #f0f4fe;
+            padding: 6px 14px 6px 18px;
+            border-radius: 40px;
+        }
+
+        .nav-controls button {
+            background: transparent;
+            border: none;
+            font-size: 18px;
+            color: #1f3a6b;
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 30px;
+            transition: background 0.15s;
+        }
+
+        .nav-controls button:hover {
+            background: #d9e4fa;
+        }
+
+        .nav-controls .month-label {
+            font-weight: 600;
+            font-size: 18px;
+            min-width: 150px;
+            text-align: center;
+            color: #0b1a33;
+        }
+
+        .btn-add {
+            background: #2a7de1;
+            border: none;
+            color: white;
+            padding: 10px 22px;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+            box-shadow: 0 4px 12px rgba(42, 125, 225, 0.25);
+        }
+
+        .btn-add:hover {
+            background: #1b66c9;
+        }
+
+        /* LEYENDA / FILTROS RÁPIDOS */
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px 28px;
+            margin-bottom: 24px;
+            padding: 10px 0 4px;
+            border-bottom: 1px solid #e9eef5;
+            font-size: 14px;
+            color: #1f3a6b;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-badge {
+            display: inline-block;
+            padding: 2px 12px;
+            border-radius: 40px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #eef3fa;
+            color: #1f3a6b;
+        }
+
+        .legend-badge.confirmed {
+            background: #d2f0d7;
+            color: #0f6e3a;
+        }
+
+        .legend-badge.pending {
+            background: #fee9d1;
+            color: #a45c1a;
+        }
+
+        /* CALENDARIO GRID */
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .day-header {
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #5e6f8d;
+            padding: 8px 4px 12px;
+            text-align: center;
+        }
+
+        .day-cell {
+            background: #fafcff;
+            border-radius: 18px;
+            min-height: 130px;
+            padding: 8px 6px 6px;
+            transition: background 0.1s;
+            border: 1px solid transparent;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .day-cell.other-month {
+            background: #f8fafd;
+            opacity: 0.5;
+        }
+
+        .day-cell.today {
+            border-color: #2a7de1;
+            background: #f2f8ff;
+        }
+
+        .day-number {
+            font-weight: 500;
+            font-size: 15px;
+            color: #0b1a33;
+            padding: 0 0 6px 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .day-number .event-count {
+            font-size: 11px;
+            font-weight: 400;
+            background: #e9eef5;
+            border-radius: 40px;
+            padding: 0 10px;
+            color: #1f3a6b;
+        }
+
+        /* TARJETAS DENTRO DEL DÍA */
+        .event-card {
+            background: white;
+            border-radius: 14px;
+            padding: 8px 10px;
+            margin-bottom: 6px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02), 0 1px 3px rgba(0, 0, 0, 0.04);
+            border-left: 4px solid #2a7de1;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.15s;
+            font-size: 12px;
+            line-height: 1.4;
+            flex-shrink: 0;
+        }
+
+        .event-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 20, 40, 0.06);
+        }
+
+        .event-card .title {
+            font-weight: 600;
+            color: #0b1a33;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2px;
+        }
+
+        .event-card .title .badge-confirm {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 1px 10px;
+            border-radius: 40px;
+            background: #eef3fa;
+            color: #1f3a6b;
+            letter-spacing: 0.3px;
+        }
+
+        .event-card .title .badge-confirm.confirmed {
+            background: #d2f0d7;
+            color: #0f6e3a;
+        }
+
+        .event-card .meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px 10px;
+            color: #3f5473;
+            margin-top: 3px;
+        }
+
+        .event-card .meta i {
+            width: 14px;
+            color: #6a7fa0;
+            font-size: 11px;
+        }
+
+        .event-card .meta span {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .event-card .workers {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 3px 6px;
+            margin-top: 4px;
+        }
+
+        .event-card .workers .worker-tag {
+            background: #eef3fa;
+            padding: 0 8px;
+            border-radius: 40px;
+            font-size: 10px;
+            color: #1f3a6b;
+        }
+
+        .event-card .budget {
+            font-weight: 500;
+            color: #0f2b4f;
+        }
+
+        .more-indicator {
+            font-size: 11px;
+            color: #2a7de1;
+            font-weight: 500;
+            text-align: center;
+            padding: 2px 0 4px;
+            cursor: pointer;
+        }
+
+        /* VACÍO */
+        .empty-day {
+            color: #a0b3cc;
+            font-size: 12px;
+            text-align: center;
+            padding: 12px 0;
+            font-style: italic;
+        }
+
+        /* MODAL DETALLE */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 10, 30, 0.45);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 32px;
+            max-width: 780px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 32px 36px 28px;
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.15);
+            animation: modalIn 0.2s ease;
+        }
+
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: scale(0.97) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 24px;
+            gap: 16px;
+        }
+
+        .modal-header h2 {
+            font-size: 22px;
+            font-weight: 600;
+            color: #0b1a33;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 28px;
+            color: #6a7fa0;
+            cursor: pointer;
+            padding: 0 6px;
+            transition: color 0.15s;
+        }
+
+        .modal-close:hover {
+            color: #0b1a33;
+        }
+
+        .modal-body {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px 20px;
+        }
+
+        .form-group {
+            flex: 1 1 200px;
+            min-width: 160px;
+        }
+
+        .form-group.full {
+            flex: 1 1 100%;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            font-size: 13px;
+            color: #1f3a6b;
+            margin-bottom: 4px;
+            letter-spacing: 0.2px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #d9e2ef;
+            border-radius: 16px;
+            font-size: 14px;
+            background: #fafcff;
+            transition: border 0.15s, box-shadow 0.15s;
+            outline: none;
+            color: #0b1a33;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #2a7de1;
+            box-shadow: 0 0 0 3px rgba(42, 125, 225, 0.12);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 70px;
+        }
+
+        .form-group .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-top: 8px;
+        }
+
+        .form-group .checkbox-group input {
+            width: 20px;
+            height: 20px;
+            accent-color: #2a7de1;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid #e9eef5;
+            flex-wrap: wrap;
+        }
+
+        .modal-actions button {
+            padding: 10px 28px;
+            border-radius: 40px;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: background 0.15s, box-shadow 0.15s;
+            font-size: 14px;
+        }
+
+        .btn-save {
+            background: #2a7de1;
+            color: white;
+            box-shadow: 0 4px 12px rgba(42, 125, 225, 0.2);
+        }
+
+        .btn-save:hover {
+            background: #1b66c9;
+        }
+
+        .btn-delete {
+            background: #fee9e9;
+            color: #b33a3a;
+        }
+
+        .btn-delete:hover {
+            background: #fdd5d5;
+        }
+
+        .btn-cancel {
+            background: #eef3fa;
+            color: #1f3a6b;
+        }
+
+        .btn-cancel:hover {
+            background: #e2e9f2;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 800px) {
+            .app {
+                padding: 16px;
+            }
+            .day-cell {
+                min-height: 100px;
+                padding: 6px 4px;
+            }
+            .event-card {
+                font-size: 11px;
+                padding: 6px 8px;
+            }
+            .event-card .title {
+                font-size: 12px;
+            }
+            .modal {
+                padding: 24px 18px;
+            }
+            .header h1 {
+                font-size: 20px;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .calendar-grid {
+                gap: 4px;
+            }
+            .day-cell {
+                min-height: 80px;
+                border-radius: 12px;
+            }
+            .day-number {
+                font-size: 13px;
+            }
+            .event-card .meta {
+                gap: 2px 6px;
+            }
+            .event-card .meta i {
+                display: none;
+            }
+            .nav-controls .month-label {
+                min-width: 100px;
+                font-size: 15px;
+            }
+        }
+
+        /* scrollbar */
+        .modal::-webkit-scrollbar {
+            width: 6px;
+        }
+        .modal::-webkit-scrollbar-track {
+            background: #f0f4fe;
+            border-radius: 10px;
+        }
+        .modal::-webkit-scrollbar-thumb {
+            background: #cbd8ea;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app" id="app">
+        <!-- HEADER -->
+        <div class="header">
+            <h1><i class="fas fa-calendar-alt"></i> Servicios</h1>
+            <div class="nav-controls">
+                <button id="prevMonth"><i class="fas fa-chevron-left"></i></button>
+                <span class="month-label" id="monthLabel">Enero 2026</span>
+                <button id="nextMonth"><i class="fas fa-chevron-right"></i></button>
+            </div>
+            <button class="btn-add" id="btnAddEvent"><i class="fas fa-plus"></i> Nuevo</button>
+        </div>
+
+        <!-- LEYENDA -->
+        <div class="legend">
+            <span class="legend-item"><span class="legend-badge confirmed">Confirmado</span> Presupuesto aprobado</span>
+            <span class="legend-item"><span class="legend-badge pending">Pendiente</span> Sin confirmar</span>
+            <span class="legend-item"><i class="fas fa-user" style="color:#2a7de1;"></i> Trabajador asignado</span>
+            <span class="legend-item"><i class="fas fa-truck" style="color:#2a7de1;"></i> Vehículo</span>
+        </div>
+
+        <!-- CALENDARIO -->
+        <div class="calendar-grid" id="calendarGrid">
+            <!-- Los días se generan con JS -->
+        </div>
+    </div>
+
+    <!-- MODAL DETALLE -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="modalTitle">Detalle del servicio</h2>
+                <button class="modal-close" id="modalClose"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Campos del formulario -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editTitle">Trabajo / Servicio</label>
+                        <input type="text" id="editTitle" placeholder="Ej. Instalación eléctrica" />
+                    </div>
+                    <div class="form-group">
+                        <label for="editDate">Fecha</label>
+                        <input type="date" id="editDate" />
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editWorkers">Trabajadores (separados por coma)</label>
+                        <input type="text" id="editWorkers" placeholder="Ana, Luis, Carlos" />
+                    </div>
+                    <div class="form-group">
+                        <label for="editVehicle">Vehículo</label>
+                        <input type="text" id="editVehicle" placeholder="Furgoneta A-123" />
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editMotivo">Motivo de visita</label>
+                        <input type="text" id="editMotivo" placeholder="Mantenimiento preventivo" />
+                    </div>
+                    <div class="form-group">
+                        <label for="editBudget">Presupuesto (€)</label>
+                        <input type="number" id="editBudget" placeholder="350" step="0.01" />
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group full">
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="editConfirmed" />
+                            <label for="editConfirmed" style="margin:0;font-weight:500;">Presupuesto confirmado</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group full">
+                        <label for="editNotes">Notas adicionales</label>
+                        <textarea id="editNotes" placeholder="Información extra, observaciones..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn-cancel" id="btnCancel">Cancelar</button>
+                    <button class="btn-delete" id="btnDelete"><i class="fas fa-trash-alt"></i> Eliminar</button>
+                    <button class="btn-save" id="btnSave"><i class="fas fa-save"></i> Guardar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            'use strict';
+
+            // ---------- DATOS DE EJEMPLO ----------
+            let events = [{
+                id: 1,
+                title: 'Instalación eléctrica',
+                date: '2026-08-12',
+                workers: ['Ana', 'Luis'],
+                vehicle: 'Furgoneta A-123',
+                motivo: 'Revisión de cuadro',
+                budget: 450,
+                confirmed: true,
+                notes: 'Llevar cableado extra.'
+            }, {
+                id: 2,
+                title: 'Mantenimiento HVAC',
+                date: '2026-08-12',
+                workers: ['Carlos', 'Marta'],
+                vehicle: 'Camión B-456',
+                motivo: 'Filtros y revisión',
+                budget: 280,
+                confirmed: false,
+                notes: 'Coordinar con recepción.'
+            }, {
+                id: 3,
+                title: 'Reparación de fugas',
+                date: '2026-08-15',
+                workers: ['Jorge'],
+                vehicle: 'Moto C-789',
+                motivo: 'Fuga en baño',
+                budget: 120,
+                confirmed: true,
+                notes: 'Repuesto de juntas.'
+            }, {
+                id: 4,
+                title: 'Pruebas de incendio',
+                date: '2026-08-18',
+                workers: ['Laura', 'Pedro', 'Sofía'],
+                vehicle: 'Furgoneta D-012',
+                motivo: 'Simulacro',
+                budget: 0,
+                confirmed: false,
+                notes: 'Equipo de protección.'
+            }, {
+                id: 5,
+                title: 'Mantenimiento de ascensores',
+                date: '2026-08-21',
+                workers: ['Raúl'],
+                vehicle: 'Camión E-345',
+                motivo: 'Inspección anual',
+                budget: 620,
+                confirmed: true,
+                notes: 'Acceso a cuarto de máquinas.'
+            }, {
+                id: 6,
+                title: 'Limpieza de conductos',
+                date: '2026-08-25',
+                workers: ['Ana', 'Marta'],
+                vehicle: 'Furgoneta F-678',
+                motivo: 'Limpieza profunda',
+                budget: 390,
+                confirmed: false,
+                notes: 'Confirmar disponibilidad.'
+            }];
+
+            let nextId = 7;
+
+            // Estado de la vista
+            let currentYear = 2026;
+            let currentMonth = 7; // 0-index (agosto)
+            let editingEventId = null; // null = nuevo
+
+            // DOM refs
+            const grid = document.getElementById('calendarGrid');
+            const monthLabel = document.getElementById('monthLabel');
+            const prevBtn = document.getElementById('prevMonth');
+            const nextBtn = document.getElementById('nextMonth');
+            const addBtn = document.getElementById('btnAddEvent');
+
+            // Modal
+            const overlay = document.getElementById('modalOverlay');
+            const modalClose = document.getElementById('modalClose');
+            const btnCancel = document.getElementById('btnCancel');
+            const btnSave = document.getElementById('btnSave');
+            const btnDelete = document.getElementById('btnDelete');
+            const modalTitle = document.getElementById('modalTitle');
+
+            // Campos
+            const editTitle = document.getElementById('editTitle');
+            const editDate = document.getElementById('editDate');
+            const editWorkers = document.getElementById('editWorkers');
+            const editVehicle = document.getElementById('editVehicle');
+            const editMotivo = document.getElementById('editMotivo');
+            const editBudget = document.getElementById('editBudget');
+            const editConfirmed = document.getElementById('editConfirmed');
+            const editNotes = document.getElementById('editNotes');
+
+            // ---------- FUNCIONES AUXILIARES ----------
+            function formatDate(dateStr) {
+                const d = new Date(dateStr + 'T00:00:00');
+                return d.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            }
+
+            function getEventsForDate(dateStr) {
+                return events.filter(e => e.date === dateStr);
+            }
+
+            function getMonthName(monthIndex) {
+                const names = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre',
+                    'Noviembre', 'Diciembre'
+                ];
+                return names[monthIndex];
+            }
+
+            // ---------- RENDER CALENDARIO ----------
+            function renderCalendar(year, month) {
+                const firstDay = new Date(year, month, 1).getDay(); // 0=domingo
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+                const daysInPrevMonth = new Date(year, month, 0).getDate();
+
+                // Ajuste para que la semana empiece en lunes (restar 1)
+                let startOffset = (firstDay === 0) ? 6 : firstDay - 1;
+
+                const today = new Date();
+                const todayStr = today.getFullYear() + '-' +
+                    String(today.getMonth() + 1).padStart(2, '0') + '-' +
+                    String(today.getDate()).padStart(2, '0');
+
+                monthLabel.textContent = getMonthName(month) + ' ' + year;
+
+                let html = '';
+                // Cabeceras de días (Lun a Dom)
+                const dayNames = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+                for (let d of dayNames) {
+                    html += `<div class="day-header">${d}</div>`;
+                }
+
+                // Días del mes anterior
+                const prevMonth = month === 0 ? 11 : month - 1;
+                const prevYear = month === 0 ? year - 1 : year;
+                for (let i = startOffset - 1; i >= 0; i--) {
+                    const day = daysInPrevMonth - i;
+                    const dateObj = new Date(prevYear, prevMonth, day);
+                    const dateStr = dateObj.toISOString().split('T')[0];
+                    html += renderDayCell(dateObj, dateStr, true);
+                }
+
+                // Días del mes actual
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const dateObj = new Date(year, month, day);
+                    const dateStr = dateObj.toISOString().split('T')[0];
+                    const isToday = dateStr === todayStr;
+                    html += renderDayCell(dateObj, dateStr, false, isToday);
+                }
+
+                // Días del mes siguiente para completar la última semana
+                const totalCells = startOffset + daysInMonth;
+                const remaining = (7 - (totalCells % 7)) % 7;
+                const nextMonth = month === 11 ? 0 : month + 1;
+                const nextYear = month === 11 ? year + 1 : year;
+                for (let day = 1; day <= remaining; day++) {
+                    const dateObj = new Date(nextYear, nextMonth, day);
+                    const dateStr = dateObj.toISOString().split('T')[0];
+                    html += renderDayCell(dateObj, dateStr, true);
+                }
+
+                grid.innerHTML = html;
+
+                // Agregar event listeners a las tarjetas y días
+                document.querySelectorAll('.event-card').forEach(card => {
+                    card.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const id = parseInt(card.dataset.eventId);
+                        openDetail(id);
+                    });
+                });
+
+                document.querySelectorAll('.day-cell').forEach(cell => {
+                    cell.addEventListener('click', () => {
+                        const dateStr = cell.dataset.date;
+                        if (dateStr) {
+                            // Abrir nuevo evento en esa fecha
+                            openNewEvent(dateStr);
+                        }
+                    });
+                });
+
+                // Botón "más" si hay muchos eventos
+                document.querySelectorAll('.more-indicator').forEach(el => {
+                    el.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const dateStr = el.dataset.date;
+                        if (dateStr) {
+                            // Mostrar todos los eventos de ese día? 
+                            // Por simplicidad, abrimos el primero? O podríamos mostrar un modal con lista.
+                            // En esta demo, abrimos el primer evento de ese día.
+                            const evs = getEventsForDate(dateStr);
+                            if (evs.length > 0) {
+                                openDetail(evs[0].id);
+                            }
+                        }
+                    });
+                });
+            }
+
+            function renderDayCell(dateObj, dateStr, isOtherMonth, isToday = false) {
+                const eventsOfDay = getEventsForDate(dateStr);
+                const dayNumber = dateObj.getDate();
+                const otherClass = isOtherMonth ? 'other-month' : '';
+                const todayClass = isToday ? 'today' : '';
+                let html = `<div class="day-cell ${otherClass} ${todayClass}" data-date="${dateStr}">`;
+                html += `<div class="day-number">${dayNumber}`;
+                if (eventsOfDay.length > 0) {
+                    html += `<span class="event-count">${eventsOfDay.length}</span>`;
+                }
+                html += `</div>`;
+
+                // Mostrar hasta 3 tarjetas, si hay más mostrar indicador
+                const maxCards = 3;
+                const showEvents = eventsOfDay.slice(0, maxCards);
+                for (let ev of showEvents) {
+                    html += renderEventCard(ev);
+                }
+                if (eventsOfDay.length > maxCards) {
+                    html += `<div class="more-indicator" data-date="${dateStr}">+${eventsOfDay.length - maxCards} más</div>`;
+                }
+
+                if (eventsOfDay.length === 0) {
+                    html += `<div class="empty-day">Sin servicios</div>`;
+                }
+
+                html += `</div>`;
+                return html;
+            }
+
+            function renderEventCard(ev) {
+                const confirmedClass = ev.confirmed ? 'confirmed' : '';
+                const budgetStr = ev.budget > 0 ? `€${ev.budget}` : '—';
+                const workersStr = ev.workers.length > 0 ? ev.workers.join(', ') : '—';
+
+                return `<div class="event-card" data-event-id="${ev.id}">
+                    <div class="title">
+                        <span>${ev.title || 'Sin título'}</span>
+                        <span class="badge-confirm ${confirmedClass}">${ev.confirmed ? '✅ Confirmado' : '⏳ Pendiente'}</span>
+                    </div>
+                    <div class="meta">
+                        <span><i class="fas fa-user"></i> ${workersStr}</span>
+                        <span><i class="fas fa-truck"></i> ${ev.vehicle || '—'}</span>
+                        <span><i class="fas fa-tag"></i> ${ev.motivo || '—'}</span>
+                        <span class="budget"><i class="fas fa-euro-sign"></i> ${budgetStr}</span>
+                    </div>
+                </div>`;
+            }
+
+            // ---------- MODAL / DETALLE ----------
+            function openDetail(eventId) {
+                const ev = events.find(e => e.id === eventId);
+                if (!ev) return;
+                editingEventId = eventId;
+                modalTitle.textContent = 'Detalle del servicio';
+                fillForm(ev);
+                overlay.classList.add('active');
+                btnDelete.style.display = 'inline-block';
+            }
+
+            function openNewEvent(dateStr) {
+                editingEventId = null;
+                modalTitle.textContent = 'Nuevo servicio';
+                fillForm({
+                    id: null,
+                    title: '',
+                    date: dateStr || '',
+                    workers: [],
+                    vehicle: '',
+                    motivo: '',
+                    budget: '',
+                    confirmed: false,
+                    notes: ''
+                });
+                overlay.classList.add('active');
+                btnDelete.style.display = 'none';
+            }
+
+            function fillForm(ev) {
+                editTitle.value = ev.title || '';
+                editDate.value = ev.date || '';
+                editWorkers.value = Array.isArray(ev.workers) ? ev.workers.join(', ') : '';
+                editVehicle.value = ev.vehicle || '';
+                editMotivo.value = ev.motivo || '';
+                editBudget.value = ev.budget !== '' && ev.budget !== null && ev.budget !== undefined ? ev.budget : '';
+                editConfirmed.checked = !!ev.confirmed;
+                editNotes.value = ev.notes || '';
+            }
+
+            function getFormData() {
+                const workersStr = editWorkers.value.trim();
+                const workers = workersStr ? workersStr.split(',').map(s => s.trim()).filter(s => s) : [];
+                return {
+                    title: editTitle.value.trim(),
+                    date: editDate.value,
+                    workers: workers,
+                    vehicle: editVehicle.value.trim(),
+                    motivo: editMotivo.value.trim(),
+                    budget: parseFloat(editBudget.value) || 0,
+                    confirmed: editConfirmed.checked,
+                    notes: editNotes.value.trim()
+                };
+            }
+
+            function closeModal() {
+                overlay.classList.remove('active');
+                editingEventId = null;
+            }
+
+            function saveEvent() {
+                const data = getFormData();
+                if (!data.date) {
+                    alert('Por favor, selecciona una fecha.');
+                    return;
+                }
+                if (!data.title) {
+                    alert('El campo "Trabajo" es obligatorio.');
+                    return;
+                }
+
+                if (editingEventId !== null) {
+                    // Editar existente
+                    const index = events.findIndex(e => e.id === editingEventId);
+                    if (index !== -1) {
+                        events[index] = { ...events[index], ...data };
+                    }
+                } else {
+                    // Nuevo
+                    const newEvent = {
+                        id: nextId++,
+                        ...data
+                    };
+                    events.push(newEvent);
+                }
+                closeModal();
+                renderCalendar(currentYear, currentMonth);
+            }
+
+            function deleteEvent() {
+                if (editingEventId === null) return;
+                if (!confirm('¿Eliminar este servicio?')) return;
+                events = events.filter(e => e.id !== editingEventId);
+                closeModal();
+                renderCalendar(currentYear, currentMonth);
+            }
+
+            // ---------- NAVEGACIÓN ----------
+            function goToPrevMonth() {
+                if (currentMonth === 0) {
+                    currentMonth = 11;
+                    currentYear--;
+                } else {
+                    currentMonth--;
+                }
+                renderCalendar(currentYear, currentMonth);
+            }
+
+            function goToNextMonth() {
+                if (currentMonth === 11) {
+                    currentMonth = 0;
+                    currentYear++;
+                } else {
+                    currentMonth++;
+                }
+                renderCalendar(currentYear, currentMonth);
+            }
+
+            // ---------- EVENT LISTENERS ----------
+            prevBtn.addEventListener('click', goToPrevMonth);
+            nextBtn.addEventListener('click', goToNextMonth);
+            addBtn.addEventListener('click', () => {
+                // Fecha actual por defecto
+                const today = new Date();
+                const dateStr = today.getFullYear() + '-' +
+                    String(today.getMonth() + 1).padStart(2, '0') + '-' +
+                    String(today.getDate()).padStart(2, '0');
+                openNewEvent(dateStr);
+            });
+
+            modalClose.addEventListener('click', closeModal);
+            btnCancel.addEventListener('click', closeModal);
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) closeModal();
+            });
+            btnSave.addEventListener('click', saveEvent);
+            btnDelete.addEventListener('click', deleteEvent);
+
+            // Tecla Escape
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeModal();
+            });
+
+            // ---------- INICIALIZAR ----------
+            // Fijar mes actual a agosto 2026 (como en los datos)
+            currentYear = 2026;
+            currentMonth = 7; // agosto
+            renderCalendar(currentYear, currentMonth);
+
+        })();
+    </script>
+
+</body>
+</html>
