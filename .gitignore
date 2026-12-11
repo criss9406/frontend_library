@@ -1,0 +1,27 @@
+# Dependencias
+node_modules/
+
+# Secretos y entorno local
+.env
+.env.*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Sistema
+.DS_Store
+Thumbs.db
+ehthumbs.db
+desktop.ini
+
+# Editores (respaldos locales)
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+npm-debug.log*
