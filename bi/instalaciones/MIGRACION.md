@@ -137,7 +137,7 @@ No hay más archivos en `bi/instalaciones` aparte de estos tres y este registro.
 |---|---|---|
 | 0 | Respaldo y seguridad (git, `.gitignore`, este archivo). Sin cambios de código. | Hecha |
 | 1 | **Base modular.** Librerías en `vendor/`, CSS partido, `js/core/`, datos de prueba en `js/data/`, módulos CRM movidos tal cual a `js/modulos/`, `main.js`. El Dashboard actual se mueve sin rediseñar. La app debe verse igual. | Hecha (2026-12-12), sin `vendor/` |
-| 2 | **Capa de datos.** `hechos.js`, `consulta.js` y `selectores/`. Se valida en la consola comparando cifras contra las funciones del Dashboard actual (`getIngresos`, `getEmbudoComercial`, etc.). | Pendiente |
+| 2 | **Capa de datos.** `hechos.js`, `consulta.js` y `selectores/`. Se valida en la consola comparando cifras contra las funciones del Dashboard actual (`getIngresos`, `getEmbudoComercial`, etc.). | Hecha (2026-12-12) |
 | 3 | **Motor, widgets y registro.** Reconstruir «Crecimiento» desde su config, generar el menú desde el registro y comparar con capturas de antes. | Pendiente |
 | 4 | Dashboard **Ventas**. | Pendiente |
 | 5 | Dashboard **Operaciones**. | Pendiente |
@@ -226,6 +226,53 @@ No hubo errores en consola ni respuestas 404.
 
 **Pendiente de la Etapa 1:** copiar Chart.js y Lucide a `vendor/`. Requiere descargar archivos y espera la aprobación del usuario.
 
+## Hecho en la Etapa 2 (2026-12-12)
+
+Lo ejecutó un subagente. No se modificó ningún archivo existente y la app no cambia a la vista.
+
+**Archivos:** todos en `js/datos/`.
+- `hechos.js`: el encabezado documenta cada fuente con sus campos, tipos y ejemplos.
+- `consulta.js` y `periodos.js`.
+- `selectores/`: `crecimiento.js`, `ventas.js` y `operaciones.js`.
+
+**Fuentes:** `ingresos`, `ots`, `cotizaciones`, `facturas` e `inventario`. Las filas se construyen al consultar, así que reflejan lo que el CRM cambie. Se guardan en caché solo durante la tarea en curso, y `invalidar()` la limpia a mano si hace falta.
+
+**API:**
+- `consulta(fuente, f)` aplica sola los filtros de sucursal, período, búsqueda y cualquier clave de `f` que coincida con un campo de la fuente. Luego se encadena:
+  - `.donde()` y `.periodo('actual' | 'anterior' | 'anioAnterior' | 'todo' | {meses:n})`.
+  - `.agruparPor(campo | 'mes' | 'semana' | 'dia')` y `.separarPor(campo)`.
+  - Un resultado: `.sumar`, `.contar`, `.promedio`, `.contarDistintos`, `.agregar(fn)` o `.filas()`.
+  - `.ordenar()` y `.top(n)`.
+- **Resultados:** un número, `{etiquetas, valores, claves}` o `{etiquetas, claves, series}`. Las `claves` guardan el valor crudo para usarlo en `alClic`.
+- **Orden de las dimensiones:** meses cronológicos y completos; línea, sucursal y estado en orden de negocio; el resto alfabético; los vacíos salen como «Sin dato».
+- `desdeFiltrosGlobales(GlobalFilters.getState(), extra)` arma `f` a partir de la barra superior.
+
+**Lógica copiada del Dashboard antiguo** (se retira en la Etapa 3):
+- `getPeriodRanges` e `inRange`, a `periodos.js`.
+- `mapOtToLineaNegocio`, `getAllRevenueEntries`, `mapDocLine`, `calcItemsTotal` y la regla de «por vencer», a `hechos.js`.
+- Las agregaciones de KPI, serie, mezcla, ranking, nuevos/recurrentes, embudo y alertas, a `selectores/crecimiento.js`.
+- Desde Bodega, no desde el Dashboard: los umbrales de `getStockEstado`.
+
+**Validación:** se comparó contra una copia literal de las funciones del Dashboard.
+- KPI, serie mensual y acumulada, mezcla, ranking, nuevos/recurrentes y embudo: 100 combinaciones cada uno (sucursal × período × línea), sin diferencias.
+- Alertas: 20 combinaciones, sin diferencias.
+- Fuente `ingresos` contra `getAllRevenueEntries`: idéntica fila a fila.
+- 4 cifras de Ventas y Operaciones revisadas a mano contra los datos crudos: coinciden.
+
+El archivo temporal de validación ya se borró.
+
+**Métricas sin calcular:** ninguna, todas salen de campos existentes. «Ventas por vendedor» usa el monto de las cotizaciones aprobadas.
+
+## Bugs detectados en el código existente (no corregidos)
+
+1. `getRotacionInventario` (Bodega) tiene un mínimo de 0,8 (`Math.max(0.8, …)`), así que hoy muestra «0,8x» aunque el valor real sea menor. Además ignora la sucursal.
+2. «OT completadas a tiempo» siempre da 100%, porque `fechaTerminoReal` es una copia de `fechaTermino`.
+3. El estado de las facturas está fijo en los datos: registrar un pago no lo cambia. Tampoco hay fecha de vencimiento, así que «Vencida» no depende de la fecha.
+4. La vigencia no se calcula igual en dos lugares: el Dashboard usa `vigenciaDias || 15` y `CotizacionesModule.getVigenciaInfo` no usa ese valor por defecto.
+5. Las alertas filtran las OT por `ot.sucursal` y las facturas por la sucursal del cliente. Hoy no cambia nada, porque todas las OT tienen sucursal.
+6. `aggregateRange` usa `Math.max(0, …)` en la utilidad, así que un margen negativo se muestra como 0.
+7. El embudo cuenta las cotizaciones «Vencida» como emitidas pero no como pendientes. Puede ser intencional.
+
 ## Archivos tocados
 
 - `frontend_library/.gitignore` (nuevo)
@@ -238,4 +285,4 @@ No hubo errores en consola ni respuestas 404.
 
 ## Bugs detectados
 
-Ninguno. No se revisó la lógica de la maqueta en esta etapa; un bug existente se anota aquí y no se corrige durante la migración.
+Ver «Bugs detectados en el código existente», más arriba. Un bug existente se anota y no se corrige durante la migración.
