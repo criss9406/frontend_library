@@ -1,6 +1,6 @@
 /* =========================================================
    ARRANQUE DE LA APLICACIÓN
-   Orden: core → datos → módulos CRM → dashboard.
+   Orden: core → datos → módulos CRM → dashboards (motor + registro).
    Los módulos de datos se cargan como dependencias de los
    módulos que los usan (import), antes de este arranque.
    ========================================================= */
@@ -9,8 +9,8 @@ import { GlobalFilters } from './core/filtros-globales.js';
 import { ClientesModule } from './modulos/clientes.js';
 import { CotizacionesModule } from './modulos/cotizaciones.js';
 import { OrdenesModule } from './modulos/ordenes.js';
-import { DashboardModule } from './modulos/dashboard.js';
 import { BodegaModule } from './modulos/bodega.js';
+import { iniciarDashboards } from './dashboards/motor.js';
 
 document.addEventListener('DOMContentLoaded', () => {
   // Íconos de Lucide, menú lateral, cambio de sección y window.AppNav
@@ -25,5 +25,5 @@ document.addEventListener('DOMContentLoaded', () => {
   CotizacionesModule.init();
   OrdenesModule.init();
   BodegaModule.init();
-  DashboardModule.init();
+  iniciarDashboards(); // menú, secciones y render de los dashboards de js/dashboards/registro.js
 });

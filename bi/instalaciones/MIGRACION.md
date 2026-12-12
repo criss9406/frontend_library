@@ -138,7 +138,7 @@ No hay más archivos en `bi/instalaciones` aparte de estos tres y este registro.
 | 0 | Respaldo y seguridad (git, `.gitignore`, este archivo). Sin cambios de código. | Hecha |
 | 1 | **Base modular.** Librerías en `vendor/`, CSS partido, `js/core/`, datos de prueba en `js/data/`, módulos CRM movidos tal cual a `js/modulos/`, `main.js`. El Dashboard actual se mueve sin rediseñar. La app debe verse igual. | Hecha (2026-12-12), sin `vendor/` |
 | 2 | **Capa de datos.** `hechos.js`, `consulta.js` y `selectores/`. Se valida en la consola comparando cifras contra las funciones del Dashboard actual (`getIngresos`, `getEmbudoComercial`, etc.). | Hecha (2026-12-12) |
-| 3 | **Motor, widgets y registro.** Reconstruir «Crecimiento» desde su config, generar el menú desde el registro y comparar con capturas de antes. | Pendiente |
+| 3 | **Motor, widgets y registro.** Reconstruir «Crecimiento» desde su config, generar el menú desde el registro y comparar con capturas de antes. | Hecha (2026-12-12) |
 | 4 | Dashboard **Ventas**. | Pendiente |
 | 5 | Dashboard **Operaciones**. | Pendiente |
 | 6 | Retirar `app.js` y `styles.css` originales y escribir `GUIA_DASHBOARDS.md` (ver abajo). | Pendiente |
@@ -262,6 +262,56 @@ Lo ejecutó un subagente. No se modificó ningún archivo existente y la app no 
 El archivo temporal de validación ya se borró.
 
 **Métricas sin calcular:** ninguna, todas salen de campos existentes. «Ventas por vendedor» usa el monto de las cotizaciones aprobadas.
+
+## Hecho en la Etapa 3 (2026-12-12)
+
+Lo ejecutó un subagente.
+
+**Archivos nuevos:**
+- `js/core/paleta.js`
+- `js/dashboards/registro.js`, `motor.js` y `crecimiento.js`
+- `js/dashboards/widgets/`: `index.js` (documenta el contrato de un widget), `comun.js` (utilidades compartidas) y los widgets `kpi`, `meta`, `linea`, `barras`, `dona`, `embudo`, `ranking` y `alertas`
+
+**Archivo borrado:** `js/modulos/dashboard.js`.
+
+**Archivos modificados:**
+- `index.html`: se quitaron el botón del menú y `section-dashboard`, porque ahora se generan.
+- `main.js`: llama a `iniciarDashboards()`.
+- `navegacion.js`: maneja los clics del menú por delegación.
+- `css/dashboards.css`: se agregaron `.dash-cuerpo.is-loading` y `.dash-embudo-cuerpo`, equivalentes a dos reglas antiguas escritas por id.
+
+**Cómo se arma un dashboard.** Cada dashboard es un objeto con estos campos:
+- `id`, `menu` (texto del menú y de la topbar), `titulo` (el `h2`), `icono` y `usaBusqueda`.
+- `filtros: [{ campo, etiqueta, opciones | 'auto' }]`. El motor crea el select, el botón «Quitar filtro» y el texto del subtítulo, y pone el valor en `f[campo]`.
+- `acciones` (botones del encabezado) y `vacio` (cuándo mostrar el estado vacío).
+- `filas`. Cada widget lleva `tipo`, `titulo`, `ayuda`, `ancho`, `datos: (f, { estado, una })`, `alClic: (item, nav)` y `enlace`. Los widgets propios de cada tipo se describen en `widgets/index.js` y en el informe de la etapa.
+
+**Grilla.** Se calcula sola a partir de la suma de los anchos de cada fila: 4 → `grid-4`; 2+1 → `grid-charts`; 2 → `dash-panels-grid`. Otras sumas usan una grilla en línea.
+
+**Navegación desde un widget.** `nav` trae `ir(seccion, { idControl: valor })`, `filtrar` y `filtrarGlobal`.
+
+**Registro.** Cada dashboard es una línea `import x from './x.js'; DASHBOARDS.push(x);`, y el orden de las líneas es el del menú. El primero es la sección activa al cargar.
+
+**Verificación contra `c0c7090`: idéntico.** Se compararon:
+- Las 100 combinaciones de sucursal × período × línea: texto, datos de los gráficos y estilos con posición de 475 elementos.
+- Píxeles de los gráficos y capturas.
+- Controles, `alClic` y las 6 alertas.
+- Estado vacío, sidebar colapsado y vista móvil.
+- Las secciones del CRM.
+
+No hubo errores en consola.
+
+**Prueba de extensibilidad.** Un dashboard de prueba con un filtro propio y 2 widgets funcionó tocando solo 1 archivo nuevo y 1 línea del registro, y después se quitó. Esa prueba destapó un error de la grilla con filas 1+2, que quedó corregido.
+
+**Notas:**
+- `GlobalFilters` sigue arrancando con `activeSection: 'dashboard'`, aunque ya no existe una sección con ese id. El motor activa el primer dashboard del registro.
+- Los colores por estado (de OT y de cotización) los definió el subagente. Se revisan en las Etapas 4 y 5.
+- Los `window.get*` de Bodega ya no tienen consumidores. Se pueden retirar en la Etapa 6.
+
+**Bugs heredados que se replicaron:**
+- La meta por sucursal dice en su ayuda que al hacer clic se filtra, pero no tiene acción de clic.
+- Si se sale de la sección dentro de los 110 ms del render, al volver puede mostrar datos viejos.
+- En el gráfico de evolución, cualquier clic filtra por la primera línea visible, porque usa `mode: 'index'`.
 
 ## Bugs detectados en el código existente (no corregidos)
 

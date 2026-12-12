@@ -15,20 +15,22 @@ export function initNavegacion() {
   const btnCollapseSidebar = document.getElementById('btnCollapseSidebar');
   const btnMobileMenu = document.getElementById('btnMobileMenu');
   const topbarTitle = document.getElementById('topbarTitle');
- const navItems = document.querySelectorAll('.nav-item[data-section]');
-  const sections = document.querySelectorAll('.module-section');
+  // Los ítems del menú y las secciones se buscan al activar (no al inicio):
+  // los dashboards los genera js/dashboards/motor.js después de este arranque.
+  const getNavItems = () => document.querySelectorAll('.nav-item[data-section]');
+  const getSections = () => document.querySelectorAll('.module-section');
 
   /* -------------------------------------------------------
      1. Cambio de sección desde el menú lateral
      ------------------------------------------------------- */
   function activateSection(sectionKey, title) {
     // Actualizar estado activo en el menú
-    navItems.forEach((item) => {
+    getNavItems().forEach((item) => {
       item.classList.toggle('active', item.dataset.section === sectionKey);
     });
 
     // Mostrar solo la sección correspondiente
-    sections.forEach((section) => {
+    getSections().forEach((section) => {
       section.classList.toggle('active', section.id === `section-${sectionKey}`);
     });
 
@@ -44,13 +46,16 @@ export function initNavegacion() {
     closeMobileMenu();
   }
 
-  navItems.forEach((item) => {
-    item.addEventListener('click', () => {
+  // Delegación: sirve también para los botones generados después
+  if (sidebar) {
+    sidebar.addEventListener('click', (e) => {
+      const item = e.target.closest('.nav-item[data-section]');
+      if (!item) return;
       const sectionKey = item.dataset.section;
       const title = item.dataset.title;
       activateSection(sectionKey, title);
     });
-  });
+  }
 
   /* -------------------------------------------------------
      2. Colapsar / expandir barra lateral (Desktop)

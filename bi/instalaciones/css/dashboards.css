@@ -986,3 +986,20 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* =========================================================
+   MOTOR DE DASHBOARDS (js/dashboards/motor.js)
+   Equivalentes por clase de las reglas por id del Dashboard
+   original (#dashBody, #dashPanelEmbudo), que se generan ahora.
+   ========================================================= */
+.dash-cuerpo.is-loading {
+  opacity: 0.52;
+  pointer-events: none;
+  transition: opacity 0.14s ease;
+}
+
+.dash-embudo-cuerpo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
