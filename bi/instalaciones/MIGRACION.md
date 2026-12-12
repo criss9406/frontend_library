@@ -139,8 +139,8 @@ No hay más archivos en `bi/instalaciones` aparte de estos tres y este registro.
 | 1 | **Base modular.** Librerías en `vendor/`, CSS partido, `js/core/`, datos de prueba en `js/data/`, módulos CRM movidos tal cual a `js/modulos/`, `main.js`. El Dashboard actual se mueve sin rediseñar. La app debe verse igual. | Hecha (2026-12-12), sin `vendor/` |
 | 2 | **Capa de datos.** `hechos.js`, `consulta.js` y `selectores/`. Se valida en la consola comparando cifras contra las funciones del Dashboard actual (`getIngresos`, `getEmbudoComercial`, etc.). | Hecha (2026-12-12) |
 | 3 | **Motor, widgets y registro.** Reconstruir «Crecimiento» desde su config, generar el menú desde el registro y comparar con capturas de antes. | Hecha (2026-12-12) |
-| 4 | Dashboard **Ventas**. | Pendiente |
-| 5 | Dashboard **Operaciones**. | Pendiente |
+| 4 | Dashboard **Ventas**. | Hecha (2026-12-12) |
+| 5 | Dashboard **Operaciones**. | Hecha (2026-12-12) |
 | 6 | Retirar `app.js` y `styles.css` originales y escribir `GUIA_DASHBOARDS.md` (ver abajo). | Pendiente |
 
 ### Entregable final: `GUIA_DASHBOARDS.md`
@@ -312,6 +312,62 @@ No hubo errores en consola.
 - La meta por sucursal dice en su ayuda que al hacer clic se filtra, pero no tiene acción de clic.
 - Si se sale de la sección dentro de los 110 ms del render, al volver puede mostrar datos viejos.
 - En el gráfico de evolución, cualquier clic filtra por la primera línea visible, porque usa `mode: 'index'`.
+
+## Hecho en las Etapas 4 y 5 (2026-12-12)
+
+Dos subagentes trabajaron en paralelo. Cada uno tocó solo su archivo y una línea de `registro.js` (git muestra exactamente esos 3 cambios). Con eso queda demostrada la meta de «1 archivo + 1 línea». El menú queda en este orden: Dashboard, Ventas, Operaciones y luego el CRM.
+
+**Ventas** (`js/dashboards/ventas.js`, título «Desempeño Comercial»):
+- **KPI:** ingresos vs. meta, ticket promedio, conversión y ciclo de venta.
+- **Tendencia:** ingresos vs. meta mensual e ingresos por línea apilados.
+- **Pipeline:** embudo y cotizaciones por vencer.
+- **Equipo:** ventas por vendedor y motivos de rechazo.
+- **Clientes y cobranza:** top clientes, clientes nuevos vs. recurrentes y cartera por cobrar.
+- **Filtros propios:** Vendedor y Línea.
+- **Casos especiales:**
+  - Con un filtro propio activo se oculta la meta, porque está definida por sucursal.
+  - La cartera aplica el vendedor a través del vendedor del cliente.
+  - La línea no se aplica a la cartera, y el título lo indica.
+
+**Operaciones** (`js/dashboards/operaciones.js`):
+- **KPI:** OT abiertas, atrasadas, duración promedio y horas.
+- **Flujo:** backlog por semana y OT por estado.
+- **Carga:** tabla de carga por responsable.
+- **Mezcla y detalle:** OT por tipo, por origen y prioridad, margen por línea y «Atención requerida» (incidencias, conflictos, pausas y stock).
+- **Filtros propios:** Responsable y Tipo de servicio.
+- **Período:** algunas cifras son una foto de hoy y otras dependen del período elegido. La ayuda (i) de cada widget indica cuál es cuál.
+
+**Verificación:**
+- Ventas: 200 combinaciones de filtros.
+- Operaciones: todas las combinaciones de sucursal, período y filtros propios.
+- Cifras contrastadas a mano contra los datos crudos.
+- Todos los `alClic` probados.
+- Crecimiento y el CRM, sin regresiones contra `98dff56`.
+
+### Mejoras del kit propuestas por los subagentes
+
+Son cambios en archivos compartidos que las Etapas 4 y 5 no aplicaron, a propósito. Muestran dónde el sistema todavía obliga a usar trucos dentro del config.
+
+| # | Archivo | Cambio |
+|---|---|---|
+| K1 | `core/paleta.js` | Mapa de colores propio para los estados de OT, igual a los badges `.badge-ot-*`: Programada → primario, En ejecución → acento, En pausa → advertencia, Completada → verde, Cerrada/Facturada → texto secundario. Hoy Programada sale gris, y Completada y Cerrada salen del mismo verde. |
+| K2 | `widgets/barras.js` | Opción para usar un solo color, y que el eje lleve «%» cuando `formato: 'pct'`. Hoy se fuerza con `claves: null`. |
+| K3 | `motor.js` | Resolver como función cualquier opción del widget, por ejemplo `subtitulo`, no solo `titulo` y `ayuda`. |
+| K4 | `widgets/kpi.js` | Opción `menorEsMejor` para invertir el color del chip, y valor «sin dato» (—) sin pasar a `formato: 'texto'`. |
+| K5 | `widgets/embudo.js` y `dona.js` | Opción `vacio`: mostrar un mensaje cuando todo vale 0. |
+| K6 | `widgets/linea.js` | Serie de referencia con nombre propio, como la meta, en vez de reutilizar el espacio de `anioAnterior`. |
+| K7 | `selectores/ventas.js` y `crecimiento.js` | `getClientesNuevosVsRecurrentes` no aplica los filtros propios salvo `linea`. `getCicloVenta` no admite el período anterior. |
+| K8 | Encabezado de widgets | Dos gráficos lado a lado quedan con el eje X desalineado unos 12 px cuando solo uno tiene controles. |
+
+### Bugs heredados que vieron las Etapas 4 y 5 (no corregidos)
+
+- En móvil, `.grid-charts` y `.dash-panels-grid` usan `1fr` en lugar de `minmax(0, 1fr)`. Una tabla ancha desborda la pantalla de 375 px, y ya le pasa al ranking de Crecimiento.
+- Órdenes no tiene filtros por incidencias, conflicto, prioridad ni origen, así que algunos `alClic` llevan a la lista sin poder filtrar exacto.
+- Al llegar a Bodega con `filterBodEstado` no se activa la pestaña «Stock».
+- Órdenes aplica el período global, así que al llegar desde una «foto de hoy» (backlog, atrasadas) se ocultan las OT abiertas que empezaron fuera del período.
+- Los datos de prueba asignan horas también a las OT programadas.
+- `duracionDias` da 0 para una OT de un solo día.
+- Al navegar a Cotizaciones, el filtro de estado queda puesto hasta que el usuario lo cambie.
 
 ## Bugs detectados en el código existente (no corregidos)
 

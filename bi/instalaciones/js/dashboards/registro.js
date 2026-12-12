@@ -10,3 +10,5 @@
 export const DASHBOARDS = [];
 
 import crecimiento from './crecimiento.js'; DASHBOARDS.push(crecimiento);
+import ventas from './ventas.js'; DASHBOARDS.push(ventas);
+import operaciones from './operaciones.js'; DASHBOARDS.push(operaciones);
