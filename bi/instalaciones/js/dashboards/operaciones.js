@@ -20,6 +20,9 @@
    El buscador global no se usa (como en Crecimiento): cada fuente busca
    en campos distintos y las cifras dejarían de ser comparables.
    Sin colores: los pone cada widget desde js/core/paleta.js.
+   Opciones del kit que usa: formato 'dias'/'horas' y valor null → «—»
+   (kpi), estados: 'ots' (colores de los badges de OT), colores:
+   'uniforme' y vacio (barras, dona, ranking), subtitulo (ranking).
    ========================================================= */
 import { consulta } from '../datos/consulta.js';
 import { OrdenesModule } from '../modulos/ordenes.js';
@@ -35,7 +38,7 @@ const hayFiltroPropio = (f) => !SIN_FILTRO.includes(f.responsable) || !SIN_FILTR
 
 const ots = (f) => consulta('ots', f);
 const abiertasHoy = (f) => ots(f).periodo('todo').donde('abierta', true);
-const numero = (n) => (Number(n) || 0).toLocaleString('es-CL');
+const SIN_OT = 'Sin OT en el período.';
 
 /* Controles de la sección Órdenes de Trabajo al llegar desde aquí:
    se limpian y se trasladan los filtros propios del dashboard.
@@ -56,9 +59,6 @@ const filtrosBodega = (estado) => ({ filterBodCategoria: 'todas', filterBodProve
 
 /* Título con aviso cuando la fuente no responde a los filtros propios */
 const sinFiltroPropio = (titulo) => (f) => (hayFiltroPropio(f) ? `${titulo} · sin filtro de responsable ni servicio` : titulo);
-
-/* Título con aviso cuando no hay OT en el período */
-const conAvisoVacio = (titulo) => (f) => (ots(f).contar() === 0 ? `${titulo} · sin OT en el período` : titulo);
 
 export default {
   id: 'operaciones',
@@ -108,13 +108,12 @@ export default {
       {
         tipo: 'kpi',
         titulo: 'Duración promedio programada',
-        formato: 'texto',
+        formato: 'dias',
         ayuda: 'Días entre el inicio y el término programados, promedio de las OT que inician en el período.',
         datos: (f) => {
           const n = ots(f).contar();
-          const dias = getDuracionPromedio(f);
           return {
-            valor: n ? `${numero(dias)} ${dias === 1 ? 'día' : 'días'}` : '—',
+            valor: n ? getDuracionPromedio(f) : null, // «—» sin OT en el período
             sub: `${n} OT del período`,
           };
         },
@@ -122,14 +121,14 @@ export default {
       {
         tipo: 'kpi',
         titulo: 'Horas registradas',
-        formato: 'texto',
+        formato: 'horas',
         ayuda: 'Horas cargadas en las OT que inician en el período (registro de horas por persona). Tendencia: últimos 6 meses.',
         datos: (f) => {
           // Sin variación vs. período anterior: los datos de prueba concentran
           // las OT en las últimas semanas y daría saltos de +1.700%.
           const horas = ots(f).sumar('horasTotales');
           return {
-            valor: `${numero(horas)} h`,
+            valor: horas,
             sub: `en ${ots(f).contar()} OT`,
             tendencia: ots(f).periodo({ meses: 6 }).agruparPor('mes').sumar('horasTotales').valores,
           };
@@ -144,6 +143,7 @@ export default {
         ancho: 2,
         apilado: true,
         formato: 'numero',
+        estados: 'ots',
         titulo: 'Backlog: OT abiertas por semana de inicio',
         ayuda: 'Foto de hoy: OT abiertas según la semana de su inicio programado, separadas por estado. Haz clic en una barra para ver esas OT en Órdenes.',
         datos: (f) => {
@@ -154,8 +154,10 @@ export default {
       },
       {
         tipo: 'dona',
-        titulo: conAvisoVacio('OT por estado'),
+        titulo: 'OT por estado',
         formato: 'numero',
+        estados: 'ots',
+        vacio: SIN_OT,
         ayuda: 'OT que inician en el período, por estado. Haz clic en un estado para verlas en Órdenes.',
         pistaClic: (it) => `Ver OT ${it.etiqueta} en Órdenes`,
         datos: (f) => {
@@ -171,10 +173,9 @@ export default {
     [
       {
         tipo: 'ranking',
-        titulo: (f, filas) => {
-          const total = filas && filas.total;
-          return total > 8 ? `Carga por responsable · top 8 de ${total}` : 'Carga por responsable';
-        },
+        titulo: 'Carga por responsable',
+        subtitulo: (f, d) => (d.total > 8 ? `Top 8 de ${d.total} responsables` : ''),
+        vacio: SIN_OT,
         ayuda: 'OT que inician en el período, por responsable, ordenadas por horas. Abiertas y atrasadas: estado actual de esas mismas OT. Haz clic en una fila para filtrar el dashboard por ese responsable.',
         columnas: [
           { titulo: 'Responsable', campo: 'nombre', destacar: true, barra: 'proporcion' },
@@ -211,21 +212,21 @@ export default {
           tipo: 'barras',
           orientacion: 'horizontal',
           formato: 'numero',
-          titulo: conAvisoVacio('OT por tipo de servicio'),
+          // Un solo color: los tipos «Mantención» y «Reparación» no son categorías
+          // de la paleta y mezclarían colores de línea con el primario.
+          colores: 'uniforme',
+          vacio: SIN_OT,
+          titulo: 'OT por tipo de servicio',
           ayuda: 'OT que inician en el período, por tipo de servicio. Haz clic en una barra para filtrar el dashboard.',
-          datos: (f) => {
-            const r = ots(f).agruparPor('tipoServicio').contar();
-            // Un solo color: los tipos «Mantención» y «Reparación» no son categorías
-            // de la paleta y mezclarían colores de línea con el primario.
-            return { etiquetas: r.etiquetas, valores: r.valores, claves: r.claves.map(() => null) };
-          },
-          alClic: (p, nav) => nav.filtrar('tipoServicio', p.etiqueta),
+          datos: (f) => ots(f).agruparPor('tipoServicio').contar(),
+          alClic: (p, nav) => nav.filtrar('tipoServicio', p.clave),
         },
         {
           tipo: 'barras',
           apilado: true,
           formato: 'numero',
-          titulo: conAvisoVacio('OT por origen y prioridad'),
+          vacio: SIN_OT,
+          titulo: 'OT por origen y prioridad',
           ayuda: 'OT que inician en el período según de dónde vienen (directa, cotización o proyecto), separadas por prioridad.',
           datos: (f) => ots(f).agruparPor('origen').separarPor('prioridad').contar(),
         },

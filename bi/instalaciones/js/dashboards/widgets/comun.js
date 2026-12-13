@@ -4,13 +4,23 @@
    ========================================================= */
 import { formatCLP } from '../../core/formato.js';
 
-/* Valor con formato: 'clp' (por defecto) | 'numero' | 'pct' | 'dias' | 'texto' */
+/* Valor con formato:
+     'clp' (por defecto) $1.234.567 · 'numero' 1.234 · 'pct' 42% ·
+     'dias' 3 días (1 día; decimales con coma) · 'horas' 1.234 h · 'texto' tal cual */
+const numeroCL = (v) => (Number(v) || 0).toLocaleString('es-CL');
 function formatear(valor, formato = 'clp') {
   if (formato === 'texto') return String(valor ?? '');
-  if (formato === 'numero') return (Number(valor) || 0).toLocaleString('es-CL');
+  if (formato === 'numero') return numeroCL(valor);
   if (formato === 'pct') return `${valor}%`;
-  if (formato === 'dias') return `${valor} días`;
+  if (formato === 'dias') return `${numeroCL(valor)} ${Number(valor) === 1 ? 'día' : 'días'}`;
+  if (formato === 'horas') return `${numeroCL(valor)} h`;
   return formatCLP(valor);
+}
+
+/* Sin dato: null o undefined se muestran como «—» en cualquier formato */
+const SIN_DATO = '—';
+function formatearOVacio(valor, formato) {
+  return valor === null || valor === undefined ? SIN_DATO : formatear(valor, formato);
 }
 
 /* Eje Y compacto en CLP: $0, $850K, $1.5M, $2M */
@@ -19,6 +29,31 @@ function tickCLP(v) {
   if (Math.abs(v) < 1000000) return '$' + Math.round(v / 1000) + 'K';
   const m = v / 1000000;
   return '$' + (Number.isInteger(m) ? m : m.toFixed(1)) + 'M';
+}
+
+/* Ticks del eje de valores según el formato del widget */
+function ticksDe(formato = 'clp') {
+  if (formato === 'clp') return { callback: tickCLP };
+  if (formato === 'pct') return { callback: (v) => `${numeroCL(v)}%` };
+  if (formato === 'numero') return { callback: (v) => numeroCL(v) };
+  if (formato === 'dias') return { callback: (v) => `${numeroCL(v)} d` };
+  if (formato === 'horas') return { callback: (v) => `${numeroCL(v)} h` };
+  return {};
+}
+
+/* Mensaje de «sin datos» dentro de una tarjeta (opción `vacio` de los widgets).
+   vacio: true → texto por defecto · 'texto' → ese texto · false/omitido → no aplica */
+const VACIO_DEFECTO = 'Sin datos para mostrar en este periodo.';
+function textoVacio(vacio) {
+  if (!vacio) return null;
+  return typeof vacio === 'string' ? vacio : VACIO_DEFECTO;
+}
+function vacioHtml(texto) {
+  return `
+                <div class="empty-state-inline dash-vacio">
+                  <i data-lucide="bar-chart-2" class="empty-state-icon"></i>
+                  <p class="empty-state-desc">${texto}</p>
+                </div>`;
 }
 
 /* Monto compacto: $1,2M · $850K */
@@ -92,4 +127,4 @@ function agregar(contenedor, html) {
   return antes ? antes.nextElementSibling : contenedor.firstElementChild;
 }
 
-export { formatear, tickCLP, clpCompacto, ayudaHtml, chipHtml, sparklineSvg, leyendaHtml, enlazarLeyenda, agregar };
+export { formatear, formatearOVacio, SIN_DATO, ticksDe, textoVacio, vacioHtml, tickCLP, clpCompacto, ayudaHtml, chipHtml, sparklineSvg, leyendaHtml, enlazarLeyenda, agregar };

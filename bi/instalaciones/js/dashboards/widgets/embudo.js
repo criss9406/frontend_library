@@ -10,13 +10,19 @@
      pendiente?: monto → franja «Pendiente de respuesta»
      indicadores?: [{ etiqueta, valor, formato?, destacado?, variacion? }]
    }
-   opciones: titulo, ayuda, enlace,
-             unidad: ['doc', 'docs'] (singular/plural de la cantidad),
-             etiquetaFlujo ('Flujo de conversión'),
-             etiquetaPendiente ('Pendiente de respuesta:'),
-             formato ('clp')
+   opciones:
+     titulo, ayuda, enlace
+     unidad:            ['doc', 'docs'] (singular/plural de la cantidad)
+     etiquetaFlujo:     'Flujo de conversión'
+     etiquetaPendiente: 'Pendiente de respuesta:'
+     formato:           'clp' (defecto) para montos e indicadores sin formato propio
+     vacio:             true | 'texto' → mensaje en vez del embudo si no hay
+                        etapas o todas tienen cantidad 0 (true: texto por defecto).
+                        Defecto: sin mensaje (se dibuja el embudo en 0).
+   Ej.: { tipo: 'embudo', titulo: 'Embudo comercial',
+          vacio: 'Sin cotizaciones emitidas en este periodo.', datos: (f) => ({ etapas: [...] }) }
    ========================================================= */
-import { formatear, chipHtml, agregar } from './comun.js';
+import { formatear, chipHtml, textoVacio, vacioHtml, agregar } from './comun.js';
 
 const pct = (a, b) => (b > 0 ? Math.round((a / b) * 100) : 0);
 
@@ -30,6 +36,12 @@ export default {
     const formato = op.formato || 'clp';
     const [uno, varios] = op.unidad || ['doc', 'docs'];
     const cant = (n) => `${n} ${n === 1 ? uno : varios}`;
+
+    const mensaje = textoVacio(op.vacio);
+    if (mensaje && !etapas.some((e) => Number(e.cantidad))) {
+      agregar(tarjeta, vacioHtml(mensaje));
+      return;
+    }
 
     const piramide = etapas
       .map((e, i) => {

@@ -5,20 +5,31 @@
      etiquetas:     ['Ene 26', ...]
      series:        [{ nombre, clave?, valores }]   una línea por serie (color por categoría)
      total?:        [valores]   línea gruesa con la suma (null = no se dibuja)
-     anioAnterior?: [valores]   línea punteada de comparación
+     anioAnterior?: [valores]   línea punteada de comparación (se oculta con la
+                                casilla «Comparar año anterior» si está en controles)
+     referencia?:   { nombre: 'Meta mensual', valores: [...] }  línea punteada de
+                                referencia con nombre propio (meta, objetivo, límite).
+                                No depende de la casilla de año anterior; en «Acumulado»
+                                se acumula igual que las series. null = no se dibuja.
    }
    Los datos vienen siempre en modo mensual: el widget acumula si
    el usuario elige «Acumulado».
    opciones:
-     titulo, ayuda, ancho
-     controles:           ['modo', 'anioAnterior'] (pestañas Mensual/Acumulado y casilla)
+     titulo, ayuda, ancho, enlace
+     controles:           ['modo', 'anioAnterior'] (pestañas Mensual/Acumulado y casilla).
+                          Se lee al montar: no puede ser función.
      etiquetaTotal:       'Total'
      etiquetaAnioAnterior:'Total año anterior'
-     formato:             'clp' (tooltip y eje)
-     alClic(punto, nav):  punto = { serie, etiqueta, indice, valor } (solo series, no total)
+     formato:             'clp' (defecto) | 'numero' | 'pct' | 'dias' | 'horas' (tooltip y eje)
+     vacio:               true | 'texto' → mensaje en vez del gráfico si todas las
+                          series (y el total) valen 0. Defecto: sin mensaje.
+     alClic(punto, nav):  punto = { serie, etiqueta, indice, valor } (solo series,
+                          no total, año anterior ni referencia)
+   Ej.: datos: (f) => ({ etiquetas, series: [{ nombre: 'Ingresos', valores }],
+                         referencia: { nombre: 'Meta mensual', valores: metas } })
    ========================================================= */
 import { paleta, colorDe } from '../../core/paleta.js';
-import { formatear, tickCLP, leyendaHtml, enlazarLeyenda, agregar } from './comun.js';
+import { formatear, ticksDe, textoVacio, vacioHtml, leyendaHtml, enlazarLeyenda, agregar } from './comun.js';
 
 const acumular = (arr) => {
   let acc = 0;
@@ -78,6 +89,12 @@ export default {
     const modo = (x) => (ctx.estado.modo === 'acumulado' ? acumular(x || []) : (x || []));
     const series = d.series || [];
 
+    const mensaje = textoVacio(op.vacio);
+    if (mensaje && ![...series.flatMap((s) => s.valores || []), ...(d.total || [])].some((v) => Number(v))) {
+      agregar(tarjeta, vacioHtml(mensaje));
+      return undefined;
+    }
+
     const datasets = series.map((s, i) => {
       const color = colorDe(s.clave ?? s.nombre, i);
       return {
@@ -129,6 +146,23 @@ export default {
       origen.push(null);
     }
 
+    if (d.referencia && d.referencia.valores) {
+      datasets.push({
+        type: 'line',
+        label: d.referencia.nombre || 'Referencia',
+        data: modo(d.referencia.valores),
+        borderColor: paleta.textoSecundario,
+        backgroundColor: paleta.textoSecundario,
+        borderDash: [6, 4],
+        borderWidth: 2,
+        pointRadius: 2.5,
+        tension: 0.25,
+        fill: false,
+        order: 0,
+      });
+      origen.push(null);
+    }
+
     const wrap = agregar(tarjeta, `
                 <div class="dash-canvas-wrap dash-canvas-lg">
                   <canvas></canvas>
@@ -166,7 +200,7 @@ export default {
           x: { grid: { display: false } },
           y: {
             beginAtZero: true,
-            ticks: formato === 'clp' ? { callback: tickCLP } : {},
+            ticks: ticksDe(formato),
           },
         },
       },

@@ -205,9 +205,13 @@ function getRankingSucursales(f = {}) {
   return rows;
 }
 
-/* Clientes nuevos vs. recurrentes, venta cruzada y top 5 del período */
+/* Clientes nuevos vs. recurrentes, venta cruzada y top 5 del período.
+   Respeta todos los filtros de f que sean campos de 'ingresos' (linea,
+   vendedor, ...): recurrente = ya tenía ingresos, con esos mismos filtros,
+   antes del inicio del período. `anterior` trae lo mismo para el período
+   anterior (para variaciones). */
 function getClientesNuevosVsRecurrentes(f = {}) {
-  const fb = base(f);
+  const fb = { ...f, ...base(f) };
   const ranges = getPeriodRanges(fb.periodo);
   const entries = consulta('ingresos', fb)
     .periodo('todo')
@@ -255,7 +259,7 @@ function getClientesNuevosVsRecurrentes(f = {}) {
 
   const cur = analyzeWindow(ranges.current);
   const prev = analyzeWindow(ranges.prev);
-  return { ...cur, crossVariacion: formatVariacion(cur.crossPct, prev.crossPct) };
+  return { ...cur, crossVariacion: formatVariacion(cur.crossPct, prev.crossPct), anterior: prev };
 }
 
 /* Embudo comercial de cotizaciones emitidas en el período */

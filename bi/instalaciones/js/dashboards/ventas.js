@@ -8,6 +8,9 @@
      4. Equipo      ventas por vendedor · motivos de rechazo
      5. Clientes    top clientes · nuevos vs. recurrentes · cartera
    Cifras: js/datos/selectores/ventas.js y consulta.
+   Opciones del kit que usa: referencia (linea), menorEsMejor y valor
+   null → «—» (kpi), subtitulo y vacio (ranking, embudo, dona),
+   estados (dona de cartera) y opciones-función (titulo, ayuda, subtitulo).
    Sin colores: los pone cada widget desde js/core/paleta.js.
 
    Filtros propios: vendedor y línea. consulta los aplica a
@@ -28,13 +31,20 @@ import {
   getIngresosVsMeta,
   getIngresosVsMetaMensual,
   getTicketPromedio,
+  getTicketMensual,
   getTasaConversion,
+  getConversionMensual,
   getCicloVenta,
+  getCicloMensual,
   getEmbudo,
   getCotizacionesPorVencer,
+  getDesempenoPorVendedor,
   getMotivosRechazo,
+  getMontoPorMotivoRechazo,
   getTopClientes,
+  getClientesNuevosVsRecurrentes,
   getCarteraPorEstado,
+  vendedorDeCliente,
 } from '../datos/selectores/ventas.js';
 
 /* ---------- Ayudantes ---------- */
@@ -48,31 +58,6 @@ const sinMostrador = (id) => Boolean(id) && id !== 'MOSTRADOR';
 const pct = (a, b) => (b > 0 ? Math.round((a / b) * 100) : 0);
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 
-/* Variación donde subir es malo (días de ciclo): mismo chip, semáforo invertido */
-function invertirSemaforo(v) {
-  if (!v || v.cls === 'delta-flat') return v;
-  return { ...v, cls: v.cls === 'delta-up' ? 'delta-down' : 'delta-up' };
-}
-
-/* Sparkline de 6 meses: cálculo propio por mes sobre una fuente */
-const tendencia6m = (fuente, f, fn) => consulta(fuente, f).periodo({ meses: 6 }).agruparPor('mes').agregar(fn).valores;
-
-const ticketFilas = (filas) => {
-  const docs = new Set(filas.map((r) => r.documentoId)).size;
-  return docs ? filas.reduce((s, r) => s + r.monto, 0) / docs : 0;
-};
-const conversionFilas = (filas) => pct(filas.filter((r) => r.estado === 'Aprobada').length, filas.filter((r) => r.emitida).length);
-const cicloFilas = (filas) => {
-  const d = filas.filter((r) => r.estado === 'Aprobada' && r.diasHastaAprobacion !== null).map((r) => r.diasHastaAprobacion);
-  return d.length ? d.reduce((a, b) => a + b, 0) / d.length : 0;
-};
-
-/* Vendedor del cliente (las facturas no tienen vendedor propio) */
-const vendedorDeCliente = (id) => {
-  const c = ClientesModule.getClienteById(id);
-  return c ? c.vendedor || null : null;
-};
-
 /* Navegación a Cotizaciones con sus filtros limpios; el último control dispara el render */
 const irACotizaciones = (nav, extra = {}) => nav.ir('cotizaciones', {
   filterCotServicio: 'todos',
@@ -81,9 +66,6 @@ const irACotizaciones = (nav, extra = {}) => nav.ir('cotizaciones', {
   filterCotEstado: 'todos',
   ...extra,
 });
-
-/* Vendedores conocidos (para listar a todos, aunque no hayan cotizado en el período) */
-const vendedores = () => consulta('cotizaciones', {}).periodo('todo').agruparPor('vendedor').contar().claves.filter((v) => v !== 'Sin dato');
 
 export default {
   id: 'ventas',
@@ -135,40 +117,41 @@ export default {
             valor: t.valor,
             sub: plural(docs, 'documento', 'documentos'),
             comparaciones: [{ variacion: t.variacion, texto: 'vs. per. ant.' }],
-            tendencia: tendencia6m('ingresos', f, ticketFilas),
+            tendencia: getTicketMensual(f).valores,
           };
         },
       },
       {
         tipo: 'kpi',
         titulo: 'Tasa de conversión',
-        formato: 'texto', // '—' sin cotizaciones emitidas (0% sería engañoso)
+        formato: 'pct',
         ayuda: 'Cotizaciones y proyectos aprobados sobre los emitidos (todo estado salvo Borrador), según fecha de emisión.',
         datos: (f) => {
           const c = getTasaConversion(f);
           return {
-            valor: c.emitidas ? `${c.pct}%` : '—',
+            valor: c.emitidas ? c.pct : null, // «—» sin emitidas (0% sería engañoso)
             sub: c.emitidas ? `${c.aprobadas} de ${c.emitidas}` : 'Sin emitidas',
             comparaciones: c.emitidas ? [{ variacion: c.variacion, texto: 'vs. per. ant.' }] : [],
-            tendencia: tendencia6m('cotizaciones', f, conversionFilas),
+            tendencia: getConversionMensual(f).valores,
           };
         },
       },
       {
         tipo: 'kpi',
         titulo: 'Ciclo de venta',
-        formato: 'texto', // '—' sin aprobadas (0 días sería engañoso)
+        formato: 'dias',
+        menorEsMejor: true, // subir días es malo: chip en rojo
         ayuda: 'Días promedio entre la emisión y la aprobación de las cotizaciones aprobadas del periodo. Menos días es mejor.',
         datos: (f) => {
           const c = getCicloVenta(f);
-          const anterior = Math.round(cicloFilas(consulta('cotizaciones', f).periodo('anterior').filas()));
+          const anterior = getCicloVenta(f, 'anterior').dias;
           return {
-            valor: c.cotizaciones ? `${c.dias} días` : '—',
+            valor: c.cotizaciones ? c.dias : null, // «—» sin aprobadas (0 días sería engañoso)
             sub: c.cotizaciones ? plural(c.cotizaciones, 'aprobada', 'aprobadas') : 'Sin aprobadas',
             comparaciones: c.cotizaciones && anterior
-              ? [{ variacion: invertirSemaforo(formatVariacion(c.dias, anterior)), texto: 'vs. per. ant.' }]
+              ? [{ variacion: formatVariacion(c.dias, anterior), texto: 'vs. per. ant.' }]
               : [],
-            tendencia: tendencia6m('cotizaciones', f, cicloFilas),
+            tendencia: getCicloMensual(f).valores,
           };
         },
       },
@@ -183,14 +166,13 @@ export default {
           ? 'Ingresos de cada mes frente a la meta mensual de la sucursal (línea punteada). En «Acumulado» se suman ambos.'
           : `Ingresos de cada mes. La meta no se muestra con filtro de ${motivoMeta(f)} porque se define por sucursal.`),
         controles: ['modo'],
-        etiquetaAnioAnterior: 'Meta mensual',
         datos: (f) => {
           const s = getIngresosVsMetaMensual(f);
           const ingresos = s.series[0];
           return {
             etiquetas: s.etiquetas,
             series: [hay(f.linea) ? { nombre: f.linea, clave: f.linea, valores: ingresos.valores } : ingresos],
-            anioAnterior: conMeta(f) ? s.series[1].valores : null,
+            referencia: conMeta(f) ? { nombre: 'Meta mensual', valores: s.series[1].valores } : null,
           };
         },
       },
@@ -215,6 +197,7 @@ export default {
         titulo: 'Embudo comercial',
         ayuda: 'Cotizaciones y proyectos emitidos en el periodo: cuántos avanzan a negociación y cuántos se aprueban, con el monto de cada etapa.',
         enlace: { texto: 'Ver cotizaciones', alClic: (nav) => irACotizaciones(nav) },
+        vacio: 'Sin cotizaciones emitidas en este periodo.',
         datos: (f) => {
           const e = getEmbudo(f);
           const q = (estado) => consulta('cotizaciones', f).donde('estado', estado);
@@ -237,8 +220,8 @@ export default {
       {
         tipo: 'ranking',
         estilo: 'lista',
-        // El motor solo resuelve titulo/ayuda como función: el resumen va en el título
-        titulo: (f, d) => (d && d.total ? `Cotizaciones por vencer · ${d.total} · ${clpCompacto(d.monto)}` : 'Cotizaciones por vencer'),
+        titulo: 'Cotizaciones por vencer',
+        subtitulo: (f, d) => (d.total ? `${plural(d.total, 'cotización', 'cotizaciones')} · ${clpCompacto(d.monto)}` : ''),
         ayuda: 'Cotizaciones abiertas cuya vigencia termina en menos de 7 días (foto de hoy: no depende del periodo). Haz clic en una para abrirla.',
         enlace: { texto: 'Ver todas', alClic: (nav) => irACotizaciones(nav) },
         vacio: 'No hay cotizaciones por vencer en los próximos 7 días.',
@@ -270,42 +253,30 @@ export default {
           { titulo: 'Vendedor', campo: 'nombre', destacar: true, barra: 'proporcion' },
           { titulo: 'Aprobado', campo: 'aprobado', formato: 'clp', destacar: true, derecha: true },
           { titulo: 'Ganadas', campo: 'ganadas', derecha: true },
-          { titulo: 'Conv.', campo: 'conversion', derecha: true },
+          { titulo: 'Conv.', campo: 'conversion', formato: 'pct', derecha: true },
           { titulo: 'Ciclo', campo: 'ciclo', derecha: true },
         ],
-        datos: (f) => {
-          const filas = consulta('cotizaciones', f).filas();
-          const lista = hay(f.vendedor) ? [f.vendedor] : vendedores();
-          const rows = lista.map((v) => {
-            const propias = filas.filter((r) => r.vendedor === v);
-            const aprobadas = propias.filter((r) => r.estado === 'Aprobada');
-            const emitidas = propias.filter((r) => r.emitida).length;
-            const ciclo = Math.round(cicloFilas(propias));
-            return {
-              clave: v,
-              nombre: v,
-              aprobado: aprobadas.reduce((s, r) => s + r.monto, 0),
-              ganadas: `${aprobadas.length} / ${emitidas}`,
-              conversion: emitidas ? `${pct(aprobadas.length, emitidas)}%` : '—',
-              ciclo: ciclo ? `${ciclo} d` : '—',
-            };
-          });
-          rows.sort((a, b) => b.aprobado - a.aprobado || a.nombre.localeCompare(b.nombre, 'es'));
-          const max = rows[0] && rows[0].aprobado ? rows[0].aprobado : 1;
-          rows.forEach((r) => { r.proporcion = Math.round((r.aprobado / max) * 100); });
-          return rows;
-        },
+        datos: (f) => getDesempenoPorVendedor(f).map((r) => ({
+          clave: r.vendedor,
+          nombre: r.vendedor,
+          aprobado: r.aprobado,
+          ganadas: `${r.aprobadas} / ${r.emitidas}`,
+          conversion: r.conversionPct, // null → «—»
+          ciclo: r.cicloDias === null ? null : `${r.cicloDias} d`,
+          proporcion: r.proporcion,
+        })),
         alClic: (fila, nav) => nav.filtrar('vendedor', fila.clave),
       },
       {
         tipo: 'ranking',
         estilo: 'lista',
-        titulo: (f, d) => (d && d.total ? `Motivos de rechazo · ${clpCompacto(d.monto)} perdidos` : 'Motivos de rechazo'),
+        titulo: 'Motivos de rechazo',
+        subtitulo: (f, d) => (d.total ? `${clpCompacto(d.monto)} perdidos` : ''),
         ayuda: 'Cotizaciones rechazadas en el periodo agrupadas por motivo, con el monto perdido. Haz clic para ver las rechazadas en Cotizaciones.',
         vacio: 'Sin cotizaciones rechazadas en este periodo.',
         datos: (f) => {
           const porMotivo = getMotivosRechazo(f);
-          const monto = consulta('cotizaciones', f).donde('estado', 'Rechazada').agruparPor('motivoRechazo').sumar('monto');
+          const monto = getMontoPorMotivoRechazo(f);
           const montoDe = (clave) => monto.valores[monto.claves.indexOf(clave)] || 0;
           const total = porMotivo.valores.reduce((a, b) => a + b, 0);
           return {
@@ -328,7 +299,8 @@ export default {
       {
         tipo: 'ranking',
         estilo: 'lista',
-        titulo: (f, d) => (d && d.filas.length ? `Top 5 clientes · ${d.pct}% de los ingresos` : 'Top 5 clientes'),
+        titulo: 'Top 5 clientes',
+        subtitulo: (f, d) => (d.filas.length ? `${d.pct}% de los ingresos del periodo` : ''),
         ayuda: 'Clientes con más ingresos en el periodo (sin ventas de mesón). Haz clic para abrir la ficha del cliente.',
         vacio: 'Sin clientes facturados en este periodo.',
         datos: (f) => {
@@ -352,18 +324,10 @@ export default {
         titulo: 'Clientes nuevos vs. recurrentes',
         ayuda: 'Clientes con ingresos en el periodo. Recurrente: ya tenía ingresos antes del inicio del periodo (con los mismos filtros); nuevo: es su primera compra. Variación vs. periodo anterior.',
         formato: 'numero',
+        vacio: 'Sin clientes con ingresos en este periodo.',
         datos: (f) => {
-          const contar = (cual) => {
-            const q = consulta('ingresos', f).periodo(cual).donde('clienteId', sinMostrador);
-            const inicio = q.rango().start;
-            const activos = new Set(q.filas().map((r) => r.clienteId));
-            const previos = new Set(consulta('ingresos', f).periodo('todo').donde('clienteId', sinMostrador)
-              .donde('fecha', (d) => d < inicio).filas().map((r) => r.clienteId));
-            const recurrentes = [...activos].filter((id) => previos.has(id)).length;
-            return { nuevos: activos.size - recurrentes, recurrentes };
-          };
-          const cur = contar('actual');
-          const prev = contar('anterior');
+          const cur = getClientesNuevosVsRecurrentes(f);
+          const prev = cur.anterior;
           return {
             items: [
               { clave: 'Recurrentes', etiqueta: 'Recurrentes', valor: cur.recurrentes, variacion: formatVariacion(cur.recurrentes, prev.recurrentes) },
@@ -377,10 +341,10 @@ export default {
         titulo: (f) => (hay(f.linea) ? 'Cartera por cobrar (todas las líneas)' : 'Cartera por cobrar'),
         ayuda: 'Saldo pendiente de las facturas por estado (foto de hoy: no depende del periodo). El filtro de vendedor se aplica por el vendedor del cliente; el de línea no aplica, porque una factura puede cubrir varias líneas. Haz clic para ver los clientes con deuda.',
         pistaClic: () => 'Ver clientes con deuda',
+        estados: 'facturas',
+        vacio: 'Sin saldo por cobrar.',
         datos: (f) => {
-          const r = hay(f.vendedor)
-            ? consulta('facturas', f).periodo('todo').donde('clienteId', (id) => vendedorDeCliente(id) === f.vendedor).agruparPor('estado').sumar('saldo')
-            : getCarteraPorEstado(f);
+          const r = getCarteraPorEstado(f);
           // 'Pagada' siempre tiene saldo 0: no es cartera
           return {
             items: r.claves

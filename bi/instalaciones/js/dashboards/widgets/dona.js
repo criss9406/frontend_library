@@ -14,25 +14,42 @@
      lista?: mismos items en el orden de la lista (por defecto, el de items)
    }
    Colores por categoría (línea de negocio, sucursal, estado) o por índice.
-   opciones: titulo, ayuda, lista (true por defecto), formato ('clp'),
-             alClic(item, nav) en segmento y en fila de la lista
+   opciones:
+     titulo, ayuda, enlace
+     lista:     true (defecto) | false → lista de detalle bajo la dona
+     formato:   'clp' (defecto) | 'numero' | 'pct' | 'dias' | 'horas'
+     estados:   'ots' | 'cotizaciones' | 'facturas' | 'inventario'
+                fuente de los estados, para su color (ver js/core/paleta.js)
+     vacio:     true | 'texto' → mensaje en vez de la dona si no hay items
+                o todos valen 0 (true: texto por defecto). Defecto: sin mensaje.
+     pistaClic: (item) => texto del title de cada fila (defecto 'Filtrar por …').
+                Es un callback: el motor no lo resuelve como opción-función.
+     alClic(item, nav) en segmento y en fila de la lista
+   Ej.: { tipo: 'dona', titulo: 'Cartera por cobrar', estados: 'facturas',
+          vacio: 'Sin saldo por cobrar.', datos: (f) => ({ items: [...] }) }
    ========================================================= */
 import { paleta, colorDe, conAlfa } from '../../core/paleta.js';
-import { formatear, chipHtml, agregar } from './comun.js';
+import { formatear, chipHtml, textoVacio, vacioHtml, agregar } from './comun.js';
 
 const TAG_TENDENCIA = { 'En crecimiento': 'tag-crecimiento', 'En caída': 'tag-caida', Estancada: 'tag-estancada' };
 
 export default {
   tarjeta: 'dash-chart-card',
   encabezado: true,
+  funciones: ['pistaClic'],
 
   render(tarjeta, datos, op, ctx) {
     const d = datos || {};
     const formato = op.formato || 'clp';
     const total = (d.items || []).reduce((s, it) => s + (Number(it.valor) || 0), 0);
+    const mensaje = textoVacio(op.vacio);
+    if (mensaje && !(d.items || []).some((it) => Number(it.valor))) {
+      agregar(tarjeta, vacioHtml(mensaje));
+      return undefined;
+    }
     const items = (d.items || []).map((it, i) => ({
       ...it,
-      color: colorDe(it.clave, i),
+      color: colorDe(it.clave, i, op.estados),
       pct: it.pct ?? (total > 0 ? Math.round((it.valor / total) * 1000) / 10 : 0),
     }));
     const porClave = new Map(items.map((it) => [String(it.clave), it]));

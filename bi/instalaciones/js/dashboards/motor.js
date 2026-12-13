@@ -34,7 +34,7 @@
    WIDGET EN UN CONFIG:
    {
      tipo:   'kpi' | 'meta' | 'linea' | 'barras' | 'dona' | 'embudo' | 'ranking' | 'alertas'
-     titulo: texto | (f, datos) => texto
+     titulo: texto
      ayuda?: texto del (i)
      ancho?: 1 | 2                       columnas que ocupa (defecto 1)
      datos:  (f, { estado, una }) => …   f = { sucursal, periodo, busqueda, ...filtros propios }
@@ -44,9 +44,27 @@
      enlace?: { texto, alClic(nav) }     botón .link-action en el encabezado
      ...opciones propias del tipo (ver cada archivo en widgets/)
    }
+   OPCIONES-FUNCIÓN: cualquier opción (titulo, ayuda, subtitulo, formato,
+   vacio, estados, menorEsMejor, ...) puede ser una función que se
+   resuelve en cada render, después de calcular los datos:
+       (f, datos, { estado }) => valor
+         f      los mismos filtros que recibió datos()
+         datos  lo que devolvió datos() en este render
+         estado el estado de los controles del widget (p. ej. { modo })
+       Ej.: titulo: (f) => (f.linea === 'todas' ? 'Ingresos' : `Ingresos · ${f.linea}`)
+            subtitulo: (f, d) => `${d.total} cotizaciones`
+   No se resuelven (son callbacks o se leen al montar): tipo, datos,
+   alClic, enlace, ancho, controles y las que el widget declare en
+   `funciones` (p. ej. pistaClic en 'dona').
    Grilla: suma de anchos 4 → grid-4 · 3 → grid-3 (o grid-charts si es 2+1)
            · 2 → dash-panels-grid · 1 widget solo → ancho completo.
    Margen entre filas: mb-6 (mb-4 si la fila es solo de KPIs); la última, sin margen.
+   Alineación: los gráficos (.dash-chart-card) que quedan uno al lado del otro
+   igualan la altura de su encabezado (la del más alto, con espacio bajo el
+   título de los más bajos), así el área del
+   gráfico empieza a la misma altura aunque solo uno tenga controles o su
+   título ocupe dos líneas. Se recalcula tras cada render y al cambiar el
+   ancho del cuerpo (ventana, sidebar colapsado).
    ========================================================= */
 import { SUCURSALES_MAP, refreshIcons } from '../core/formato.js';
 import { GlobalFilters } from '../core/filtros-globales.js';
@@ -57,6 +75,9 @@ import { DASHBOARDS } from './registro.js';
 
 const ESPERA_RENDER = 110; // ms; breve estado «recalculando» igual al Dashboard original
 const SIN_FILTRO = ['todas', 'todos', '', null, undefined];
+
+// Opciones que nunca se resuelven como opción-función (callbacks o leídas al montar)
+const NO_RESOLVER = ['tipo', 'datos', 'alClic', 'enlace', 'ancho', 'controles'];
 
 const CONTROLES_GLOBALES = {
   sucursal: { id: 'branchSelect', evento: 'change' },
@@ -143,11 +164,12 @@ function montarWidget(d, cfg, indice, claseExtra) {
 
   if (mod.encabezado) {
     const titulo = typeof cfg.titulo === 'function' ? '' : (cfg.titulo || '');
+    const ayuda = typeof cfg.ayuda === 'function' ? '' : (cfg.ayuda || '');
     const enc = crear(`
                 <div class="dash-card-header">
                   <div class="dash-title-wrap">
                     <h3 class="card-subtitle-title">${titulo}</h3>
-                    ${cfg.ayuda ? `<span class="info-tip" tabindex="0" data-tip="${cfg.ayuda}">
+                    ${cfg.ayuda ? `<span class="info-tip" tabindex="0" data-tip="${ayuda}">
                       <i data-lucide="info"></i>
                     </span>` : ''}
                   </div>
@@ -164,6 +186,7 @@ function montarWidget(d, cfg, indice, claseExtra) {
     tarjeta.appendChild(enc);
     w.encabezado = enc;
     w.tituloEl = enc.querySelector('.card-subtitle-title');
+    w.ayudaEl = enc.querySelector('.info-tip');
   }
   return w;
 }
@@ -360,7 +383,44 @@ function programarRender(d) {
     renderizar(d, f);
     d.cuerpo.classList.remove('is-loading');
     refreshIcons();
+    alinearEncabezados(d);
   }, ESPERA_RENDER);
+}
+
+/* Encabezados de gráficos lado a lado con la misma altura (ver cabecera).
+   El espacio se agrega abajo (padding-bottom), así los títulos quedan
+   en la misma línea y el gráfico empieza a la misma altura. */
+function alinearEncabezados(d) {
+  const lista = d.widgets.filter((w) => w.encabezado && w.tarjeta.classList.contains('dash-chart-card'));
+  lista.forEach((w) => { w.encabezado.style.paddingBottom = ''; });
+  const grupos = new Map();
+  lista.forEach((w) => {
+    const r = w.tarjeta.getBoundingClientRect();
+    if (!r.width) return;
+    const clave = Math.round(r.top);
+    const g = grupos.get(w.tarjeta.parentElement) || new Map();
+    if (!g.has(clave)) g.set(clave, []);
+    g.get(clave).push(w);
+    grupos.set(w.tarjeta.parentElement, g);
+  });
+  grupos.forEach((g) => g.forEach((fila) => {
+    if (fila.length < 2) return;
+    const altos = fila.map((w) => w.encabezado.getBoundingClientRect().height);
+    const max = Math.max(...altos);
+    fila.forEach((w, i) => {
+      if (max - altos[i] >= 1) w.encabezado.style.paddingBottom = `${max - altos[i]}px`;
+    });
+  }));
+}
+
+/* Opciones del widget con las opciones-función ya resueltas */
+function resolverOpciones(w, f, datos) {
+  const fijas = NO_RESOLVER.concat(w.mod.funciones || []);
+  const op = { ...w.cfg };
+  Object.keys(op).forEach((k) => {
+    if (typeof op[k] === 'function' && !fijas.includes(k)) op[k] = op[k](f, datos, { estado: w.estado });
+  });
+  return op;
 }
 
 function renderizar(d, f) {
@@ -383,10 +443,9 @@ function renderizar(d, f) {
 
     try {
       const datos = w.cfg.datos ? w.cfg.datos(f, { estado: w.estado, una }) : undefined;
-      const op = { ...w.cfg };
-      if (typeof w.cfg.titulo === 'function') op.titulo = w.cfg.titulo(f, datos);
-      if (typeof w.cfg.ayuda === 'function') op.ayuda = w.cfg.ayuda(f, datos);
+      const op = resolverOpciones(w, f, datos);
       if (w.tituloEl && typeof w.cfg.titulo === 'function') w.tituloEl.textContent = op.titulo;
+      if (w.ayudaEl && typeof w.cfg.ayuda === 'function') w.ayudaEl.setAttribute('data-tip', op.ayuda || '');
       const clic = w.cfg.alClic ? (item) => w.cfg.alClic(item, nav) : null;
       w.instancia = w.mod.render(w.tarjeta, datos, op, { f, estado: w.estado, indice: w.indice, clic }) || null;
     } catch (err) {
@@ -414,6 +473,20 @@ function iniciarDashboards() {
       programarRender(d);
     });
   });
+
+  // Al cambiar el ancho del cuerpo (ventana, sidebar colapsado), los encabezados
+  // pueden pasar a otra línea: realinear. Solo cambios de ancho (evita ciclos).
+  if (typeof ResizeObserver !== 'undefined') {
+    montados.forEach((d) => {
+      let ancho = 0;
+      new ResizeObserver((entradas) => {
+        const nuevo = Math.round(entradas[0].contentRect.width);
+        if (!nuevo || nuevo === ancho) return;
+        ancho = nuevo;
+        if (d.conContenido) alinearEncabezados(d);
+      }).observe(d.cuerpo);
+    });
+  }
 
   // El primer dashboard del registro es la sección activa al cargar
   if (montados.length) irA(montados[0].id);

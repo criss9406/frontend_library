@@ -13,7 +13,9 @@
      }]
      indicadores?: [{ etiqueta, valor }]   (color automático por posición)
    }
-   opciones: titulo, ayuda, alClic(item, nav)
+   opciones: titulo, ayuda, enlace, alClic(item, nav)
+   Sin opción vacio: la lista se arma en el config y siempre tiene filas
+   (una alerta en 0 se muestra en verde, «sin problema»).
    ========================================================= */
 import { agregar } from './comun.js';
 

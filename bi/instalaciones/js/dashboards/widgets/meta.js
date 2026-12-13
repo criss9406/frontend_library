@@ -7,7 +7,8 @@
      items:  [{ clave, nombre, valor, meta, pct }]    en el orden a mostrar
      activa: clave seleccionada ('todas' = ninguna; resalta y atenúa el resto)
    }
-   opciones: titulo (texto o (f) => texto), ayuda, alClic(item, nav) opcional
+   opciones: titulo, ayuda (texto o (f, datos) => texto), alClic(item, nav) opcional
+   Dibuja su propio encabezado (no usa .dash-card-header ni enlace).
    Va solo en su fila (ocupa el ancho completo).
    ========================================================= */
 import { formatCLP } from '../../core/formato.js';

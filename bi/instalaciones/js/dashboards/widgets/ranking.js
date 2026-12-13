@@ -6,26 +6,35 @@
      opciones.columnas: [{
        titulo:   'Ingresos'
        campo:    'ingresos'
-       formato?: 'texto' (defecto) | 'clp' | 'numero' | 'pct' | 'dias'
+       formato?: 'texto' (defecto) | 'clp' | 'numero' | 'pct' | 'dias' | 'horas'
                  | 'variacion' (chip de formatVariacion) | 'etiqueta' (badge)
        destacar?: true → <strong>
        derecha?:  true → alineado a la derecha
        barra?:    'campo' con 0–100 → barra de proporción bajo el valor
      }]
+     Un valor null/undefined se muestra «—» en cualquier formato.
+     opciones.subtitulo: texto sobre la tabla (igual que en 'lista').
+     opciones.vacio: true | 'texto' → mensaje en vez de la tabla si no hay filas
+                     (true: texto por defecto). Defecto: tabla con solo encabezados.
    estilo 'lista'
-     datos: [{ clave, nombre, detalle?, valor }]
-     opciones: subtitulo ('Top 5 clientes del periodo'), vacio (texto sin filas),
-               formato ('clp')
+     datos: [{ clave, nombre, detalle?, valor }]  (o { filas: [...] , ...extra })
+     opciones: subtitulo ('Top 5 clientes del periodo'; texto o (f, datos) => texto),
+               vacio (texto sin filas; defecto 'Sin datos en este periodo.'),
+               formato ('clp' | 'numero' | 'pct' | 'dias' | 'horas')
    opciones comunes: titulo, ayuda, enlace, alClic(fila, nav)
+   Con { filas, ...extra } los datos extra sirven a las opciones-función:
+     subtitulo: (f, d) => `${d.total} en total`
+   Ej.: { tipo: 'ranking', estilo: 'lista', titulo: 'Top 5 clientes',
+          subtitulo: (f, d) => `${d.pct}% de los ingresos`, datos: (f) => ({ filas, pct }) }
    ========================================================= */
-import { formatear, chipHtml, agregar } from './comun.js';
+import { formatear, formatearOVacio, chipHtml, textoVacio, vacioHtml, agregar } from './comun.js';
 
 function celda(fila, col) {
   const v = fila[col.campo];
   let html;
   if (col.formato === 'variacion') html = chipHtml(v);
   else if (col.formato === 'etiqueta') html = `<span class="badge badge-primary">${v}</span>`;
-  else html = formatear(v, col.formato || 'texto');
+  else html = formatearOVacio(v, col.formato || 'texto'); // null → «—»
   if (col.destacar) html = `<strong>${html}</strong>`;
   if (col.barra) {
     html = `
@@ -36,9 +45,11 @@ function celda(fila, col) {
   return `<td${col.derecha ? ' class="text-right"' : ''}>${html}</td>`;
 }
 
+const subtituloHtml = (op) => (op.subtitulo ? `<span class="meta-label" style="display:block; margin-bottom:8px;">${op.subtitulo}</span>` : '');
+
 function tabla(filas, op, clic) {
   const cols = op.columnas || [];
-  return `
+  return `${subtituloHtml(op)}
       <div class="table-responsive">
         <table class="data-table">
           <thead>
@@ -82,7 +93,7 @@ function lista(filas, op) {
 
   return `
       <div>
-        ${op.subtitulo ? `<span class="meta-label" style="display:block; margin-bottom:8px;">${op.subtitulo}</span>` : ''}
+        ${subtituloHtml(op)}
         <div class="top-clients-list">${items}</div>
       </div>
     `;
@@ -95,7 +106,8 @@ export default {
   render(tarjeta, datos, op, ctx) {
     const filas = Array.isArray(datos) ? datos : ((datos && datos.filas) || []);
     const cuerpo = agregar(tarjeta, '<div></div>');
-    cuerpo.innerHTML = op.estilo === 'lista' ? lista(filas, op) : tabla(filas, op, ctx.clic);
+    const mensaje = op.estilo !== 'lista' && !filas.length ? textoVacio(op.vacio) : null;
+    cuerpo.innerHTML = mensaje ? vacioHtml(mensaje) : (op.estilo === 'lista' ? lista(filas, op) : tabla(filas, op, ctx.clic));
 
     if (ctx.clic) {
       cuerpo.addEventListener('click', (e) => {

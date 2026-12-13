@@ -359,6 +359,30 @@ Son cambios en archivos compartidos que las Etapas 4 y 5 no aplicaron, a propós
 | K7 | `selectores/ventas.js` y `crecimiento.js` | `getClientesNuevosVsRecurrentes` no aplica los filtros propios salvo `linea`. `getCicloVenta` no admite el período anterior. |
 | K8 | Encabezado de widgets | Dos gráficos lado a lado quedan con el eje X desalineado unos 12 px cuando solo uno tiene controles. |
 
+### K1–K8 aplicadas (2026-12-13)
+
+El usuario las aprobó y las aplicó un subagente.
+
+| # | Cambio |
+|---|---|
+| K1 | `colorDeEstado(estado, fuente)` en `paleta.js`: cada fuente (ots, cotizaciones, facturas, inventario) tiene su mapa de estados, alineado con sus badges. El widget elige el mapa con `estados: 'ots'`. |
+| K2 | `barras`: `colores: 'uniforme'`. Los ejes de `barras` y `linea` usan el formato del widget (`pct`, `clp`, `numero`, `dias`, `horas`). |
+| K3 | Cualquier opción de un widget puede ser una función `(f, datos, { estado }) => valor`. Se exceptúan `tipo`, `datos`, `alClic`, `enlace`, `ancho` y `controles`. |
+| K4 | `kpi`: `menorEsMejor: true`. Con valor `null` muestra «—». Formatos nuevos: `horas` y `dias` en es-CL. |
+| K5 | Opción `vacio: true | 'texto'` en `embudo`, `dona`, `barras`, `linea` y en `ranking` estilo tabla. Viene desactivada por defecto. |
+| K6 | `linea`: los datos aceptan `referencia: { nombre, valores }`, que se dibuja como línea punteada. |
+| K7 | `getClientesNuevosVsRecurrentes` aplica todos los filtros. `getCicloVenta(f, cual)`. Selectores nuevos en `ventas.js`: ticket, conversión y ciclo mensual, desempeño por vendedor y monto por motivo de rechazo. |
+| K8 | El motor iguala la altura de los encabezados de los gráficos que quedan en la misma fila visual y la recalcula al cambiar el ancho. |
+
+Ventas y Operaciones ya no usan trucos: los reemplazaron las opciones nuevas y los selectores.
+
+**Verificación:**
+- **Crecimiento:** idéntico en 100 combinaciones. La única diferencia es la que causa K8 a 1440 px: la fila 3 queda alineada y es 53 px más alta.
+- **Ventas y Operaciones:** mismas cifras. Solo cambian a propósito los colores de estado, los mensajes de vacío, los subtítulos y los ejes con unidad.
+- **CRM:** sin cambios.
+
+**Bug de la Etapa 4, que es código nuevo y no heredado del original:** en Ventas, los dos gráficos de la fila 2 crecen unos 51 px en cada re-render. La causa es `.dash-canvas-lg { flex: 1 }` con leyendas de distinta altura. Se corrige en la Etapa 6.
+
 ### Bugs heredados que vieron las Etapas 4 y 5 (no corregidos)
 
 - En móvil, `.grid-charts` y `.dash-panels-grid` usan `1fr` en lugar de `minmax(0, 1fr)`. Una tabla ancha desborda la pantalla de 375 px, y ya le pasa al ranking de Crecimiento.
