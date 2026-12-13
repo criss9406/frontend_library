@@ -6,11 +6,11 @@ Esta guía basta para agregar gráficos y dashboards a la maqueta sin leer el c�
 
 1. [Qué es la maqueta y cómo se prueba](#1-qué-es-la-maqueta-y-cómo-se-prueba)
 2. [Mapa de carpetas](#2-mapa-de-carpetas)
-3. [Fuentes de datos](#3-fuentes-de-datos)
-4. [Filtros](#4-filtros)
+3. [Fuentes de datos](#3-fuentes-de-datos) (3.5 inventario y estado de stock · [3.6 lo que no hay: compras y movimientos](#36-lo-que-no-hay-compras-y-movimientos-de-bodega))
+4. [Filtros](#4-filtros) (4.2 incluye los campos con el mismo nombre en varias fuentes)
 5. [API de `consulta`](#5-api-de-consulta)
 6. [Selectores disponibles](#6-selectores-disponibles)
-7. [Config de un dashboard](#7-config-de-un-dashboard)
+7. [Config de un dashboard](#7-config-de-un-dashboard) (7.4 incluye los controles del CRM y de los dashboards para `nav.ir`)
 8. [Catálogo de widgets](#8-catálogo-de-widgets)
 9. [Colores](#9-colores)
 10. [Reglas](#10-reglas)
@@ -46,6 +46,8 @@ Luego abre `http://localhost:5500/bi/instalaciones/`.
 Chart.js, Lucide (íconos) y la fuente Inter se cargan desde CDN, así que hace falta internet.
 
 La fecha de referencia es la del equipo: los períodos («Este mes», etc.), los atrasos y los vencimientos se calculan contra el día de hoy.
+
+Qué se puede medir en el tiempo: ingresos, OT, cotizaciones y facturas tienen fecha. El inventario es solo una foto de hoy: no hay tendencias ni variaciones de stock, y no hay fuente de compras ni de movimientos de bodega (ver 3.6).
 
 ---
 
@@ -106,6 +108,18 @@ Convenciones:
 - **Vendedores:** `'Camila Fuentes'`, `'Marcelo Díaz'`, `'Ignacio Vera'`, `'Paula Araya'`.
 
 **«Foto de hoy» vs. «del período».** El filtro de período se aplica solo, sobre el campo `fecha` de cada fila. Una cifra «del período» usa ese filtro, por ejemplo las OT que inician este mes. Una cifra que es una «foto de hoy» (OT abiertas, atrasadas, cotizaciones por vencer, saldo por cobrar, stock) debe ignorarlo con `.periodo('todo')`. `inventario` no tiene fecha: siempre es foto de hoy.
+
+Fuentes con fecha (rango de los datos de prueba):
+
+| Fuente | Campo `fecha` | Desde – hasta |
+|---|---|---|
+| `ingresos` | emisión del documento | enero 2025 – diciembre 2026 (24 meses) |
+| `ots` | inicio programado | marzo – diciembre 2026 |
+| `cotizaciones` | emisión | mayo – diciembre 2026 |
+| `facturas` | emisión | marzo – diciembre 2026 |
+| `inventario` | **no tiene** | foto de hoy |
+
+Solo `ingresos` sirve para comparar con el año anterior: las otras fuentes empiezan en 2026 y sus variaciones «vs. año ant.» salen «Sin base».
 
 ### 3.1 `ingresos`
 
@@ -232,22 +246,52 @@ Un registro por producto (45), visto desde la sucursal del filtro. Con `'todas'`
 | `nombre` | string | nombre | `'Bomba sumergible Pedrollo 7.5 HP'` |
 | `categoria` | string | ver lista abajo | `'Bombas'` |
 | `unidad` | string | `'un'`, `'m'` o `'saco'` | `'un'` |
-| `proveedorId` | string | `'PRV-01'` a `'PRV-08'` | `'PRV-01'` |
+| `proveedorId` | string | `'PRV-01'` a `'PRV-08'` (solo el código: la fuente no trae el nombre del proveedor) | `'PRV-01'` |
 | `bodega` | string | vista usada: `'todas'` o la sucursal | `'todas'` |
-| `fisico` | number | stock físico | 12 |
-| `reservado` | number | reservado para OT | 0 |
+| `fisico` | number | stock físico, en la `unidad` del producto | 12 |
+| `reservado` | number | reservado para cotizaciones, proyectos y OT | 0 |
 | `disponible` | number | `fisico − reservado` | 12 |
-| `minimo` | number | stock mínimo | 12 |
+| `minimo` | number | stock mínimo (× 4 con `'todas'`) | 12 |
 | `costo` | number | costo unitario | 810000 |
 | `precio` | number | precio de venta unitario | 1180000 |
 | `valorInventario` | number | `fisico × costo` | 9720000 |
-| `estadoStock` | string | `'Sin stock'`, `'Crítico'`, `'Bajo'` u `'OK'` | `'OK'` |
-| `enQuiebre` | boolean | producto en quiebre según Bodega | false |
-| `bajoMinimo` | boolean | producto bajo el mínimo según Bodega | false |
+| `estadoStock` | string | `'Sin stock'`, `'Crítico'`, `'Bajo'` u `'OK'` (reglas abajo) | `'OK'` |
+| `enQuiebre` | boolean | `disponible <= 0` (= `estadoStock === 'Sin stock'`) | false |
+| `bajoMinimo` | boolean | `0 < disponible < minimo` (= `'Crítico'` o `'Bajo'`) | false |
 
-Categorías: Bombas, Cables sumergibles, Cañerías y fittings, Consumibles de perforación, Estanques y acumuladores, Filtros y tratamiento, Tableros y eléctrico, Tuberías de ademe/entubado, Válvulas.
+Categorías: Bombas, Cables sumergibles, Cañerías y fittings, Consumibles de perforación, Estanques y acumuladores, Filtros y tratamiento, Tableros y eléctrico, Tuberías de ademe/entubado, Válvulas. (Ojo: `categoria` de `ots` es otra cosa, ver 4.2.)
 
-Filtros que aplica: sucursal (de la forma descrita), búsqueda (en `id`, `nombre` y `categoria`) y filtros propios con nombre de campo (`categoria`, `estadoStock`…).
+**Estado de stock.** Se calcula con `disponible` y `minimo`, igual que Bodega:
+
+| `estadoStock` | Regla | `enQuiebre` | `bajoMinimo` |
+|---|---|---|---|
+| `'Sin stock'` | `disponible <= 0` | true | false |
+| `'Crítico'` | `disponible < minimo × 0,5` | false | true |
+| `'Bajo'` | `disponible < minimo` | false | true |
+| `'OK'` | el resto | false | false |
+
+Los tres campos son coherentes siempre (comprobado en las 5 vistas de sucursal). «Bajo el mínimo» de Bodega (`bajoMinimo`) incluye los críticos; si quieres solo los «Bajo», filtra por `estadoStock`. Con `'todas'`, los datos de prueba dan 2 sin stock, 7 críticos, 6 bajos y 30 OK.
+
+**Unidades.** `fisico`, `reservado`, `disponible` y `minimo` están en la unidad de cada producto: `'un'` (40 productos), `'m'` (2 cables) o `'saco'` (3). No los sumes entre productos («3 bombas + 260 m de cable» no significa nada). Para totales usa montos: `valorInventario` (ya es `fisico × costo`) o calcula con `.agregar((filas) => filas.reduce((s, p) => s + Math.max(0, p.disponible) * p.costo, 0))` (o `× precio` para valor de venta). Contar productos (`.contar()`) sí se puede.
+
+**Proveedores.** Solo existe `proveedorId` (`'PRV-01'` a `'PRV-08'`, todos con productos). El nombre vive en el módulo Bodega y no está en la fuente: muestra el código o propón el campo (regla 10.1). El filtro `filterBodProveedor` de Bodega usa esos mismos códigos.
+
+Filtros que aplica: sucursal (de la forma descrita), búsqueda (en `id`, `nombre` y `categoria`) y filtros propios con nombre de campo (`categoria`, `estadoStock`, `proveedorId`…). El período no la afecta.
+
+### 3.6 Lo que no hay: compras y movimientos de bodega
+
+No hay fuente de compras, órdenes de compra, movimientos, traspasos ni reservas. Con las 5 fuentes no se puede medir consumo, entradas, rotación por producto ni la evolución del stock.
+
+Los datos existen en `js/data/bodega.js` (los usa el módulo Bodega), con fecha:
+
+| Arreglo | Qué tiene |
+|---|---|
+| `BODEGA_MOVIMIENTOS` | ~80 movimientos de los últimos ~85 días: `fecha` (texto `dd-mm-aaaa`), `tipo` (`'Entrada por compra'`, `'Salida por OT'`, `'Salida por venta'`, `'Ajuste'`, `'Devolución'`, `'Traspaso salida'`, `'Traspaso entrada'`), `productoId`, `bodega`, `cantidad` (negativa en salidas), `documentoId`, `usuario` |
+| `BODEGA_OCS` | 10 órdenes de compra: `fecha`, `proveedorId`, `bodega`, `estado` (`'Borrador'`, `'Enviada'`, `'Recibida parcial'`, `'Recibida'`) e `items` con `cantidad`, `recibida` y `costoUnitario` |
+| `BODEGA_TRASPASOS`, `BODEGA_RESERVAS` | 2 traspasos y 6 reservas |
+| `BODEGA_PROVEEDORES` | los 8 proveedores con su `nombre` |
+
+Un config o un selector no puede leerlos (regla 10.1 y receta 11.3). Si el dashboard lo necesita, **propón** una fuente nueva en `js/datos/hechos.js` (por ejemplo `'movimientos'` o `'compras'`) que solo lea y aplane esos arreglos, sin agregar campos a `js/data/*`: una fila por movimiento o por línea de OC, con `fecha` como `Date`, `sucursal` = `bodega` y montos `cantidad × costo`. Explica qué métrica habilita y no la crees sin que te lo pidan: `hechos.js` está entre los archivos que no se tocan para sumar un dashboard.
 
 ---
 
@@ -316,9 +360,38 @@ Con `opciones: 'auto'` las opciones son los valores distintos del campo en toda 
 
 Cuidados:
 
-- El filtro se aplica a **todas** las fuentes que tengan un campo con ese nombre. Por ejemplo, `tipoServicio` existe en `ots` y en `cotizaciones`, y `estado` existe en `ots`, `cotizaciones` y `facturas`. Si una fuente no debe filtrarse, quita la clave antes de consultar: `consulta('facturas', { ...f, estado: 'todas' })`.
+- El filtro se aplica a **todas** las fuentes que tengan un campo con ese nombre, aunque signifique otra cosa (tabla de abajo).
 - Si una fuente no tiene el campo, el filtro no la afecta. Avísalo en el título o la ayuda del widget (como hace Operaciones con el margen).
 - Solo funciona con campos de texto. El select entrega texto, así que un campo booleano o numérico (`atrasada`, `vigenciaDias`) nunca coincide.
+
+**Campos con el mismo nombre en varias fuentes.** Un filtro propio con uno de estos nombres filtra todas las fuentes de la fila:
+
+| Campo | Fuentes y significado | Riesgo con un filtro propio |
+|---|---|---|
+| `categoria` | `ots`: `'servicios'` o `'productos'`. `inventario`: categoría de producto (`'Bombas'`…) | **significado distinto**: con `categoria: 'Bombas'`, `ots` queda en 0; con `'servicios'`, `inventario` queda vacío |
+| `estado` | `ots`: 5 estados de OT. `cotizaciones`: 6 estados. `facturas`: 4 estados. `'Vencida'` existe en cotizaciones y facturas | **significado distinto**: un filtro de estado de OT deja en 0 cotizaciones y facturas |
+| `origen` | `ingresos`: `'Factura'`, `'Facturación histórica'`, `'Venta histórica'`. `ots`: `'Directa'`, `'Cotización'`, `'Proyecto'` | **significado distinto**: deja la otra fuente en 0 |
+| `costo` | `ingresos`: costo estimado de la fila (CLP). `inventario`: costo unitario del producto | no se filtra (numérico), pero no son comparables |
+| `monto` | `ingresos`: parte de la factura; `ots`: monto de la OT; `cotizaciones`: total con IVA; `facturas`: total facturado | no se filtra; no sumes montos de fuentes distintas como si fueran lo mismo |
+| `id` | `ots`, `cotizaciones`, `facturas`, `inventario`: el código propio de cada una | cada fuente tiene sus códigos: un filtro por `id` deja las demás en 0 |
+| `fecha` | `ingresos`, `facturas`, `cotizaciones`: emisión. `ots`: inicio programado | no se filtra con un select (es `Date`) |
+| `tipoServicio` | `ots` y `cotizaciones`: los mismos 5 valores | mismo significado: filtra las dos (es lo que suele quererse) |
+| `linea` | `ingresos`, `ots`, `cotizaciones`: las mismas 4 líneas, derivadas de la OT o del tipo de servicio | mismo significado. `facturas` no la tiene |
+| `vendedor` | `ingresos`: vendedor **del cliente** (`null` en mostrador). `cotizaciones`: vendedor **de la cotización** | hoy coinciden en los datos de prueba, pero son conceptos distintos. `facturas` no lo tiene |
+| `sucursal` | `ingresos` y `ots`: la de la OT (o del cliente). `cotizaciones`: la del documento. `facturas`: **la del cliente**. `inventario`: la bodega vista | es el filtro global; hoy coinciden en los datos de prueba |
+| `clienteId`, `clienteNombre` | `ingresos`, `ots`, `cotizaciones`, `facturas` | mismo significado |
+
+**Neutralizar un filtro propio en una consulta.** Si un widget no debe responder a un filtro propio, pásale `f` con esa clave en `'todas'`:
+
+```js
+// Dashboard con filtro propio 'categoria' (de inventario): el widget de OT no debe filtrarse
+datos: (f) => consulta('ots', { ...f, categoria: 'todas' }).agruparPor('estado').contar(),
+
+// Filtro 'estado' pensado para facturas, en un widget de OT
+datos: (f) => consulta('ots', { ...f, estado: 'todas' }).periodo('todo').donde('abierta', true).contar(),
+```
+
+Avisa en la ayuda o el título que ese widget no usa el filtro (regla 10.6).
 
 ---
 
@@ -396,6 +469,7 @@ consulta('ots', f).agruparPor('origen').separarPor('prioridad').contar()
 - `claves`: el valor crudo de cada grupo. Úsalas en `alClic` y para buscar un valor: `r.valores[r.claves.indexOf('santiago')]`.
 - `etiquetas`: el texto para mostrar. Para `sucursal` es el nombre corto (`'Santiago'`); para `clienteId`, el nombre del cliente; para booleanos, `'Sí'`/`'No'`; para tiempo, `'Dic 26'` (mes), `'Sem 07-12'` (semana que empieza ese lunes) o `'07-12'` (día). Las claves de tiempo son `'2026-12'`, `'2026-12-07'` y `'2026-12-07'`.
 - Los resultados agrupados también aceptan `.ordenar()` y `.top(n)` después del terminal: `consulta('ingresos', f).agruparPor('clienteId').sumar('monto').top(5)`.
+- Grupos y `series` de los campos de orden de negocio (`linea`, `sucursal`, estados, `tipoServicio` de `ots`) vienen **completos**, con 0, aunque un `.donde()` los haya excluido. Cómo quitarlos: 5.4.
 
 Estas formas son las que esperan los widgets `barras` y `linea` (sección 8).
 
@@ -406,12 +480,40 @@ Estas formas son las que esperan los widgets `barras` y `linea` (sección 8).
   - `linea`: Excavación de pozos, Instalación de equipos, Mantención y reparación, Venta de productos.
   - `sucursal`: santiago, valparaiso, concepcion, laserena.
   - `estado` de `ots`: Programada, En ejecución, En pausa, Completada, Cerrada/Facturada.
-  - `tipoServicio` de `ots`: Excavación de pozos, Instalación de equipos, Mantención, Reparación, Venta de productos.
+  - `tipoServicio` de `ots`: Excavación de pozos, Instalación de equipos, Mantención, Reparación, Venta de productos. (En `cotizaciones`, `tipoServicio` va en el grupo «el resto».)
   - `estado` de `cotizaciones`: Borrador, Enviada, En negociación, Aprobada, Rechazada, Vencida.
   - `estado` de `facturas`: Pagada, Parcial, Pendiente, Vencida.
   - `estadoStock` de `inventario`: Sin stock, Crítico, Bajo, OK.
 - **El resto**: solo los valores presentes, en orden alfabético de la etiqueta (números de menor a mayor; `'No'` antes que `'Sí'`).
 - Valores vacíos (`null`, `undefined`, `''`) forman el grupo con clave y etiqueta `'Sin dato'`, siempre al final.
+
+**Los campos de orden de negocio salen completos siempre**, también como `series` de `separarPor`, aunque un `.donde()` o un filtro (de `f`) los haya excluido: esas series llegan con todos sus valores en 0. Por ejemplo:
+
+```js
+consulta('ots', f).periodo('todo').donde('abierta', true).agruparPor('semana').separarPor('estado').contar()
+// series: Programada, En ejecución, En pausa, Completada (todo 0), Cerrada/Facturada (todo 0)
+
+consulta('ingresos', { ...f, linea: 'Venta de productos' }).agruparPor('mes').separarPor('linea').sumar('monto')
+// series: las 4 líneas; solo 'Venta de productos' tiene valores
+```
+
+En un gráfico eso deja series vacías en la leyenda. Fíltralas por clave al devolver los datos:
+
+```js
+// Quitar las series que valen 0 en todo el tramo (Operaciones, backlog)
+datos: (f) => {
+  const r = consulta('ots', f).periodo('todo').donde('abierta', true).agruparPor('semana').separarPor('estado').contar();
+  return { ...r, series: r.series.filter((s) => s.valores.some((v) => v > 0)) };
+},
+
+// Dejar solo series con ciertas claves (Ventas, con filtro de línea)
+datos: (f) => {
+  const r = consulta('ingresos', f).periodo({ meses: 12 }).agruparPor('mes').separarPor('linea').sumar('monto');
+  return f.linea === 'todas' ? r : { ...r, series: r.series.filter((s) => s.clave === f.linea) };
+},
+```
+
+Lo mismo con un agrupado simple (`claves`/`valores`): para quitar categorías, filtra los índices, como en el ejemplo de `dona` de 8.5 (`.filter((it) => it.valor > 0)`).
 
 ### 5.5 Otras utilidades
 
@@ -441,62 +543,66 @@ Un selector es una función `(f) => resultado` para métricas que no salen con u
 import { getTasaConversion } from '../datos/selectores/ventas.js';
 ```
 
-«Agrupado» significa la forma `{ etiquetas, valores, claves }` de la sección 5.3.
+Convenciones de las tablas:
+
+- «Agrupado» = `{ etiquetas, valores, claves }` (sección 5.3). «Series» = `{ etiquetas, series: [{ nombre, valores }] }`.
+- Todo campo es un **número** salvo que se diga otra cosa. «Arreglo» = lista de filas u objetos; «texto» = string.
+- «variación» = un objeto de `formatVariacion` (`{ pct, label, cls, arrow }`, sección 5.5), no un número.
+- «%» = número entero de 0 a 100 (o más), salvo que diga «1 decimal».
+- Qué filtros de `f` usa cada selector va en la columna «Filtros». «Todos» = sucursal, período y cualquier filtro propio con nombre de campo de la fuente (sección 4.2).
 
 ### `selectores/ventas.js`
 
-| Selector | Devuelve | Sirve para |
-|---|---|---|
-| `getIngresosVsMeta(f)` | `{ ingresos, meta, pct, faltante }`. Meta = meta mensual de la sucursal × meses del período | `kpi` |
-| `getIngresosVsMetaMensual(f)` | `{ etiquetas, series: [{ nombre: 'Ingresos', valores }, { nombre: 'Meta', valores }] }` (12 meses) | `linea` (la meta como `referencia`) |
-| `getTicketPromedio(f)` | `{ valor, anterior, variacion }`: monto por documento | `kpi` |
-| `getTicketMensual(f, meses = 6)` | agrupado por mes | tendencia de `kpi`, `linea`, `barras` |
-| `getTasaConversion(f)` | `{ pct, aprobadas, emitidas, variacion }` (cotizaciones) | `kpi` |
-| `getConversionMensual(f, meses = 6)` | agrupado por mes (% entero) | tendencia de `kpi` |
-| `getCicloVenta(f, cual = 'actual')` | `{ dias, cotizaciones }`: días promedio hasta la aprobación. `cual` acepta cualquier valor de `.periodo()` | `kpi` |
-| `getCicloMensual(f, meses = 6)` | agrupado por mes | tendencia de `kpi` |
-| `getEmbudo(f)` | `{ countEmitidas, countNegociacion, countAprobadas, montoCotizado, montoNegociacion, montoAprobado, montoPendiente, conversionPct, pasoNegociacionPct, pasoAprobacionPct, diasPromedioCierre }` | `embudo` |
-| `getCotizacionesPorVencer(f)` | arreglo de filas de `cotizaciones` con `porVencer`, ordenadas por `diasParaVencer` (foto de hoy) | `ranking` |
-| `getVentasPorVendedor(f)` | agrupado: monto aprobado por vendedor, ordenado | `barras` |
-| `getMotivosRechazo(f)` | agrupado: cantidad de rechazadas por motivo, ordenado | `barras`, `ranking` |
-| `getMontoPorMotivoRechazo(f)` | agrupado: monto rechazado por motivo | `barras` |
-| `getVendedores()` | arreglo con los nombres de los vendedores | opciones de un filtro |
-| `getDesempenoPorVendedor(f)` | `[{ vendedor, aprobado, aprobadas, emitidas, conversionPct, cicloDias, proporcion }]`; `conversionPct` y `cicloDias` pueden ser `null`; `proporcion` es 0–100 respecto del primero | `ranking` tabla |
-| `getTopClientes(f, n = 5)` | agrupado por `clienteId`, los `n` con más ingresos (sin `'MOSTRADOR'`) | `ranking`, `barras` |
-| `vendedorDeCliente(id)` | nombre del vendedor del cliente o `null` | — |
-| `getCarteraPorEstado(f)` | agrupado: saldo por estado de factura (foto de hoy; aplica `f.vendedor` por el vendedor del cliente) | `dona`, `barras` |
-| `getClientesNuevosVsRecurrentes(f)` | el mismo de `crecimiento.js` (ver su tabla) | `dona`, `ranking` |
+| Selector | Devuelve | Filtros | Sirve para |
+|---|---|---|---|
+| `getIngresosVsMeta(f)` | `{ ingresos, meta, pct, faltante }`: CLP, CLP, %, CLP. Meta = meta mensual de la sucursal × meses del período | todos | `kpi` |
+| `getIngresosVsMetaMensual(f)` | series de 12 meses: `[{ nombre: 'Ingresos', valores }, { nombre: 'Meta', valores }]` (sin `clave`; la meta es la misma cada mes) | todos (la meta, solo sucursal) | `linea` (la meta como `referencia`) |
+| `getTicketPromedio(f)` | `{ valor, anterior, variacion }`: CLP por documento (entero), CLP, variación | todos | `kpi` |
+| `getTicketMensual(f, meses = 6)` | agrupado por mes (CLP sin redondear) | todos | tendencia de `kpi`, `linea`, `barras` |
+| `getTasaConversion(f)` | `{ pct, aprobadas, emitidas, variacion }`: %, cantidad, cantidad, variación. `pct` es 0 sin emitidas | todos | `kpi` |
+| `getConversionMensual(f, meses = 6)` | agrupado por mes (%) | todos | tendencia de `kpi` |
+| `getCicloVenta(f, cual = 'actual')` | `{ dias, cotizaciones }`: días promedio hasta la aprobación (entero; 0 sin aprobadas) y cantidad. `cual` acepta cualquier valor de `.periodo()` | todos | `kpi` |
+| `getCicloMensual(f, meses = 6)` | agrupado por mes (días, con decimales) | todos | tendencia de `kpi` |
+| `getEmbudo(f)` | `{ countEmitidas, countNegociacion, countAprobadas, montoCotizado, montoNegociacion, montoAprobado, montoPendiente, conversionPct, pasoNegociacionPct, pasoAprobacionPct, diasPromedioCierre }`: cantidades, CLP, % y días (todos números) | todos | `embudo` |
+| `getCotizacionesPorVencer(f)` | arreglo de filas de `cotizaciones` con `porVencer`, ordenadas por `diasParaVencer` (foto de hoy) | todos menos período | `ranking` |
+| `getVentasPorVendedor(f)` | agrupado: monto aprobado por vendedor, ordenado | todos | `barras` |
+| `getMotivosRechazo(f)` | agrupado: cantidad de rechazadas por motivo, ordenado (sin motivo → `'Sin dato'`) | todos | `barras`, `ranking` |
+| `getMontoPorMotivoRechazo(f)` | agrupado: monto rechazado por motivo (orden alfabético) | todos | `barras` |
+| `getVendedores()` | arreglo de textos: los vendedores de `cotizaciones` | ninguno | opciones de un filtro |
+| `getDesempenoPorVendedor(f)` | arreglo `[{ vendedor, aprobado, aprobadas, emitidas, conversionPct, cicloDias, proporcion }]`: texto, CLP, cantidad, cantidad, % o `null`, días enteros o `null`, 0–100 respecto del primero. Con `f.vendedor`, solo ese | todos | `ranking` tabla |
+| `getTopClientes(f, n = 5)` | agrupado por `clienteId`, los `n` con más ingresos (sin `'MOSTRADOR'`) | todos | `ranking`, `barras` |
+| `vendedorDeCliente(id)` | texto (vendedor del cliente) o `null` | — | — |
+| `getCarteraPorEstado(f)` | agrupado: saldo por estado de factura, con los 4 estados (`'Pagada'` siempre 0). Foto de hoy | todos menos período; `f.vendedor` se aplica por el vendedor del cliente (`facturas` no tiene vendedor) | `dona`, `barras` |
+| `getClientesNuevosVsRecurrentes(f)` | el mismo de `crecimiento.js` (ver su tabla) | todos | `dona`, `ranking` |
 
 ### `selectores/operaciones.js`
 
-| Selector | Devuelve | Sirve para |
-|---|---|---|
-| `getOtPorEstado(f)` | agrupado por estado | `barras`, `dona` |
-| `getOtAtrasadas(f)` | `{ cantidad, filas }` (foto de hoy) | `kpi`, `ranking` |
-| `getDuracionPromedio(f)` | número de días con 1 decimal | `kpi` |
-| `getBacklogPorSemana(f)` | agrupado por semana: OT abiertas (foto de hoy) | `barras` |
-| `getCargaPorResponsable(f)` | `{ etiquetas, claves, series: [{ nombre: 'Horas', valores }, { nombre: 'OT', valores }] }` | `barras` |
-| `getOtPorTipo(f)` / `getOtPorPrioridad(f)` / `getOtPorOrigen(f)` | agrupado | `barras`, `dona` |
-| `getOtConIncidencias(f)` | `{ cantidad, conIncidencias, conConflicto, filas }` (foto de hoy) | `alertas`, `kpi` |
-| `getMargenPorLinea(f)` | `{ items: [{ linea, ingresos, costo, utilidad, margenPct }], etiquetas, valores }` (valores = % de margen) | `barras` con `formato: 'pct'` |
-| `getStockCritico(f)` | `{ quiebre, bajoMinimo, filas }` | `alertas`, `kpi` |
+| Selector | Devuelve | Filtros | Sirve para |
+|---|---|---|---|
+| `getOtPorEstado(f)` | agrupado por estado | todos | `barras`, `dona` |
+| `getOtAtrasadas(f)` | `{ cantidad, filas }`: número y arreglo de filas de `ots` (foto de hoy) | todos menos período | `kpi`, `ranking` |
+| `getDuracionPromedio(f)` | número: días con 1 decimal (0 sin OT) | todos | `kpi` |
+| `getBacklogPorSemana(f)` | agrupado por semana: OT abiertas (foto de hoy) | todos menos período | `barras` |
+| `getCargaPorResponsable(f)` | `{ etiquetas, claves, series: [{ nombre: 'Horas', valores }, { nombre: 'OT', valores }] }` (series sin `clave`), ordenado por horas | todos | `barras` |
+| `getOtPorTipo(f)` / `getOtPorPrioridad(f)` / `getOtPorOrigen(f)` | agrupado | todos | `barras`, `dona` |
+| `getOtConIncidencias(f)` | `{ cantidad, conIncidencias, conConflicto, filas }`: tres números (OT con incidencia o conflicto, con incidencias, con conflicto) y arreglo de filas de `ots` (foto de hoy) | todos menos período | `alertas`, `kpi` |
+| `getMargenPorLinea(f)` | `{ items, etiquetas, valores }`: `items` = arreglo `[{ linea, ingresos, costo, utilidad, margenPct }]`; `valores` = % de margen con 1 decimal. **No trae `claves`**: agrégalas (`claves: m.etiquetas`) | todos salvo `linea` (calcula las 4) | `barras` con `formato: 'pct'` |
+| `getStockCritico(f)` | `{ quiebre, bajoMinimo, filas }`: `quiebre` y `bajoMinimo` son **cantidades** (número de productos sin stock y de productos `'Crítico'` + `'Bajo'`); `filas` es el **arreglo** de filas de `inventario` en quiebre o bajo mínimo. No confundir con el campo booleano `bajoMinimo` de cada fila | solo sucursal | `alertas`, `kpi`, `ranking` |
 
 ### `selectores/crecimiento.js`
 
-Estos selectores solo usan `sucursal`, `periodo` y `linea` de `f` (ignoran los demás filtros propios), salvo `getClientesNuevosVsRecurrentes`.
-
-| Selector | Devuelve | Sirve para |
-|---|---|---|
-| `resumenIngresos(f, cual)` | `{ total, servicios, productos, costoTotal, utilidad, margenPct }` para el rango `cual` | `kpi` |
-| `getIngresos(f)` | `{ actual, anterior, anioAnt }` (cada uno como `resumenIngresos`), `variaciones.<total\|servicios\|productos\|utilidad>.{ vsAnterior, vsAnioAnterior }`, `spark.<total\|servicios\|productos\|utilidad>` (6 meses), y lo de `getMetas` | `kpi`, `meta` |
-| `getMetas(f)` | `{ metaPeriodo, metaGlobal: { ingresos, meta, pct }, metaSucursales: [{ sucursal, nombre, ingresos, meta, pct }] }` | `meta` |
-| `getSerieMensual(f)` | `{ etiquetas, series: [{ nombre, valores }] (una por línea), total, totalAnioAnterior }` (12 meses) | `linea` |
-| `getMezclaIngresos(f)` | `{ total, items: [{ linea, monto, prev, variacion, estadoCrec, pct, selected, dimmed, color }], sortedByGrowth }` | `dona` |
-| `getRankingSucursales(f)` | `[{ sucursal, nombre, ingresos, variacion, cumplimiento, lineaLider, proporcion }]` (ignora `f.sucursal`) | `ranking` |
-| `getClientesNuevosVsRecurrentes(f)` | `{ nuevos, recurrentes, totalActivos, crossSell, crossPct, top5: [{ clienteId, nombre, monto, lineaPrincipal }], crossVariacion, anterior: { …lo mismo del período anterior } }` | `dona`, `ranking` |
-| `resumenEmbudo(f, cual)` | igual que `getEmbudo`, para el rango `cual` | `embudo` |
-| `getEmbudoComercial(f)` | `resumenEmbudo` actual + `conversionVar` | `embudo` |
-| `getAlertasOperativas(f)` | `{ otAtrasadas, otEnPausa, productosQuiebre, productosBajoMin, comprasPendientes, cotPorVencer, facVencidasCount, facVencidasMonto, cumplimientoPlazosPct, rotacionLabel }` | `alertas` |
+| Selector | Devuelve | Filtros | Sirve para |
+|---|---|---|---|
+| `resumenIngresos(f, cual)` | `{ total, servicios, productos, costoTotal, utilidad, margenPct }`: CLP y % con 1 decimal, para el rango `cual` (valor de `.periodo()`) | todos | `kpi` |
+| `getIngresos(f)` | `{ actual, anterior, anioAnt }` (cada uno como `resumenIngresos`); `variaciones.<total\|servicios\|productos\|utilidad>.{ vsAnterior, vsAnioAnterior }` (variaciones); `spark.<total\|servicios\|productos\|utilidad>` (arreglo de 6 números); lo de `getMetas`; `sucursalActiva` (texto), `ranges` (rangos del período) y `lineaFiltrada` (booleano) | sucursal, período, `linea` | `kpi`, `meta` |
+| `getMetas(f)` | `{ metaPeriodo, metaGlobal: { ingresos, meta, pct }, metaSucursales }`: `metaSucursales` = arreglo `[{ sucursal, nombre, ingresos, meta, pct }]` de las 4 sucursales, ordenado por `pct` descendente. `metaGlobal` ignora `f.sucursal` | sucursal, período, `linea` | `meta` |
+| `getSerieMensual(f)` | `{ etiquetas, series, total, totalAnioAnterior }` (12 meses): `series` = una por línea `[{ nombre, valores }]` (sin `clave`; `nombre` es la línea); `total` y `totalAnioAnterior` = arreglos de números | sucursal, período, `linea` | `linea` |
+| `getMezclaIngresos(f)` | `{ total, items, sortedByGrowth }`: `items` = las 4 líneas `[{ linea, monto, prev, variacion, estadoCrec, pct, selected, dimmed, color }]` (`variacion` es variación; `estadoCrec` texto; `selected`/`dimmed` booleanos). Los montos ignoran `f.linea`: el filtro solo marca `selected`/`dimmed` | sucursal, período | `dona` |
+| `getRankingSucursales(f)` | arreglo `[{ sucursal, nombre, ingresos, variacion, cumplimiento, lineaLider, proporcion }]`: `nombre` es el nombre largo (`'Sucursal …'`), `variacion` es variación, `cumplimiento` %, `lineaLider` texto (ignora `f.linea`), `proporcion` 0–100 | período, `linea` (ignora `f.sucursal`) | `ranking` |
+| `getClientesNuevosVsRecurrentes(f)` | `{ nuevos, recurrentes, totalActivos, crossSell, crossPct, top5, crossVariacion, anterior }`: números; `top5` = arreglo `[{ clienteId, nombre, monto, lineaPrincipal }]`; `crossVariacion` variación; `anterior` = lo mismo del período anterior (sin `crossVariacion`) | todos | `dona`, `ranking` |
+| `resumenEmbudo(f, cual)` | igual que `getEmbudo`, para el rango `cual` | todos | `embudo` |
+| `getEmbudoComercial(f)` | `resumenEmbudo` actual + `conversionVar` (variación) | sucursal, período, `linea` | `embudo` |
+| `getAlertasOperativas(f)` | `{ otAtrasadas, otEnPausa, productosQuiebre, productosBajoMin, comprasPendientes, cotPorVencer, facVencidasCount, facVencidasMonto, cumplimientoPlazosPct, rotacionLabel }`: todos números (cantidades, CLP y %) salvo `rotacionLabel`, que es **texto** (`'4,2x'`) | sucursal y período (ignora `linea` y demás filtros propios) | `alertas` |
 
 ---
 
@@ -609,9 +715,31 @@ No se evalúan como función (son callbacks o se leen al montar): `tipo`, `datos
 `nav.ir`:
 
 - `seccion`: `'clientes'`, `'cotizaciones'`, `'ordenes'`, `'bodega'`, `'configuracion'` o el `id` de un dashboard.
-- Fija los controles **en el orden escrito** y solo el último dispara el evento que re-renderiza. Como el módulo lee todos sus controles al re-renderizar, basta con que el último sea un control que el módulo escucha.
+- Fija los controles **en el orden escrito** y solo el último dispara el evento que re-renderiza. En el CRM basta: cada módulo lee todos sus controles al re-renderizar, así que el último debe ser un control que el módulo escucha.
 - Un checkbox recibe `true`/`false`. Un id que no existe se ignora sin error. Un valor que no está entre las opciones del select deja el select vacío.
 - Los controles que no menciones conservan lo que tenían. Para llegar con la lista limpia, pon también los demás en su valor «todos».
+- No vuelve arriba: la sección de destino se abre en la misma posición de scroll que tenía la página (si el destino es más corto, queda en su final). Si lo que importa está arriba, avísalo en la ayuda o lleva a una ficha concreta (abajo).
+
+**Hacia un dashboard** el control es el select de su filtro propio, con id `dash-<id>-<campo>`. A diferencia del CRM, el dashboard **solo aplica el control que dispara el evento** (el último): los anteriores cambian el texto del select pero no el filtro. Para fijar dos filtros, llama `nav.ir` una vez por control:
+
+```js
+alClic: (fila, nav) => {
+  nav.ir('ventas', { 'dash-ventas-vendedor': fila.clave });
+  nav.ir('ventas', { 'dash-ventas-linea': 'todas' });   // limpiar el otro filtro
+},
+```
+
+Filtros propios de los dashboards actuales. «Sin filtro» es siempre `'todas'`, aunque el texto diga «Todos». `'todos'` u otro valor que no esté en la lista deja el select en blanco y el dashboard sin ese filtro:
+
+| Dashboard (`id`) | Id del control | Campo | Valores válidos |
+|---|---|---|---|
+| «Dashboard» (`crecimiento`) | `dash-crecimiento-linea` | `linea` | `'todas'`, `'Excavación de pozos'`, `'Instalación de equipos'`, `'Mantención y reparación'`, `'Venta de productos'` |
+| «Ventas» (`ventas`) | `dash-ventas-vendedor` | `vendedor` | `'todas'`, `'Camila Fuentes'`, `'Ignacio Vera'`, `'Marcelo Díaz'`, `'Paula Araya'` |
+| | `dash-ventas-linea` | `linea` | `'todas'` o una de las 4 líneas |
+| «Operaciones» (`operaciones`) | `dash-operaciones-responsable` | `responsable` | `'todas'` o uno de los 12 responsables de la sección 3.2 |
+| | `dash-operaciones-tipoServicio` | `tipoServicio` | `'todas'`, `'Excavación de pozos'`, `'Instalación de equipos'`, `'Mantención'`, `'Reparación'`, `'Venta de productos'` |
+
+Los filtros globales (sucursal, período) son comunes a todas las secciones: el destino los conserva. Para cambiarlos usa `nav.filtrarGlobal` antes de `nav.ir`.
 
 Controles del CRM que se pueden fijar:
 
@@ -635,7 +763,7 @@ Controles del CRM que se pueden fijar:
 | | `filterBodProveedor` | `'todos'` o `'PRV-01'` a `'PRV-08'` |
 | | `filterMovTipo` (vista Movimientos) | `'todos'`, `'Entrada por compra'`, `'Salida por OT'`, `'Salida por venta'`, `'Traspaso'`, `'Ajuste'`, `'Devolución'` |
 | | `filterMovProducto` (vista Movimientos) | `'todos'` o un id de producto (`'PROD-01'`…) |
-| un dashboard | `dash-<id>-<campo>` | un valor de ese filtro propio, por ejemplo `{ 'dash-ventas-vendedor': 'Camila Fuentes' }` |
+| un dashboard | `dash-<id>-<campo>` | `'todas'` o un valor de ese filtro propio (tabla anterior), por ejemplo `{ 'dash-ventas-vendedor': 'Camila Fuentes' }` |
 
 Ejemplo (como Operaciones): ir a Órdenes con la lista limpia y solo las OT en pausa.
 
@@ -826,6 +954,13 @@ El resultado de `.agruparPor('mes').separarPor(campo)` ya tiene la forma `{ etiq
 
 Lleva leyenda clicable (oculta y muestra líneas). Úsalo con `ancho: 2` o en una fila `[1, 1]`. Ojo con `alClic` en `linea`: hoy entrega siempre la primera serie visible de ese mes (sección 14); úsalo solo si hay una serie.
 
+**Gráficos por tiempo (`linea`, o `barras` agrupadas por `'mes'`, `'semana'` o `'dia'`): no uses `alClic` hacia Órdenes de Trabajo** (ni hacia otra sección del CRM). Órdenes aplica el período global de la barra superior y no tiene control de mes ni de semana: el usuario hace clic en «Mar 26» y ve las OT de «Este mes». En su lugar:
+
+- usa `enlace` («Ver órdenes») para ir a la lista sin prometer un mes, o
+- usa `alClic` para filtrar el propio dashboard por la serie (`nav.filtrar(campo, p.serie)`), como hace «Ingresos por línea de negocio» en Ventas.
+
+Si igual necesitas ir a Órdenes (como el backlog de Operaciones, que lleva por estado), deja claro en la ayuda que la lista usa el período global y no la semana o el mes del clic.
+
 ```js
 {
   tipo: 'linea',
@@ -989,6 +1124,12 @@ El % de cada conector se calcula solo (cantidad de la etapa / la anterior).
 
 Columnas: `formato` acepta los formatos de arriba (por defecto `'texto'`) y además `'variacion'` (chip de `formatVariacion`) y `'etiqueta'` (badge). `destacar: true` pone negrita, `derecha: true` alinea a la derecha y `barra: 'campo'` dibuja bajo el valor una barra con ese campo (0–100). Un valor `null` se muestra «—».
 
+Tamaño de la tabla:
+
+- **Alto máximo 520 px**: con más filas aparece un scroll vertical **dentro** de la tarjeta (el encabezado queda fijo). Para un panel conviene limitar las filas (`slice(0, 8)`, `.top(8)`) y decir «Top 8 de N» en `subtitulo`.
+- **Ancho**: si las columnas no caben, aparece un scroll horizontal dentro de la tabla. En móvil (375 px) caben unas 4 columnas cortas; con 5, como «Carga por responsable» de Operaciones, ya hay scroll horizontal interno.
+- Recomendado: **4 columnas como máximo** (5 si son cifras cortas), textos breves y la tabla **sola en su fila** si tiene más de 3 columnas. Dentro de una fila de 2 columnas, una tabla ancha agranda toda la fila en móvil y corta los widgets (sección 14).
+
 ```js
 {
   tipo: 'ranking',
@@ -1111,7 +1252,7 @@ Una alerta inactiva se muestra en verde. No tiene opción `vacio`. Opciones: sol
 
 ## 10. Reglas
 
-1. **No agregues campos a los datos** (`js/data/*`) ni a las fuentes (`hechos.js`). Toda métrica sale de los campos de la sección 3 o de cálculos sobre ellos. Si una métrica no se puede obtener así, no se incluye.
+1. **No agregues campos a los datos** (`js/data/*`) ni a las fuentes (`hechos.js`). Toda métrica sale de los campos de la sección 3 o de cálculos sobre ellos. Si una métrica no se puede obtener así, no se incluye; si los datos existen en `js/data/*` pero no en una fuente (como los movimientos de bodega), propón una fuente nueva derivada de ellos (3.6) y no la crees sin que te lo pidan.
 2. **No definas colores** (sección 9).
 3. **Para sumar un dashboard no edites** `index.html`, `motor.js`, los widgets existentes, `consulta.js`, `hechos.js`, `js/core/*`, los módulos del CRM ni los CSS. Solo: el archivo del dashboard y su línea en `registro.js`.
 4. **Si algo no existe**, no hagas trucos en el config (HTML dentro de textos, manipular el DOM, estilos en línea, valores falsos para forzar un color o un eje). En su lugar:
@@ -1380,9 +1521,9 @@ Abre la maqueta (sección 1) con las herramientas del navegador abiertas (F12, p
 2. **Filtros globales:** recorre las 5 sucursales × los 4 períodos. Las cifras cambian con sentido, ningún widget queda vacío sin mensaje y no aparecen `NaN`, `undefined`, `Infinity` ni «$NaN».
 3. **Filtros propios:** prueba cada opción y «Quitar filtro». El subtítulo «Mostrando: …» refleja el filtro.
 4. **Foto de hoy:** las cifras marcadas como «foto de hoy» no deben cambiar al cambiar el período.
-5. **alClic, enlaces y acciones:** prueba cada uno. Al navegar a otra sección, los filtros de destino quedan puestos y la lista coincide con lo que mostraba el gráfico.
+5. **alClic, enlaces y acciones:** prueba cada uno. Al navegar a otra sección, los filtros de destino quedan puestos y la lista coincide con lo que mostraba el gráfico. Hacia un dashboard, revisa el subtítulo «Mostrando: …» del destino: es el que dice qué filtros quedaron aplicados (7.4). Espera a que el dashboard deje de verse atenuado antes de hacer clic: durante el render (unos 110 ms tras cambiar un filtro) los clics se pierden (sección 14).
 6. **Re-render:** cambia filtros varias veces seguidas. Ningún gráfico debe crecer ni moverse.
-7. **Vista móvil** (375 px, con el modo dispositivo del navegador) y una ventana de unos 1.100 px: las filas se apilan y nada se desborda (ver la limitación de tablas en 14).
+7. **Vista móvil** (375 px, con el modo dispositivo del navegador) y una ventana de unos 1.100 px: las filas se apilan y nada se desborda. Las tablas pueden tener scroll interno (8.7), pero ninguna tarjeta debe salirse por la derecha (ver 14).
 8. **Resto de la app:** los otros dashboards y el CRM siguen funcionando.
 
 Errores típicos:
@@ -1404,10 +1545,12 @@ Errores típicos:
 
 ## 14. Limitaciones conocidas
 
-Bugs heredados del sistema original. No se corrigen como parte de agregar dashboards; tenlos en cuenta al diseñar `alClic` y métricas:
+Bugs heredados del sistema original y límites del motor y de los datos. No se corrigen como parte de agregar dashboards; tenlos en cuenta al diseñar `alClic` y métricas:
 
 - **Órdenes de Trabajo** no tiene filtros por incidencias, conflicto, prioridad ni origen: un clic en esas categorías solo puede llevar a la lista sin filtrar exacto. Para una sola OT usa `OrdenesModule.openOtFromExternal(id)`.
-- **Órdenes de Trabajo aplica el período global** a su lista. Si llegas desde una cifra «foto de hoy» (abiertas, atrasadas, backlog), se ocultan las OT abiertas que empezaron fuera del período elegido.
+- **Órdenes de Trabajo aplica el período global** a su lista. Si llegas desde una cifra «foto de hoy» (abiertas, atrasadas, backlog), se ocultan las OT abiertas que empezaron fuera del período elegido. Tampoco recibe un mes ni una semana: un `alClic` desde un gráfico mensual o semanal lleva a las OT del período global, no a las del punto clicado. En gráficos por tiempo usa `enlace` o filtra el propio dashboard (8.3).
+- **`nav.ir` hacia un dashboard** aplica solo el último control de la lista; los anteriores cambian el select pero no el filtro (el select muestra un valor que no se está aplicando). Usa un `nav.ir` por control (7.4).
+- `nav.ir` no lleva el scroll al inicio: el destino se abre a la altura en que estaba la página.
 - **Bodega:** al llegar con `filterBodEstado` (o cualquier filtro) no se activa la pestaña correspondiente: si el usuario estaba en otra pestaña (Movimientos, Compras, Reposición), no ve el filtro aplicado hasta volver a «Stock». Lo mismo pasa con `filterMovTipo` y `filterMovProducto` (vista Movimientos).
 - **Cotizaciones:** el filtro de estado que fijes al navegar queda puesto hasta que el usuario lo cambie.
 - **Facturas:** el estado está fijo en los datos. Registrar un pago cambia `pagado` y `saldo`, pero no `estado`. No hay fecha de vencimiento, así que «Vencida» no depende de la fecha.
@@ -1417,8 +1560,10 @@ Bugs heredados del sistema original. No se corrigen como parte de agregar dashbo
 - La rotación de inventario (`getAlertasOperativas().rotacionLabel`) tiene un mínimo de 0,8x e ignora la sucursal.
 - La vigencia de cotizaciones usa 15 días por defecto en la fuente `cotizaciones`, pero la ficha de Cotizaciones no usa ese valor por defecto.
 - El embudo cuenta las cotizaciones «Vencida» como emitidas, pero no como pendientes.
-- **Móvil:** dentro de una fila de 2 columnas, una tabla ancha (`ranking` con muchas columnas) puede desbordar la pantalla de 375 px. Pon las tablas anchas solas en su fila (como «Carga por responsable» en Operaciones).
+- **Móvil, tablas:** dentro de una fila de 2 columnas (`[1, 1]` o `{ columnas: 2 }`), una tabla de 5 columnas ensancha toda la fila más allá de los 375 px y el borde derecho queda cortado, también el de los widgets vecinos (pasa hoy con «Ranking por sucursal» en Dashboard y «Ventas por vendedor» en Ventas). Sola en su fila, la tabla se queda dentro de la pantalla con scroll horizontal interno (como «Carga por responsable» en Operaciones). Además tiene alto máximo de 520 px con scroll vertical interno. Recomendación: 4 columnas como máximo y las tablas anchas solas en su fila (8.7).
 - Las grillas «de otras combinaciones» de anchos (7.1) no se adaptan en pantallas angostas.
+- **Render diferido:** tras cambiar un filtro, el dashboard espera unos 110 ms antes de redibujar y mientras tanto se ve atenuado y **no recibe clics** (`pointer-events: none`): un clic en un gráfico en ese lapso se pierde sin aviso. El usuario debe volver a hacer clic.
 - Si el usuario sale de un dashboard antes de que termine de renderizar (unos 110 ms), al volver puede ver datos del filtro anterior hasta el siguiente cambio.
+- `inventario` no tiene fecha y no hay fuentes de compras ni movimientos de bodega (3.6): no se pueden mostrar tendencias de stock, consumo ni compras sin proponer una fuente nueva.
 - En los gráficos `linea`, el clic usa el modo «índice»: hace clic en la primera serie visible de ese mes, no necesariamente en la línea que el usuario apuntó.
 - Chart.js y Lucide se cargan desde CDN (`lucide@latest`): sin internet no hay gráficos ni íconos.

@@ -141,7 +141,7 @@ No hay más archivos en `bi/instalaciones` aparte de estos tres y este registro.
 | 3 | **Motor, widgets y registro.** Reconstruir «Crecimiento» desde su config, generar el menú desde el registro y comparar con capturas de antes. | Hecha (2026-12-12) |
 | 4 | Dashboard **Ventas**. | Hecha (2026-12-12) |
 | 5 | Dashboard **Operaciones**. | Hecha (2026-12-12) |
-| 6 | Retirar `app.js` y `styles.css` originales y escribir `GUIA_DASHBOARDS.md` (ver abajo). | Hecha (2026-12-13); falta la prueba ciega de la guía |
+| 6 | Retirar `app.js` y `styles.css` originales y escribir `GUIA_DASHBOARDS.md` (ver abajo). | Hecha (2026-12-13), con prueba ciega de la guía |
 
 ### Entregable final: `GUIA_DASHBOARDS.md`
 
@@ -411,7 +411,18 @@ La ejecutó un subagente. Se comparó contra `8951ab4`.
 - Ir de un dashboard a otro con `nav.ir`.
 - Algunas limitaciones de la sección 14 de la guía. Salen de leer el código y no se reprodujeron.
 
-**Pendiente:** Chart.js y Lucide en `vendor/`. Se hará cuando el usuario apruebe la descarga.
+**Prueba ciega de la guía (2026-12-13).** Un subagente leyó solo `GUIA_DASHBOARDS.md` y con eso:
+- construyó un dashboard «Inventario y abastecimiento» completo, tocando 2 archivos;
+- agregó un gráfico a Operaciones, tocando 1 archivo;
+- terminó sin errores y revirtió todo después.
+
+Encontró 12 vacíos en la guía. Otro subagente los corrigió verificando contra el código, y la guía quedó en 1.569 líneas.
+
+**Defectos del motor que destapó la prueba** (código nuevo, no heredado):
+- **`nav.ir` hacia un dashboard aplica solo el último control.** Los controles anteriores cambian lo que muestra el select, pero no el filtro. Por ahora la guía indica hacer un `nav.ir` por control.
+- **Desborde en móvil.** Una tabla de 5 columnas en una fila de 2 columnas se sale de la pantalla de 375 px. Viene del CSS heredado (`1fr` en lugar de `minmax(0, 1fr)`).
+
+**Pendiente:** pasar Chart.js y Lucide a `vendor/`. Se hará cuando el usuario apruebe la descarga.
 
 ### Bugs heredados que vieron las Etapas 4 y 5 (no corregidos)
 
