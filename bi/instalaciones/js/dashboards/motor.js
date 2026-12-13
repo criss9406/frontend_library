@@ -63,7 +63,9 @@
    igualan la altura de su encabezado (la del más alto, con espacio bajo el
    título de los más bajos), así el área del
    gráfico empieza a la misma altura aunque solo uno tenga controles o su
-   título ocupe dos líneas. Se recalcula tras cada render y al cambiar el
+   título ocupe dos líneas. Los gráficos grandes (.dash-canvas-lg) de esa
+   fila alinean además el borde inferior del gráfico (eje X) aunque sus
+   leyendas midan distinto. Se recalcula tras cada render y al cambiar el
    ancho del cuerpo (ventana, sidebar colapsado).
    ========================================================= */
 import { SUCURSALES_MAP, refreshIcons } from '../core/formato.js';
@@ -409,6 +411,27 @@ function alinearEncabezados(d) {
     const max = Math.max(...altos);
     fila.forEach((w, i) => {
       if (max - altos[i] >= 1) w.encabezado.style.paddingBottom = `${max - altos[i]}px`;
+    });
+  }));
+  alinearEjes(grupos);
+}
+
+/* Gráficos grandes (.dash-canvas-lg) de la misma fila visual: el borde
+   inferior del área del gráfico (eje X) queda a la misma altura aunque
+   sus leyendas midan distinto. Al de pie más bajo (leyenda + relleno de
+   la tarjeta) se le da margen inferior en el contenedor del canvas; como
+   ese contenedor crece con flex: 1, el margen nunca agranda la fila. */
+function alinearEjes(grupos) {
+  grupos.forEach((g) => g.forEach((fila) => {
+    const conCanvas = fila
+      .map((w) => ({ w, wrap: w.tarjeta.querySelector('.dash-canvas-lg') }))
+      .filter((x) => x.wrap);
+    conCanvas.forEach((x) => { x.wrap.style.marginBottom = ''; });
+    if (conCanvas.length < 2) return;
+    const pies = conCanvas.map((x) => x.w.tarjeta.getBoundingClientRect().bottom - x.wrap.getBoundingClientRect().bottom);
+    const max = Math.max(...pies);
+    conCanvas.forEach((x, i) => {
+      if (max - pies[i] >= 1) x.wrap.style.marginBottom = `${max - pies[i]}px`;
     });
   }));
 }

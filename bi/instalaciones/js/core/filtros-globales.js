@@ -6,7 +6,7 @@ const GlobalFilters = (() => {
     search: '',
     branch: 'todas',
     period: 'mes-actual',
-    activeSection: 'dashboard',
+    activeSection: null, // la fija iniciarDashboards() (primer dashboard del registro) o el menú
   };
 
   const subscribers = [];

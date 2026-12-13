@@ -1648,11 +1648,4 @@ const BodegaModule = (() => {
   };
 })();
 
-// Exponer funciones de agregación de Bodega en window para el Dashboard
-window.getProductosEnQuiebre = BodegaModule.getProductosEnQuiebre;
-window.getValorInventario = BodegaModule.getValorInventario;
-window.getRotacionInventario = BodegaModule.getRotacionInventario;
-window.getProductosBajoMinimo = BodegaModule.getProductosBajoMinimo;
-window.getComprasPendientes = BodegaModule.getComprasPendientes;
-
 export { BodegaModule };

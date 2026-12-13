@@ -141,7 +141,7 @@ No hay más archivos en `bi/instalaciones` aparte de estos tres y este registro.
 | 3 | **Motor, widgets y registro.** Reconstruir «Crecimiento» desde su config, generar el menú desde el registro y comparar con capturas de antes. | Hecha (2026-12-12) |
 | 4 | Dashboard **Ventas**. | Hecha (2026-12-12) |
 | 5 | Dashboard **Operaciones**. | Hecha (2026-12-12) |
-| 6 | Retirar `app.js` y `styles.css` originales y escribir `GUIA_DASHBOARDS.md` (ver abajo). | Pendiente |
+| 6 | Retirar `app.js` y `styles.css` originales y escribir `GUIA_DASHBOARDS.md` (ver abajo). | Hecha (2026-12-13); falta la prueba ciega de la guía |
 
 ### Entregable final: `GUIA_DASHBOARDS.md`
 
@@ -382,6 +382,36 @@ Ventas y Operaciones ya no usan trucos: los reemplazaron las opciones nuevas y l
 - **CRM:** sin cambios.
 
 **Bug de la Etapa 4, que es código nuevo y no heredado del original:** en Ventas, los dos gráficos de la fila 2 crecen unos 51 px en cada re-render. La causa es `.dash-canvas-lg { flex: 1 }` con leyendas de distinta altura. Se corrige en la Etapa 6.
+
+## Hecho en la Etapa 6 (2026-12-13)
+
+La ejecutó un subagente. Se comparó contra `8951ab4`.
+
+**Bug de crecimiento de los gráficos, corregido en el kit:**
+- **Causa:** el `<canvas>` de Chart.js aportaba al contenedor `.dash-canvas-lg` la altura del render anterior.
+- **Alcance:** Ventas crecía unos 51 px por render. Operaciones también crecía, y Crecimiento saltaba 37 px una vez.
+- **Solución:** `.dash-canvas-lg canvas { position: absolute; top: 0; left: 0; }` en `css/dashboards.css`. Ahora la altura queda estable después de 5 renders, en 1.440, 1.100 y 375 px.
+- **Ajuste adicional:** `alinearEjes()`, en `motor.js`, alinea el eje X de los gráficos que quedan en la misma fila.
+
+**Retiro:** se borraron `app.js` y `styles.css`. Ningún archivo los referencia.
+
+**Limpiezas:**
+- Se quitaron los 5 `window.get*` de Bodega, que no tenían consumidores.
+- `GlobalFilters.activeSection` arranca en `null`.
+- Los estilos de Bodega (sección 13) pasaron de `dashboards.css` al final de `crm.css`. Los estilos computados de 18 estados del CRM no cambiaron.
+
+**Entregable:** `GUIA_DASHBOARDS.md` (1.424 líneas, 14 secciones). Sus ejemplos de código se probaron de verdad: el dashboard «Cobranza» completo, un ejemplo de cada widget y el esqueleto de widget nuevo. Después se borraron.
+
+**Verificación:**
+- Texto y datos idénticos en Crecimiento, Ventas, Operaciones y el CRM.
+- La única diferencia de alturas es la que corrige el bug.
+- Sin errores en consola.
+
+**Sin probar:**
+- Ir de un dashboard a otro con `nav.ir`.
+- Algunas limitaciones de la sección 14 de la guía. Salen de leer el código y no se reprodujeron.
+
+**Pendiente:** Chart.js y Lucide en `vendor/`. Se hará cuando el usuario apruebe la descarga.
 
 ### Bugs heredados que vieron las Etapas 4 y 5 (no corregidos)
 

@@ -1504,3 +1504,134 @@
   }
 }
 
+/* =========================================================
+   13. MÓDULO BODEGA / INVENTARIO
+   ========================================================= */
+.bod-context-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.bod-period-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.bod-period-note svg {
+  width: 14px;
+  height: 14px;
+  color: var(--color-accent);
+}
+
+.bod-filters-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+}
+
+.bod-filters-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+}
+
+/* Badges de stock, OC y traspasos */
+.badge-stock-ok { background-color: #E3F6EE; color: #137A54; }
+.badge-stock-bajo { background-color: var(--color-warning-bg); color: var(--color-warning); }
+.badge-stock-critico { background-color: var(--color-danger-bg); color: var(--color-danger); }
+.badge-stock-cero { background-color: #D64545; color: #FFFFFF; }
+
+.stock-negative {
+  color: var(--color-danger);
+  font-weight: 700;
+}
+
+.bod-branch-subrow td {
+  background-color: var(--bg-app);
+  padding: 10px var(--space-5) !important;
+}
+
+.bod-subtable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+}
+
+.bod-subtable th,
+.bod-subtable td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.bod-subtable th {
+  background-color: var(--bg-subtle);
+  color: var(--text-secondary);
+  text-align: left;
+}
+
+/* Traspasos en tránsito arriba de Movimientos */
+.transito-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 10px var(--space-4);
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--color-warning);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-app);
+  flex-wrap: wrap;
+}
+
+/* Filas dinámicas de Traspaso y OC */
+.bod-line-row {
+  display: grid;
+  grid-template-columns: 2fr 95px 120px 110px 36px;
+  gap: 8px;
+  align-items: center;
+}
+
+.bod-traspaso-row {
+  display: grid;
+  grid-template-columns: 2fr 120px 100px 36px;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Gráfico SVG simple de historial de costos */
+.cost-chart-box {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  background-color: var(--bg-app);
+}
+
+.cost-chart-svg {
+  width: 100%;
+  height: 140px;
+  display: block;
+}
+
+.qty-plus { color: #137A54; font-weight: 700; }
+.qty-minus { color: var(--color-danger); font-weight: 700; }
+
+@media (max-width: 960px) {
+  .bod-filters-3,
+  .bod-filters-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .bod-line-row,
+  .bod-traspaso-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
