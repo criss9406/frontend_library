@@ -10,7 +10,7 @@ Esta guía basta para agregar gráficos y dashboards a la maqueta sin leer el c�
 4. [Filtros](#4-filtros) (4.2 incluye los campos con el mismo nombre en varias fuentes)
 5. [API de `consulta`](#5-api-de-consulta)
 6. [Selectores disponibles](#6-selectores-disponibles)
-7. [Config de un dashboard](#7-config-de-un-dashboard) (7.4 incluye los controles del CRM y de los dashboards para `nav.ir`)
+7. [Config de un dashboard](#7-config-de-un-dashboard) (7.4 incluye los controles del CRM y los filtros de los dashboards que fija `nav.ir`, varios en una sola llamada)
 8. [Catálogo de widgets](#8-catálogo-de-widgets)
 9. [Colores](#9-colores)
 10. [Reglas](#10-reglas)
@@ -715,21 +715,22 @@ No se evalúan como función (son callbacks o se leen al montar): `tipo`, `datos
 `nav.ir`:
 
 - `seccion`: `'clientes'`, `'cotizaciones'`, `'ordenes'`, `'bodega'`, `'configuracion'` o el `id` de un dashboard.
-- Fija los controles **en el orden escrito** y solo el último dispara el evento que re-renderiza. En el CRM basta: cada módulo lee todos sus controles al re-renderizar, así que el último debe ser un control que el módulo escucha.
-- Un checkbox recibe `true`/`false`. Un id que no existe se ignora sin error. Un valor que no está entre las opciones del select deja el select vacío.
+- Controles del CRM: los fija **en el orden escrito** y solo el último dispara el evento que re-renderiza. Basta, porque cada módulo lee todos sus controles al re-renderizar; el último debe ser un control que el módulo escucha.
+- Filtros propios de un dashboard (`dash-<id>-<campo>`): se aplican **todos**, en cualquier orden, y el dashboard de destino se renderiza una sola vez (abajo).
+- Un checkbox del CRM recibe `true`/`false`. Un id que no existe se ignora sin error. En un select del CRM, un valor que no está entre sus opciones deja el select vacío.
 - Los controles que no menciones conservan lo que tenían. Para llegar con la lista limpia, pon también los demás en su valor «todos».
 - No vuelve arriba: la sección de destino se abre en la misma posición de scroll que tenía la página (si el destino es más corto, queda en su final). Si lo que importa está arriba, avísalo en la ayuda o lleva a una ficha concreta (abajo).
 
-**Hacia un dashboard** el control es el select de su filtro propio, con id `dash-<id>-<campo>`. A diferencia del CRM, el dashboard **solo aplica el control que dispara el evento** (el último): los anteriores cambian el texto del select pero no el filtro. Para fijar dos filtros, llama `nav.ir` una vez por control:
+**Hacia un dashboard** el control es el select de su filtro propio, con id `dash-<id>-<campo>`. Pon en un solo `nav.ir` todos los filtros que quieras fijar: se aplican juntos (select, subtítulo, botón «Quitar filtro» y cifras) y el dashboard se renderiza una vez. Funciona también si el destino es el dashboard que ya está abierto. El filtro de otro dashboard (no el destino) también queda aplicado y se ve al abrirlo. Los filtros que no menciones conservan su valor; para llegar sin ellos, ponlos en `'todas'`:
 
 ```js
-alClic: (fila, nav) => {
-  nav.ir('ventas', { 'dash-ventas-vendedor': fila.clave });
-  nav.ir('ventas', { 'dash-ventas-linea': 'todas' });   // limpiar el otro filtro
-},
+alClic: (fila, nav) => nav.ir('ventas', {
+  'dash-ventas-vendedor': fila.clave,
+  'dash-ventas-linea': 'Venta de productos',
+}),
 ```
 
-Filtros propios de los dashboards actuales. «Sin filtro» es siempre `'todas'`, aunque el texto diga «Todos». `'todos'` u otro valor que no esté en la lista deja el select en blanco y el dashboard sin ese filtro:
+Filtros propios de los dashboards actuales. «Sin filtro» es siempre `'todas'`, aunque el texto diga «Todos». `'todos'`, `null` u otro valor que no esté entre las opciones del select se aplica como `'todas'` (el select muestra «Todas»/«Todos» y el dashboard queda sin ese filtro), sin error:
 
 | Dashboard (`id`) | Id del control | Campo | Valores válidos |
 |---|---|---|---|
@@ -1549,7 +1550,6 @@ Bugs heredados del sistema original y límites del motor y de los datos. No se c
 
 - **Órdenes de Trabajo** no tiene filtros por incidencias, conflicto, prioridad ni origen: un clic en esas categorías solo puede llevar a la lista sin filtrar exacto. Para una sola OT usa `OrdenesModule.openOtFromExternal(id)`.
 - **Órdenes de Trabajo aplica el período global** a su lista. Si llegas desde una cifra «foto de hoy» (abiertas, atrasadas, backlog), se ocultan las OT abiertas que empezaron fuera del período elegido. Tampoco recibe un mes ni una semana: un `alClic` desde un gráfico mensual o semanal lleva a las OT del período global, no a las del punto clicado. En gráficos por tiempo usa `enlace` o filtra el propio dashboard (8.3).
-- **`nav.ir` hacia un dashboard** aplica solo el último control de la lista; los anteriores cambian el select pero no el filtro (el select muestra un valor que no se está aplicando). Usa un `nav.ir` por control (7.4).
 - `nav.ir` no lleva el scroll al inicio: el destino se abre a la altura en que estaba la página.
 - **Bodega:** al llegar con `filterBodEstado` (o cualquier filtro) no se activa la pestaña correspondiente: si el usuario estaba en otra pestaña (Movimientos, Compras, Reposición), no ve el filtro aplicado hasta volver a «Stock». Lo mismo pasa con `filterMovTipo` y `filterMovProducto` (vista Movimientos).
 - **Cotizaciones:** el filtro de estado que fijes al navegar queda puesto hasta que el usuario lo cambie.

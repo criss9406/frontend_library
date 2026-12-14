@@ -41,6 +41,8 @@
                                           una(fn) = fn(f) calculado una sola vez por render
      alClic?: (item, nav) => …           nav = { f, filtrar(campo, v), filtrarGlobal(campo, v),
                                                  ir(seccion, { idControl: valor, ... }) }
+                                          ir hacia un dashboard aplica todos sus filtros propios
+                                          y renderiza una vez (valor fuera de las opciones → 'todas')
      enlace?: { texto, alClic(nav) }     botón .link-action en el encabezado
      ...opciones propias del tipo (ver cada archivo en widgets/)
    }
@@ -108,13 +110,52 @@ function etiquetaDeOpcion(fl, v) {
   return o ? o.etiqueta : v;
 }
 
+// Dashboards montados por id (los llena iniciarDashboards); irA los usa para fijar sus filtros
+const MONTADOS = new Map();
+
+/* Valor que se aplicará a un select de filtro propio: el pedido si es una de
+   sus opciones; si no ('todos', un valor inexistente, null…), 'todas'. */
+function valorDeFiltro(sel, valor) {
+  const v = valor === null || valor === undefined ? '' : String(valor);
+  return [...sel.options].some((o) => o.value === v) ? v : 'todas';
+}
+
+/* Dashboard montado dueño de un select de filtro propio (dash-<id>-<campo>), o null */
+function dashboardDeFiltro(el) {
+  if (!el || el.tagName !== 'SELECT' || !el.dataset.filtro) return null;
+  const sec = el.closest('.module-section');
+  const d = sec && MONTADOS.get(sec.id.replace(/^section-/, ''));
+  return d && d.seccion === sec ? d : null;
+}
+
 function irA(seccion, controles = {}) {
+  // Filtros propios de dashboards (dash-<id>-<campo>): se aplican todos juntos a
+  // d.filtros y al select, sin eventos. El destino se renderiza una sola vez;
+  // otro dashboard nombrado actualiza su encabezado y se renderiza al abrirlo.
+  const destino = MONTADOS.get(seccion);
+  let destinoFijado = false;
+  const ids = Object.keys(controles).filter((id) => {
+    const sel = document.getElementById(id);
+    const d = dashboardDeFiltro(sel);
+    if (!d) return true;
+    const v = valorDeFiltro(sel, controles[id]);
+    d.filtros[sel.dataset.filtro] = v;
+    sel.value = v;
+    if (d === destino) destinoFijado = true;
+    else {
+      actualizarEncabezado(d, GlobalFilters.getState());
+      d.ultimaClave = null; // fuerza el render al activarlo
+    }
+    return false;
+  });
+
   const btn = document.querySelector(`.nav-item[data-section="${seccion}"]`);
   if (window.AppNav) window.AppNav.activateSection(seccion, btn ? btn.dataset.title : undefined);
   else GlobalFilters.setActiveSection(seccion);
+  // Si la activación ya programó un render, este lo reemplaza (mismo temporizador): uno solo
+  if (destinoFijado) programarRender(destino);
 
-  // Fija los controles en orden; solo el último dispara su evento (como el Dashboard original)
-  const ids = Object.keys(controles);
+  // Resto de controles (CRM): se fijan en orden; solo el último dispara su evento (como el Dashboard original)
   ids.forEach((id, i) => {
     const el = document.getElementById(id);
     if (!el) return;
@@ -487,6 +528,7 @@ function iniciarDashboards() {
   const primeraSeccion = main.querySelector('.module-section');
 
   const montados = DASHBOARDS.map((cfg) => montarDashboard(cfg, navList, primerLi, main, primeraSeccion));
+  montados.forEach((d) => MONTADOS.set(d.id, d));
   refreshIcons();
 
   montados.forEach((d) => {

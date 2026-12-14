@@ -116,7 +116,9 @@ Todas las métricas se revisaron contra los campos existentes (2026-12-12). Entr
 - El repositorio es `frontend_library`. No hay un git aparte dentro de `bi/instalaciones`.
 - Se permanece en `master`. No se crea la rama `migracion-modular` (indicación del 2026-12-11).
 - El respaldo lo hizo el usuario: commit `7d9b7a8`, mensaje `creación carpeta BI`. Incluye `bi/instalaciones` y también otros caminos del repo (importaciones, calendario, login, sistema-cotizaciones, historialClientes, README y el renombre de la arquitectura).
-- El tag `pre-migracion` apunta a `7d9b7a8`, antes del `.gitignore` y de este archivo.
+- El tag `pre-migracion` apunta a `7d9b7a8`, antes del `.gitignore` y de este archivo. En la Etapa 0 no llegó a crearse: se creó el 2026-12-13 y se subió a GitHub.
+- `.claude/` (configuración local del servidor de prueba) está en `.gitignore` desde el 2026-12-13.
+- `origin` es `github.com/criss9406/frontend_library` (público). La cuenta `rmartinezramc-create` es colaboradora con permiso de escritura desde el 2026-12-13.
 - `.gitignore` quedó en la raíz de `frontend_library`. No ignora código fuente.
 
 ## Tamaño de partida
@@ -419,7 +421,12 @@ La ejecutó un subagente. Se comparó contra `8951ab4`.
 Encontró 12 vacíos en la guía. Otro subagente los corrigió verificando contra el código, y la guía quedó en 1.569 líneas.
 
 **Defectos del motor que destapó la prueba** (código nuevo, no heredado):
-- **`nav.ir` hacia un dashboard aplica solo el último control.** Los controles anteriores cambian lo que muestra el select, pero no el filtro. Por ahora la guía indica hacer un `nav.ir` por control.
+- **`nav.ir` hacia un dashboard aplicaba solo el último control.** Corregido el 2026-12-13 en `motor.js`:
+  - Cada filtro de dashboard que se pasa en `controles` se aplica de una vez a su select y a su filtro, sin disparar eventos.
+  - El dashboard de destino se dibuja una sola vez. Si el filtro es de otro dashboard, ese dashboard queda listo para dibujarse cuando se abra.
+  - Un valor fuera de las opciones se aplica como `'todas'`.
+  - Los controles del CRM siguen igual que antes. Un recorrido de 42 pasos da el mismo resultado que en `f290ef6`.
+  - La guía se actualizó en §7.4 y §14.
 - **Desborde en móvil.** Una tabla de 5 columnas en una fila de 2 columnas se sale de la pantalla de 375 px. Viene del CSS heredado (`1fr` en lugar de `minmax(0, 1fr)`).
 
 **Pendiente:** pasar Chart.js y Lucide a `vendor/`. Se hará cuando el usuario apruebe la descarga.
